@@ -5,7 +5,6 @@ const CORE_ASSETS = [
   './manifest.json'
 ];
 
-// インストール時にコアファイルをキャッシュ
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
@@ -13,7 +12,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// 古いバージョンのキャッシュを自動削除
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -27,10 +25,8 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// ネットワーク優先（オンライン時は最新版を取得しキャッシュ更新、オフライン時はキャッシュから即起動）
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
