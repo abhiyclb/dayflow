@@ -291,11 +291,12 @@
                 </div>
             </div>
 
-            <!-- 内蔵フォーカスタイマー -->
+            <!-- 内蔵フォーカス＆ポモドーロタイマー -->
             <div class="deco-surface rounded-2xl p-4 space-y-3">
+                <!-- 上段：タイトル・タスク連携・モード切替ピル -->
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-[#0D1B2A] flex items-center justify-center shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-[#0D1B2A] flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
                                 <circle cx="12" cy="13" r="8" stroke="#FFFFFF" stroke-width="2"/>
                                 <path d="M12 9v4l2.5 1.5" stroke="#E8C872" stroke-width="2" stroke-linecap="round"/>
@@ -303,21 +304,142 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <h2 class="text-sm font-extrabold text-[#0D1B2A]">フォーカスタイマー</h2>
-                            <select id="focus-task-select" onchange="onFocusTaskSelectChange()" class="mt-0.5 max-w-[180px] text-[11px] font-semibold text-[#415A77] bg-transparent border-none p-0 focus:outline-none truncate">
+                            <h2 class="text-sm font-extrabold text-[#0D1B2A] leading-tight">フォーカス / ポモドーロ</h2>
+                            <select id="focus-task-select" onchange="onFocusTaskSelectChange()" class="mt-0.5 max-w-[175px] text-[11px] font-semibold text-[#415A77] bg-transparent border-none p-0 focus:outline-none truncate">
                                 <option value="">フリー集中セッション</option>
                             </select>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="setFocusMinutes(25)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] hover:border-[#0D1B2A] text-[#0D1B2A]">25分</button>
-                        <button type="button" onclick="setFocusMinutes(15)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] hover:border-[#0D1B2A] text-[#0D1B2A]">15分</button>
-                        <button type="button" onclick="setFocusMinutes(5)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] hover:border-[#0D1B2A] text-[#0D1B2A]">5分</button>
+
+                    <div class="inline-flex bg-[#F8F9FB] border border-[#E2E6ED] p-0.5 rounded-lg text-[11px] font-bold shrink-0">
+                        <button type="button" id="btn-timer-mode-single" onclick="setTimerMode('single')" class="px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white">フォーカス</button>
+                        <button type="button" id="btn-timer-mode-pomodoro" onclick="setTimerMode('pomodoro')" class="px-2.5 py-1 rounded-md text-[#415A77]">ポモドーロ</button>
                     </div>
                 </div>
 
+                <!-- モードA：単発フォーカスタイマー用クイックチップ＋カスタム -->
+                <div id="timer-panel-single" class="flex items-center justify-between gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1 flex-wrap">
+                        <button type="button" onclick="setSingleFocusMinutes(15)" data-single-min="15" class="single-focus-chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A]">15分</button>
+                        <button type="button" onclick="setSingleFocusMinutes(25)" data-single-min="25" class="single-focus-chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#0D1B2A] bg-[#0D1B2A] text-white">25分</button>
+                        <button type="button" onclick="setSingleFocusMinutes(45)" data-single-min="45" class="single-focus-chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A]">45分</button>
+                        <button type="button" onclick="setSingleFocusMinutes(60)" data-single-min="60" class="single-focus-chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A]">60分</button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="single-custom-min-input" min="1" max="300" value="25" onchange="applySingleCustomMinutes()" class="w-14 rounded-lg border border-[#E2E6ED] bg-[#F8F9FB] px-2 py-1 text-xs font-mono font-bold text-[#0D1B2A] text-center focus:bg-white focus:border-[#0D1B2A] focus:outline-none">
+                        <span class="text-[11px] font-bold text-[#415A77]">分</span>
+                    </div>
+                </div>
+
+                <!-- モードB：ポモドーロ用クイックチップ＋詳細カスタムパネル -->
+                <div id="timer-panel-pomodoro" class="hidden space-y-2.5">
+                    <!-- プリセットクイックチップ＆詳細設定トグル -->
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1 overflow-x-auto clean-scroll py-0.5">
+                            <button type="button" id="pomo-preset-classic" onclick="applyPomodoroPreset('classic')" class="pomo-preset-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#0D1B2A] bg-[#0D1B2A] text-white">
+                                25/5分 ×4 (長15分)
+                            </button>
+                            <button type="button" id="pomo-preset-deep" onclick="applyPomodoroPreset('deep')" class="pomo-preset-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A]">
+                                50/10分 ×2 (長20分)
+                            </button>
+                            <button type="button" id="pomo-preset-sprint" onclick="applyPomodoroPreset('sprint')" class="pomo-preset-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A]">
+                                15/3分 ×4 (長10分)
+                            </button>
+                        </div>
+                        <button type="button" id="btn-toggle-pomo-custom" onclick="togglePomodoroCustomDrawer()" class="shrink-0 px-2.5 py-1 rounded-lg border border-[#E2E6ED] bg-white hover:border-[#0D1B2A] text-[11px] font-bold text-[#0D1B2A] flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 text-[#C5A059]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                            <span>カスタム</span>
+                        </button>
+                    </div>
+
+                    <!-- ポモドーロ詳細カスタム設定エリア（集中・休憩・セット数・セット後長休憩） -->
+                    <div id="pomo-custom-drawer" class="hidden bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <!-- 集中時間 -->
+                            <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold text-[#415A77]">集中時間</span>
+                                    <div class="flex items-center gap-1">
+                                        <input type="number" id="pomo-input-work" min="1" max="180" value="25" onchange="updatePomodoroCustomField('workMin', this.value)" class="w-12 rounded border border-[#E2E6ED] px-1 py-0.5 text-xs font-mono font-bold text-center text-[#0D1B2A]">
+                                        <span class="text-[10px] font-bold text-[#415A77]">分</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button type="button" onclick="updatePomodoroCustomField('workMin', 15)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">15</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('workMin', 25)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">25</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('workMin', 50)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">50</button>
+                                </div>
+                            </div>
+
+                            <!-- 休憩時間（セット間） -->
+                            <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold text-[#415A77]">小休憩</span>
+                                    <div class="flex items-center gap-1">
+                                        <input type="number" id="pomo-input-short" min="1" max="60" value="5" onchange="updatePomodoroCustomField('shortBreakMin', this.value)" class="w-12 rounded border border-[#E2E6ED] px-1 py-0.5 text-xs font-mono font-bold text-center text-[#0D1B2A]">
+                                        <span class="text-[10px] font-bold text-[#415A77]">分</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button type="button" onclick="updatePomodoroCustomField('shortBreakMin', 3)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">3</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('shortBreakMin', 5)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">5</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('shortBreakMin', 10)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">10</button>
+                                </div>
+                            </div>
+
+                            <!-- 繰り返すセット数 -->
+                            <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold text-[#415A77]">セット数</span>
+                                    <div class="flex items-center gap-1">
+                                        <input type="number" id="pomo-input-sets" min="1" max="12" value="4" onchange="updatePomodoroCustomField('sets', this.value)" class="w-12 rounded border border-[#E2E6ED] px-1 py-0.5 text-xs font-mono font-bold text-center text-[#0D1B2A]">
+                                        <span class="text-[10px] font-bold text-[#415A77]">回</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button type="button" onclick="updatePomodoroCustomField('sets', 2)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">2回</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('sets', 3)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">3回</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('sets', 4)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">4回</button>
+                                </div>
+                            </div>
+
+                            <!-- セット完了後の休憩時間 -->
+                            <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold text-[#415A77]">セット後休憩</span>
+                                    <div class="flex items-center gap-1">
+                                        <input type="number" id="pomo-input-long" min="1" max="120" value="15" onchange="updatePomodoroCustomField('longBreakMin', this.value)" class="w-12 rounded border border-[#E2E6ED] px-1 py-0.5 text-xs font-mono font-bold text-center text-[#0D1B2A]">
+                                        <span class="text-[10px] font-bold text-[#415A77]">分</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <button type="button" onclick="updatePomodoroCustomField('longBreakMin', 10)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">10</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('longBreakMin', 15)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">15</button>
+                                    <button type="button" onclick="updatePomodoroCustomField('longBreakMin', 20)" class="py-0.5 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-bold text-[#0D1B2A]">20</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ポモドーロ現在フェーズ＆セット進捗バー -->
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#F7F1E3]/70 border border-[#C5A059]/45">
+                        <div class="flex items-center gap-2">
+                            <span id="pomo-phase-badge" class="px-2 py-0.5 rounded-md bg-[#0D1B2A] text-[#E8C872] text-[10px] font-extrabold tracking-wide">集中タイム</span>
+                            <span id="pomo-set-text" class="text-xs font-mono font-extrabold text-[#0D1B2A]">セット 1 / 4</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div id="pomo-set-dots" class="flex items-center gap-1"></div>
+                            <button type="button" onclick="skipPomodoroPhase()" class="px-2 py-0.5 rounded bg-white border border-[#E2E6ED] hover:border-[#0D1B2A] text-[10px] font-bold text-[#415A77]" title="次のフェーズへ進む">次へ ⏭</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 共通カウントダウン表示＆操作ボタン -->
                 <div class="flex items-center justify-between bg-[#F8F9FB] rounded-xl px-4 py-3 border border-[#E2E6ED]">
-                    <span id="focus-timer-display" class="text-3xl font-mono font-extrabold text-[#0D1B2A] tracking-wider">25:00</span>
+                    <div>
+                        <span id="focus-timer-display" class="text-3xl font-mono font-extrabold text-[#0D1B2A] tracking-wider leading-none">25:00</span>
+                        <p id="focus-timer-subcaption" class="text-[10px] font-bold text-[#415A77] mt-1">単発フォーカス（25分）</p>
+                    </div>
                     <div class="flex items-center gap-2">
                         <button type="button" id="btn-focus-toggle" onclick="toggleFocusTimer()" class="px-4 py-2 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-xs font-bold tracking-wide active:opacity-85">
                             開始
@@ -514,7 +636,7 @@
                     <span>設定</span>
                 </button>
                 <h2 id="settings-header-title" class="text-base font-extrabold tracking-wide text-[#0D1B2A]">設定</h2>
-                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.0.0</span>
+                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.0</span>
             </div>
 
             <div id="settings-content-area" class="flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-4">
@@ -817,8 +939,8 @@
                         <p class="text-xs text-[#415A77] leading-relaxed">予定カードや下部「あとでやる」カードを0.35秒長押しするとカードが浮き上がり、周囲の横スクロールや縦スクロールが自動ロックされた状態で好きな時間帯へドロップ配置できます。</p>
                     </div>
                     <div class="deco-surface rounded-2xl p-4 space-y-1.5">
-                        <h4 class="text-sm font-extrabold text-[#0D1B2A]">3. テンプレートのフォルダ管理＆一括／個別登録</h4>
-                        <p class="text-xs text-[#415A77] leading-relaxed">設定の「テンプレート管理」では、各セットがフォルダカードとして整理されており、セット全体を「一括登録」するか、フォルダを開いて「単体登録」から必要な予定だけ登録するかを選べます。</p>
+                        <h4 class="text-sm font-extrabold text-[#0D1B2A]">3. フォーカス＆ポモドーロタイマー</h4>
+                        <p class="text-xs text-[#415A77] leading-relaxed">ホーム画面のタイマーで「ポモドーロ」を選ぶと、集中・小休憩・セット数・セット完了後の長休憩をプリセットチップまたはカスタム数値で柔軟に設定し、自動連続実行できます。</p>
                     </div>
                 </div>
             </div>
@@ -1245,7 +1367,7 @@
         // =========================================================
         // 0. アプリバージョン＆PWA初期化（iOS Icon / Service Worker / Storage永続化）
         // =========================================================
-        const APP_VERSION = 'v2.1.0';
+        const APP_VERSION = 'v2.2.0';
         const STORAGE_KEY = 'dayflow_pro_artdeco_v5';
         const PX_PER_MIN = 1.38;
         const TOP_BUFFER_PX = 24;
@@ -1323,7 +1445,6 @@
         }
 
         function initPwaSupport() {
-            // 1) iOS Safari 用 apple-touch-icon を高解像度Canvasから自動生成してセット
             try {
                 const tempCanvas = document.createElement('canvas');
                 drawArtDecoAppIconToCanvas(tempCanvas, 180);
@@ -1334,14 +1455,12 @@
                 console.warn('Apple touch icon generation skipped:', e);
             }
 
-            // 2) Service Worker の登録（HTTPSまたはlocalhost環境下で自動有効化）
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
                 navigator.serviceWorker.register('./sw.js').catch(err => {
                     console.info('ServiceWorker registration info:', err.message);
                 });
             }
 
-            // 3) iOS Safari等でタスクデータが自動消去されないよう永続化ストレージを要求
             if (navigator.storage && navigator.storage.persist) {
                 navigator.storage.persist().catch(() => {});
             }
@@ -1539,6 +1658,17 @@ self.addEventListener('fetch', (event) => {
             laterExpanded: true,
             recordPeriod: 'day',
             focusLinkedTaskId: '',
+            timerConfig: {
+                mode: 'single', // 'single' | 'pomodoro'
+                singleMin: 25,
+                pomodoro: {
+                    workMin: 25,
+                    shortBreakMin: 5,
+                    sets: 4,
+                    longBreakMin: 15,
+                    presetKey: 'classic'
+                }
+            },
             expandedTemplateFolders: { 'tpl-1': true },
             expandedRecurringFolders: { daily: true, weekday: true, weekend: true, custom: true },
             categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
@@ -1579,6 +1709,18 @@ self.addEventListener('fetch', (event) => {
                     } else {
                         state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
                     }
+                    state.timerConfig = {
+                        mode: (parsed.timerConfig && parsed.timerConfig.mode) || 'single',
+                        singleMin: (parsed.timerConfig && parsed.timerConfig.singleMin) || 25,
+                        pomodoro: {
+                            workMin: 25,
+                            shortBreakMin: 5,
+                            sets: 4,
+                            longBreakMin: 15,
+                            presetKey: 'classic',
+                            ...(parsed.timerConfig && parsed.timerConfig.pomodoro ? parsed.timerConfig.pomodoro : {})
+                        }
+                    };
                     state.expandedTemplateFolders = parsed.expandedTemplateFolders || {};
                     state.expandedRecurringFolders = parsed.expandedRecurringFolders || { daily: true, weekday: true, weekend: true, custom: true };
                     state.recurringRules = (state.recurringRules || []).map(r => ({
@@ -1978,26 +2120,247 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 6. フォーカスタイマー
+        // 6. フォーカス＆ポモドーロハイブリッドタイマー
         // =========================================================
-        let focusTotalSec = 25 * 60;
-        let focusRemainSec = 25 * 60;
-        let focusIntervalId = null;
+        const POMODORO_PRESETS = {
+            classic: { workMin: 25, shortBreakMin: 5, sets: 4, longBreakMin: 15 },
+            deep: { workMin: 50, shortBreakMin: 10, sets: 2, longBreakMin: 20 },
+            sprint: { workMin: 15, shortBreakMin: 3, sets: 4, longBreakMin: 10 }
+        };
 
-        function renderFocusTimerDisplay() {
-            const m = Math.floor(focusRemainSec / 60);
-            const s = focusRemainSec % 60;
-            const el = document.getElementById('focus-timer-display');
-            if (el) el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        let timerRuntime = {
+            remainSec: 25 * 60,
+            intervalId: null,
+            phase: 'work', // 'work' | 'shortBreak' | 'longBreak'
+            currentSet: 1
+        };
+
+        function stopTimerInterval() {
+            if (timerRuntime.intervalId) {
+                clearInterval(timerRuntime.intervalId);
+                timerRuntime.intervalId = null;
+            }
+            const btn = document.getElementById('btn-focus-toggle');
+            if (btn) btn.textContent = '開始';
         }
 
-        function setFocusMinutes(mins) {
-            clearInterval(focusIntervalId);
-            focusIntervalId = null;
-            document.getElementById('btn-focus-toggle').textContent = '開始';
-            focusTotalSec = mins * 60;
-            focusRemainSec = focusTotalSec;
+        function setTimerMode(mode) {
+            stopTimerInterval();
+            state.timerConfig.mode = mode;
+            if (mode === 'single') {
+                timerRuntime.remainSec = (state.timerConfig.singleMin || 25) * 60;
+            } else {
+                timerRuntime.phase = 'work';
+                timerRuntime.currentSet = 1;
+                timerRuntime.remainSec = (state.timerConfig.pomodoro.workMin || 25) * 60;
+            }
+            saveState();
+            renderFocusPomodoroUI();
+        }
+
+        function setSingleFocusMinutes(mins) {
+            stopTimerInterval();
+            const clamped = Math.max(1, Math.min(300, parseInt(mins, 10) || 25));
+            state.timerConfig.mode = 'single';
+            state.timerConfig.singleMin = clamped;
+            timerRuntime.remainSec = clamped * 60;
+            saveState();
+            renderFocusPomodoroUI();
+        }
+
+        function applySingleCustomMinutes() {
+            const inp = document.getElementById('single-custom-min-input');
+            if (!inp) return;
+            setSingleFocusMinutes(inp.value);
+        }
+
+        function applyPomodoroPreset(presetKey) {
+            const preset = POMODORO_PRESETS[presetKey];
+            if (!preset) return;
+            stopTimerInterval();
+            state.timerConfig.mode = 'pomodoro';
+            state.timerConfig.pomodoro = {
+                ...preset,
+                presetKey
+            };
+            timerRuntime.phase = 'work';
+            timerRuntime.currentSet = 1;
+            timerRuntime.remainSec = preset.workMin * 60;
+            saveState();
+            renderFocusPomodoroUI();
+        }
+
+        function togglePomodoroCustomDrawer() {
+            const drawer = document.getElementById('pomo-custom-drawer');
+            if (!drawer) return;
+            drawer.classList.toggle('hidden');
+        }
+
+        function updatePomodoroCustomField(field, rawVal) {
+            const num = parseInt(rawVal, 10);
+            if (isNaN(num)) return;
+            const limits = {
+                workMin: [1, 180],
+                shortBreakMin: [1, 60],
+                sets: [1, 12],
+                longBreakMin: [1, 120]
+            };
+            const [minV, maxV] = limits[field] || [1, 120];
+            const clamped = Math.max(minV, Math.min(maxV, num));
+
+            stopTimerInterval();
+            state.timerConfig.pomodoro[field] = clamped;
+            state.timerConfig.pomodoro.presetKey = 'custom';
+            timerRuntime.phase = 'work';
+            timerRuntime.currentSet = 1;
+            timerRuntime.remainSec = state.timerConfig.pomodoro.workMin * 60;
+            saveState();
+            renderFocusPomodoroUI();
+        }
+
+        function advancePomodoroPhase(manualSkip = false) {
+            const cfg = state.timerConfig.pomodoro;
+            if (timerRuntime.phase === 'work') {
+                if (timerRuntime.currentSet < cfg.sets) {
+                    timerRuntime.phase = 'shortBreak';
+                    timerRuntime.remainSec = cfg.shortBreakMin * 60;
+                    if (!manualSkip) {
+                        playAlarmSound('end');
+                        showToast(`セット ${timerRuntime.currentSet}/${cfg.sets} 完了！小休憩（${cfg.shortBreakMin}分）に入ります`);
+                    }
+                } else {
+                    timerRuntime.phase = 'longBreak';
+                    timerRuntime.remainSec = cfg.longBreakMin * 60;
+                    if (!manualSkip) {
+                        playAlarmSound('end');
+                        showToast(`全${cfg.sets}セット完了！セット後休憩（${cfg.longBreakMin}分）に入ります`);
+                    }
+                }
+            } else if (timerRuntime.phase === 'shortBreak') {
+                timerRuntime.currentSet += 1;
+                timerRuntime.phase = 'work';
+                timerRuntime.remainSec = cfg.workMin * 60;
+                if (!manualSkip) {
+                    playAlarmSound('start');
+                    showToast(`休憩終了！セット ${timerRuntime.currentSet}/${cfg.sets} の集中を開始します`);
+                }
+            } else {
+                // longBreak 完了 → 1サイクル完結
+                timerRuntime.phase = 'work';
+                timerRuntime.currentSet = 1;
+                timerRuntime.remainSec = cfg.workMin * 60;
+                if (!manualSkip) {
+                    stopTimerInterval();
+                    playAlarmSound('end');
+                    showToast('ポモドーロ1サイクルがすべて完了しました！');
+                }
+            }
+            renderFocusPomodoroUI();
+        }
+
+        function skipPomodoroPhase() {
+            advancePomodoroPhase(true);
+            showToast('次のフェーズへ切り替えました');
+        }
+
+        function renderFocusPomodoroUI() {
+            const isPomo = state.timerConfig.mode === 'pomodoro';
+            const btnSingle = document.getElementById('btn-timer-mode-single');
+            const btnPomo = document.getElementById('btn-timer-mode-pomodoro');
+            const panelSingle = document.getElementById('timer-panel-single');
+            const panelPomo = document.getElementById('timer-panel-pomodoro');
+
+            if (btnSingle && btnPomo && panelSingle && panelPomo) {
+                if (isPomo) {
+                    btnPomo.className = 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white';
+                    btnSingle.className = 'px-2.5 py-1 rounded-md text-[#415A77]';
+                    panelSingle.classList.add('hidden');
+                    panelPomo.classList.remove('hidden');
+                } else {
+                    btnSingle.className = 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white';
+                    btnPomo.className = 'px-2.5 py-1 rounded-md text-[#415A77]';
+                    panelPomo.classList.add('hidden');
+                    panelSingle.classList.remove('hidden');
+                }
+            }
+
+            // 単発モードUI同期
+            const singleMin = state.timerConfig.singleMin || 25;
+            const singleInp = document.getElementById('single-custom-min-input');
+            if (singleInp) singleInp.value = String(singleMin);
+            document.querySelectorAll('.single-focus-chip').forEach(btn => {
+                const m = Number(btn.getAttribute('data-single-min'));
+                btn.className = m === singleMin
+                    ? 'single-focus-chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#0D1B2A] bg-[#0D1B2A] text-white'
+                    : 'single-focus-chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A]';
+            });
+
+            // ポモドーロUI同期
+            const pCfg = state.timerConfig.pomodoro;
+            ['classic', 'deep', 'sprint'].forEach(key => {
+                const chip = document.getElementById(`pomo-preset-${key}`);
+                if (!chip) return;
+                const active = pCfg.presetKey === key;
+                chip.className = active
+                    ? 'pomo-preset-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#0D1B2A] bg-[#0D1B2A] text-white'
+                    : 'pomo-preset-chip shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A]';
+            });
+
+            const wInp = document.getElementById('pomo-input-work');
+            const sInp = document.getElementById('pomo-input-short');
+            const setsInp = document.getElementById('pomo-input-sets');
+            const lInp = document.getElementById('pomo-input-long');
+            if (wInp) wInp.value = String(pCfg.workMin);
+            if (sInp) sInp.value = String(pCfg.shortBreakMin);
+            if (setsInp) setsInp.value = String(pCfg.sets);
+            if (lInp) lInp.value = String(pCfg.longBreakMin);
+
+            const phaseBadge = document.getElementById('pomo-phase-badge');
+            const setText = document.getElementById('pomo-set-text');
+            const setDots = document.getElementById('pomo-set-dots');
+            if (phaseBadge && setText && setDots) {
+                if (timerRuntime.phase === 'work') {
+                    phaseBadge.textContent = '集中タイム';
+                    phaseBadge.className = 'px-2 py-0.5 rounded-md bg-[#0D1B2A] text-[#E8C872] text-[10px] font-extrabold tracking-wide';
+                } else if (timerRuntime.phase === 'shortBreak') {
+                    phaseBadge.textContent = '小休憩';
+                    phaseBadge.className = 'px-2 py-0.5 rounded-md bg-[#047857] text-white text-[10px] font-extrabold tracking-wide';
+                } else {
+                    phaseBadge.textContent = 'セット完了・長休憩';
+                    phaseBadge.className = 'px-2 py-0.5 rounded-md bg-[#C5A059] text-[#0D1B2A] text-[10px] font-extrabold tracking-wide';
+                }
+                setText.textContent = `セット ${timerRuntime.currentSet} / ${pCfg.sets}`;
+
+                let dotsHtml = '';
+                for (let i = 1; i <= pCfg.sets; i++) {
+                    const done = i < timerRuntime.currentSet || (i === timerRuntime.currentSet && timerRuntime.phase !== 'work');
+                    const current = i === timerRuntime.currentSet && timerRuntime.phase === 'work';
+                    const cls = done
+                        ? 'bg-[#C5A059] border-[#C5A059]'
+                        : (current ? 'bg-[#0D1B2A] border-[#0D1B2A]' : 'bg-white border-[#CBD5E1]');
+                    dotsHtml += `<span class="w-2 h-2 rotate-45 border ${cls}"></span>`;
+                }
+                setDots.innerHTML = dotsHtml;
+            }
+
             renderFocusTimerDisplay();
+        }
+
+        function renderFocusTimerDisplay() {
+            const m = Math.floor(timerRuntime.remainSec / 60);
+            const s = timerRuntime.remainSec % 60;
+            const el = document.getElementById('focus-timer-display');
+            if (el) el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+            const subEl = document.getElementById('focus-timer-subcaption');
+            if (subEl) {
+                if (state.timerConfig.mode === 'pomodoro') {
+                    const p = state.timerConfig.pomodoro;
+                    subEl.textContent = `集中${p.workMin}分 / 休憩${p.shortBreakMin}分 ×${p.sets}セット（完了後${p.longBreakMin}分休憩）`;
+                } else {
+                    subEl.textContent = `単発フォーカス（${state.timerConfig.singleMin || 25}分）`;
+                }
+            }
         }
 
         function onFocusTaskSelectChange() {
@@ -2008,21 +2371,21 @@ self.addEventListener('fetch', (event) => {
 
         function toggleFocusTimer() {
             const btn = document.getElementById('btn-focus-toggle');
-            if (focusIntervalId) {
-                clearInterval(focusIntervalId);
-                focusIntervalId = null;
+            if (timerRuntime.intervalId) {
+                clearInterval(timerRuntime.intervalId);
+                timerRuntime.intervalId = null;
                 btn.textContent = '再開';
             } else {
                 getAudioContext();
                 btn.textContent = '一時停止';
-                focusIntervalId = setInterval(() => {
-                    if (focusRemainSec > 0) {
-                        focusRemainSec--;
+                timerRuntime.intervalId = setInterval(() => {
+                    if (timerRuntime.remainSec > 0) {
+                        timerRuntime.remainSec--;
                         renderFocusTimerDisplay();
+                    } else if (state.timerConfig.mode === 'pomodoro') {
+                        advancePomodoroPhase(false);
                     } else {
-                        clearInterval(focusIntervalId);
-                        focusIntervalId = null;
-                        btn.textContent = '開始';
+                        stopTimerInterval();
                         playAlarmSound('end');
                         showToast('フォーカスセッションが完了しました');
                     }
@@ -2031,11 +2394,15 @@ self.addEventListener('fetch', (event) => {
         }
 
         function resetFocusTimer() {
-            clearInterval(focusIntervalId);
-            focusIntervalId = null;
-            document.getElementById('btn-focus-toggle').textContent = '開始';
-            focusRemainSec = focusTotalSec;
-            renderFocusTimerDisplay();
+            stopTimerInterval();
+            if (state.timerConfig.mode === 'pomodoro') {
+                timerRuntime.phase = 'work';
+                timerRuntime.currentSet = 1;
+                timerRuntime.remainSec = (state.timerConfig.pomodoro.workMin || 25) * 60;
+            } else {
+                timerRuntime.remainSec = (state.timerConfig.singleMin || 25) * 60;
+            }
+            renderFocusPomodoroUI();
         }
 
         // =========================================================
@@ -3063,80 +3430,62 @@ self.addEventListener('fetch', (event) => {
 
                 if (y < rect.top + 48) {
                     scrollBox.scrollTop -= 7;
-                } else if (y > dockTop - 48 && y < dockTop + 16) {
+                } else if (y > dockTop - 44 && y < dockTop + 20) {
                     scrollBox.scrollTop += 7;
                 }
-                updateDragPreviewTime(dragContext.lastX, dragContext.lastY);
+                updateDragGhostFeedback();
             }
             dragContext.autoScrollId = requestAnimationFrame(stepAutoScroll);
         }
 
-        function updateDragPreviewTime(x, y) {
-            if (!dragContext || dragContext.phase !== 'dragging') return;
-            const ghost = dragContext.ghostEl;
-            if (ghost) {
-                ghost.style.left = `${Math.max(12, Math.min(window.innerWidth - 200, x - 90))}px`;
-                ghost.style.top = `${Math.max(12, y - 42)}px`;
-            }
+        function updateDragGhostFeedback() {
+            if (!dragContext || dragContext.phase !== 'dragging' || !dragContext.ghostEl) return;
+            const { lastX, lastY, item, sourceType } = dragContext;
+            dragContext.ghostEl.style.left = `${Math.max(12, Math.min(window.innerWidth - 220, lastX - 90))}px`;
+            dragContext.ghostEl.style.top = `${Math.max(12, lastY - 45)}px`;
 
+            const timeBadge = dragContext.ghostEl.querySelector('#drag-ghost-time');
             const dock = document.getElementById('later-dock');
             const dockRect = dock ? dock.getBoundingClientRect() : null;
-            const isOverDock = dragContext.sourceType === 'timeline' && dockRect && y >= dockRect.top + 14;
-
-            const timeLabel = document.getElementById('drag-ghost-time');
             const dropHint = document.getElementById('later-drop-hint');
 
-            if (isOverDock) {
-                if (timeLabel) timeLabel.textContent = '「あとでやる」へ戻す';
+            if (sourceType === 'timeline' && dockRect && lastY >= dockRect.top) {
+                timeBadge.textContent = '「あとでやる」へ戻す';
                 if (dropHint) dropHint.classList.remove('hidden');
-            } else {
-                if (dropHint) dropHint.classList.add('hidden');
-                const dropStart = computeDropStartMinutes(y);
-                const endMin = Math.min(24 * 60, dropStart + dragContext.item.durationMin);
-                if (timeLabel) timeLabel.textContent = `${formatMinutesToHHMM(dropStart)} 〜 ${formatMinutesToHHMM(endMin)}`;
+                return;
+            } else if (dropHint) {
+                dropHint.classList.add('hidden');
             }
-        }
 
-        function computeDropStartMinutes(clientY) {
-            const scrollBox = document.getElementById('timeline-scroll-container');
-            const rect = scrollBox.getBoundingClientRect();
-            const { startMin, endMin } = getRangeBounds();
-            const relY = (clientY - rect.top) + scrollBox.scrollTop - TOP_BUFFER_PX;
-            const rawMin = startMin + relY / PX_PER_MIN;
-            const snapped = Math.round(rawMin / 15) * 15;
-            const maxStart = endMin - Math.min(dragContext.item.durationMin, endMin - startMin);
-            return Math.max(startMin, Math.min(maxStart, snapped));
+            const canvas = document.getElementById('timeline-canvas');
+            if (canvas) {
+                const cRect = canvas.getBoundingClientRect();
+                const relY = lastY - cRect.top - TOP_BUFFER_PX;
+                const { startMin, endMin } = getRangeBounds();
+                const rawMin = startMin + relY / PX_PER_MIN;
+                const snapped = Math.max(startMin, Math.min(endMin - item.durationMin, Math.round(rawMin / 15) * 15));
+                timeBadge.textContent = `${formatMinutesToHHMM(snapped)} 〜 ${formatMinutesToHHMM(snapped + item.durationMin)}`;
+            }
         }
 
         window.addEventListener('pointermove', (e) => {
             if (activeResizeContext) {
-                if (e.cancelable) e.preventDefault();
                 activeResizeContext.lastY = e.clientY;
                 applyResizeCalculation();
                 return;
             }
             if (!dragContext) return;
-            const dx = Math.abs(e.clientX - dragContext.startX);
-            const dy = Math.abs(e.clientY - dragContext.startY);
+            dragContext.lastX = e.clientX;
+            dragContext.lastY = e.clientY;
 
             if (dragContext.phase === 'holding') {
-                if (dx > 9 || dy > 9) {
+                const dist = Math.hypot(e.clientX - dragContext.startX, e.clientY - dragContext.startY);
+                if (dist > 10) {
                     clearDragContext();
                 }
-                return;
-            }
-
-            if (dragContext.phase === 'dragging') {
+            } else if (dragContext.phase === 'dragging') {
                 if (e.cancelable) e.preventDefault();
-                dragContext.lastX = e.clientX;
-                dragContext.lastY = e.clientY;
-                updateDragPreviewTime(e.clientX, e.clientY);
-            }
-        }, { passive: false });
-
-        document.addEventListener('touchmove', (e) => {
-            if (activeResizeContext || (dragContext && dragContext.phase === 'dragging')) {
-                if (e.cancelable) e.preventDefault();
+                updateDragGhostFeedback();
             }
         }, { passive: false });
 
@@ -3147,7 +3496,7 @@ self.addEventListener('fetch', (event) => {
             }
             if (!dragContext) return;
             if (dragContext.phase === 'dragging') {
-                finalizeDrop(e.clientX, e.clientY);
+                finalizeLiftDrop(e.clientX, e.clientY);
             }
             clearDragContext();
         });
@@ -3157,79 +3506,87 @@ self.addEventListener('fetch', (event) => {
             clearDragContext();
         });
 
-        function finalizeDrop(x, y) {
-            const { id, sourceType, item } = dragContext;
+        function finalizeLiftDrop(x, y) {
+            const { sourceType, item } = dragContext;
+            if (!item) return;
+
             const dock = document.getElementById('later-dock');
             const dockRect = dock ? dock.getBoundingClientRect() : null;
-            const isOverDock = sourceType === 'timeline' && dockRect && y >= dockRect.top + 14;
 
-            if (isOverDock) {
+            if (sourceType === 'timeline' && dockRect && y >= dockRect.top) {
                 const list = state.tasksByDate[state.activeDate] || [];
-                const idx = list.findIndex(t => t.id === id);
+                const idx = list.findIndex(t => t.id === item.id);
                 if (idx !== -1) {
-                    const [removed] = list.splice(idx, 1);
-                    if (state.selectedTaskId === id) state.selectedTaskId = null;
+                    list.splice(idx, 1);
                     state.laterTasks.unshift({
                         id: 'lat-' + Date.now(),
-                        title: removed.title,
-                        icon: removed.icon || '',
-                        durationMin: removed.durationMin,
-                        category: removed.category,
-                        alarm: removed.alarm !== false,
-                        memo: removed.memo || '',
-                        subtasks: removed.subtasks || []
+                        title: item.title,
+                        icon: item.icon || '',
+                        durationMin: item.durationMin,
+                        category: item.category,
+                        alarm: item.alarm !== false,
+                        memo: item.memo || '',
+                        subtasks: item.subtasks || []
                     });
-                    showToast('「あとでやる」へ戻しました');
+                    state.selectedTaskId = null;
+                    saveState();
+                    renderTimelineAll();
+                    showToast('「あとでやる」へ移動しました');
                 }
-            } else {
-                const newStart = computeDropStartMinutes(y);
-                const newDur = Math.min(item.durationMin, 24 * 60 - newStart);
+                return;
+            }
+
+            const scrollBox = document.getElementById('timeline-scroll-container');
+            const canvas = document.getElementById('timeline-canvas');
+            if (!scrollBox || !canvas) return;
+            const sRect = scrollBox.getBoundingClientRect();
+            const cRect = canvas.getBoundingClientRect();
+
+            if (y >= sRect.top && y <= sRect.bottom) {
+                const relY = y - cRect.top - TOP_BUFFER_PX;
+                const { startMin, endMin } = getRangeBounds();
+                const rawMin = startMin + relY / PX_PER_MIN;
+                const snapped = Math.max(startMin, Math.min(endMin - item.durationMin, Math.round(rawMin / 15) * 15));
 
                 if (sourceType === 'timeline') {
-                    const task = (state.tasksByDate[state.activeDate] || []).find(t => t.id === id);
-                    if (task) {
-                        const origStart = task.startMin;
-                        const origDur = task.durationMin;
-                        const finalDur = Math.max(15, newDur);
-                        task.startMin = newStart;
-                        task.durationMin = finalDur;
-
-                        if (task.recurringRuleId && (origStart !== newStart || origDur !== finalDur)) {
-                            renderTimelineAll();
-                            promptRecurringTimeChange(task, origStart, origDur, newStart, finalDur);
-                            return;
-                        }
+                    const origStartMin = item.startMin;
+                    const origDurMin = item.durationMin;
+                    if (origStartMin !== snapped && item.recurringRuleId) {
+                        item.startMin = snapped;
+                        renderTimelineAll();
+                        promptRecurringTimeChange(item, origStartMin, origDurMin, snapped, item.durationMin);
+                        return;
                     }
-                } else {
-                    const idx = state.laterTasks.findIndex(t => t.id === id);
-                    if (idx !== -1) {
-                        state.laterTasks.splice(idx, 1);
-                        ensureDayInitialized(state.activeDate);
-                        const newTaskId = 'task-' + Date.now();
-                        state.tasksByDate[state.activeDate].push({
-                            id: newTaskId,
-                            title: item.title,
-                            icon: item.icon || '',
-                            startMin: newStart,
-                            durationMin: Math.max(15, newDur),
-                            category: item.category,
-                            completed: false,
-                            alarm: item.alarm !== false,
-                            memo: item.memo || '',
-                            subtasks: item.subtasks || []
-                        });
-                        state.selectedTaskId = newTaskId;
-                        showToast(`${formatMinutesToHHMM(newStart)} に配置しました`);
-                    }
+                    item.startMin = snapped;
+                    state.selectedTaskId = item.id;
+                    showToast(`${formatMinutesToHHMM(snapped)} へ移動しました`);
+                } else if (sourceType === 'later') {
+                    const lIdx = state.laterTasks.findIndex(t => t.id === item.id);
+                    if (lIdx !== -1) state.laterTasks.splice(lIdx, 1);
+                    const newTaskId = 'task-' + Date.now();
+                    state.tasksByDate[state.activeDate].push({
+                        id: newTaskId,
+                        title: item.title,
+                        icon: item.icon || '',
+                        startMin: snapped,
+                        durationMin: item.durationMin,
+                        category: state.categories[item.category] ? item.category : getFirstCategoryKey(),
+                        completed: false,
+                        alarm: item.alarm !== false,
+                        memo: item.memo || '',
+                        subtasks: item.subtasks || []
+                    });
+                    state.selectedTaskId = newTaskId;
+                    showToast(`${formatMinutesToHHMM(snapped)} に配置しました`);
                 }
+                saveState();
+                renderTimelineAll();
             }
-            saveState();
-            renderTimelineAll();
         }
 
         function clearDragContext() {
             if (!dragContext) return;
-            if (dragContext.timerId) clearTimeout(dragContext.timerId);
+            clearTimeout(dragContext.timerId);
             if (dragContext.autoScrollId) cancelAnimationFrame(dragContext.autoScrollId);
             if (dragContext.sourceEl) {
                 dragContext.sourceEl.classList.remove('holding-feedback');
@@ -3259,159 +3616,79 @@ self.addEventListener('fetch', (event) => {
             }
             const dropHint = document.getElementById('later-drop-hint');
             if (dropHint) dropHint.classList.add('hidden');
-
             dragContext = null;
-            setTimeout(() => { suppressNextClick = false; }, 60);
         }
 
-        function handleTimelineCardClick(e, id) {
+        function handleTimelineCardClick(e, taskId) {
             e.stopPropagation();
-            if (suppressNextClick) return;
-            if (state.selectedTaskId === id) {
-                openEditTaskModal(id);
+            if (suppressNextClick) {
+                suppressNextClick = false;
+                return;
+            }
+            if (state.selectedTaskId === taskId) {
+                openEditTaskModal(taskId);
             } else {
-                state.selectedTaskId = id;
+                state.selectedTaskId = taskId;
                 renderTimelineCanvas();
             }
         }
 
-        function handleLaterCardClick(e, id) {
-            if (suppressNextClick) return;
-            openEditLaterTaskModal(id);
+        function handleLaterCardClick(e, laterId) {
+            if (suppressNextClick) {
+                suppressNextClick = false;
+                return;
+            }
+            openEditLaterTaskModal(laterId);
         }
 
-        function toggleTaskComplete(id) {
-            const task = (state.tasksByDate[state.activeDate] || []).find(t => t.id === id);
-            if (!task) return;
-            task.completed = !task.completed;
+        function toggleTaskComplete(taskId) {
+            const tasks = state.tasksByDate[state.activeDate] || [];
+            const t = tasks.find(item => item.id === taskId);
+            if (!t) return;
+            t.completed = !t.completed;
             saveState();
             renderTimelineCanvas();
             renderHomeSummary();
+            if (t.completed) showToast('完了にしました');
         }
 
         // =========================================================
-        // 14. 共通時間フォーム同期エンジン（所要時間自動 vs 終了時刻手動）
-        // =========================================================
-        const formEndModes = { task: 'duration', rec: 'duration', tpl: 'duration' };
-
-        function setFormEndMode(prefix, mode) {
-            formEndModes[prefix] = mode;
-            const durBtn = document.getElementById(`${prefix}-mode-dur`);
-            const endBtn = document.getElementById(`${prefix}-mode-end`);
-            const previewEndBox = document.getElementById(`${prefix}-preview-end-box`);
-            const manualEndBox = document.getElementById(`${prefix}-manual-end-box`);
-            const chipsPanel = document.getElementById(`${prefix}-chips-panel`);
-            const manualSummary = document.getElementById(`${prefix}-manual-summary`);
-
-            if (mode === 'duration') {
-                durBtn.className = 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white';
-                endBtn.className = 'px-2.5 py-1 rounded-md text-[#415A77]';
-                previewEndBox.classList.remove('hidden');
-                manualEndBox.classList.add('hidden');
-                chipsPanel.classList.remove('hidden');
-                manualSummary.classList.add('hidden');
-            } else {
-                endBtn.className = 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white';
-                durBtn.className = 'px-2.5 py-1 rounded-md text-[#415A77]';
-                previewEndBox.classList.add('hidden');
-                manualEndBox.classList.remove('hidden');
-                chipsPanel.classList.add('hidden');
-                manualSummary.classList.remove('hidden');
-            }
-            syncFormTime(prefix);
-        }
-
-        function pickFormDurChip(prefix, mins) {
-            const durInput = document.getElementById(`edit-${prefix}-dur`);
-            if (durInput) durInput.value = String(mins);
-            syncFormTime(prefix);
-        }
-
-        function syncFormTime(prefix) {
-            const startStr = document.getElementById(`edit-${prefix}-start`).value || '09:00';
-            const startMin = parseHHMMToMinutes(startStr);
-            const mode = formEndModes[prefix];
-
-            if (mode === 'duration') {
-                const durVal = Math.max(5, parseInt(document.getElementById(`edit-${prefix}-dur`).value, 10) || 30);
-                const endMin = Math.min(24 * 60, startMin + durVal);
-                const endStr = formatMinutesToHHMM(endMin);
-                document.getElementById(`${prefix}-auto-end-label`).textContent = endStr;
-                document.getElementById(`${prefix}-auto-dur-label`).textContent = `${durVal}分`;
-                document.getElementById(`edit-${prefix}-end`).value = endStr;
-
-                document.querySelectorAll(`.${prefix}-chip-btn`).forEach(btn => {
-                    const m = Number(btn.getAttribute('data-min'));
-                    const isSmall = prefix === 'tpl';
-                    const sizeCls = isSmall ? 'text-[11px]' : 'text-xs';
-                    if (m === durVal) {
-                        btn.className = `${prefix}-chip-btn py-1 rounded-md border border-[#0D1B2A] bg-[#0D1B2A] ${sizeCls} font-bold text-white`;
-                    } else {
-                        btn.className = `${prefix}-chip-btn py-1 rounded-md border border-[#E2E6ED] bg-white ${sizeCls} font-bold text-[#0D1B2A]`;
-                    }
-                });
-            } else {
-                const endStr = document.getElementById(`edit-${prefix}-end`).value || '10:00';
-                const endMin = parseHHMMToMinutes(endStr);
-                const diff = endMin - startMin;
-                const label = document.getElementById(`${prefix}-manual-dur-label`);
-                if (diff > 0) {
-                    label.textContent = `${diff}分`;
-                    label.className = 'font-mono font-bold text-[#0D1B2A]';
-                    document.getElementById(`edit-${prefix}-dur`).value = String(diff);
-                } else {
-                    label.textContent = '終了時刻を開始より後にしてください';
-                    label.className = 'font-bold text-[#DC2626]';
-                }
-            }
-        }
-
-        function resolveFormTime(prefix) {
-            const startMin = parseHHMMToMinutes(document.getElementById(`edit-${prefix}-start`).value);
-            if (formEndModes[prefix] === 'duration') {
-                const dur = Math.max(5, parseInt(document.getElementById(`edit-${prefix}-dur`).value, 10) || 30);
-                const endMin = Math.min(24 * 60, startMin + dur);
-                if (endMin <= startMin) return { ok: false, msg: '開始時刻は23:55より前に設定してください' };
-                return { ok: true, startMin, durationMin: endMin - startMin, endMin };
-            } else {
-                const endMin = parseHHMMToMinutes(document.getElementById(`edit-${prefix}-end`).value);
-                if (endMin <= startMin) return { ok: false, msg: '終了時刻は開始時刻より後に設定してください' };
-                return { ok: true, startMin, durationMin: endMin - startMin, endMin };
-            }
-        }
-
-        // =========================================================
-        // 15. アイコンピッカー＆予定作成・編集モーダル操作
+        // 14. アイコンピッカー共通エンジン
         // =========================================================
         let activeIconPickerTarget = 'task';
 
-        function updateIconPreviewBadge(target, iconKey) {
-            const previewEl = document.getElementById(`${target}-icon-preview`);
-            if (!previewEl) return;
-            if (iconKey && ICON_MAP[iconKey]) {
-                previewEl.innerHTML = renderCustomIconSvg(iconKey, target === 'tpl' ? 'w-4 h-4' : 'w-5 h-5', 'text-[#0D1B2A]');
-            } else {
-                previewEl.innerHTML = `<span class="inline-block w-3 h-3 rotate-45 border-[1.8px] border-[#C5A059] bg-white"></span>`;
+        function setFormIconValue(prefix, iconKey) {
+            const validKey = (iconKey && ICON_MAP[iconKey]) ? iconKey : '';
+            if (prefix === 'task') {
+                document.getElementById('edit-task-icon').value = validKey;
+                document.getElementById('task-icon-preview').innerHTML = renderCustomIconSvg(validKey, 'w-5 h-5');
+            } else if (prefix === 'rec') {
+                document.getElementById('edit-rec-icon').value = validKey;
+                document.getElementById('rec-icon-preview').innerHTML = renderCustomIconSvg(validKey, 'w-5 h-5');
+            } else if (prefix === 'tpl') {
+                document.getElementById('tpl-item-icon').value = validKey;
+                document.getElementById('tpl-icon-preview').innerHTML = renderCustomIconSvg(validKey, 'w-4 h-4');
             }
         }
 
-        function openIconPicker(target) {
-            activeIconPickerTarget = target;
-            const inputId = target === 'task' ? 'edit-task-icon' : (target === 'rec' ? 'edit-rec-icon' : 'tpl-item-icon');
-            const currentKey = document.getElementById(inputId).value || '';
+        function openIconPicker(prefix) {
+            activeIconPickerTarget = prefix;
+            const currentVal = prefix === 'task'
+                ? document.getElementById('edit-task-icon').value
+                : (prefix === 'rec' ? document.getElementById('edit-rec-icon').value : document.getElementById('tpl-item-icon').value);
 
             const container = document.getElementById('icon-picker-groups');
             container.innerHTML = ICON_GROUPS.map(group => `
                 <div class="space-y-2.5">
                     <p class="text-xs font-extrabold text-[#415A77] tracking-wide">${escapeHTML(group.title)}</p>
-                    <div class="grid grid-cols-6 gap-2.5">
+                    <div class="grid grid-cols-5 gap-2.5">
                         ${group.icons.map(ic => {
-                            const selected = currentKey === ic.key;
+                            const selected = currentVal === ic.key;
                             return `
-                                <button type="button" onclick="selectPickerIcon('${ic.key}')"
-                                        class="aspect-square rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition-colors ${selected ? 'bg-[#0D1B2A] text-[#E8C872] border-[#C5A059]' : 'bg-[#F8F9FB] text-[#0D1B2A] border-[#E2E6ED] hover:border-[#0D1B2A]'}"
-                                        title="${escapeHTML(ic.label)}">
-                                    ${renderCustomIconSvg(ic.key, 'w-5 h-5')}
+                                <button type="button" onclick="selectIconFromPicker('${ic.key}')"
+                                    class="aspect-square rounded-2xl border flex items-center justify-center transition-all ${selected ? 'bg-[#0D1B2A] text-[#E8C872] border-[#C5A059] shadow-sm' : 'bg-[#F8F9FB] text-[#0D1B2A] border-[#E2E6ED] hover:border-[#0D1B2A]'}"
+                                    title="${escapeHTML(ic.label)}">
+                                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic.paths}</svg>
                                 </button>
                             `;
                         }).join('')}
@@ -3422,55 +3699,101 @@ self.addEventListener('fetch', (event) => {
             document.getElementById('icon-picker-sheet').classList.remove('hidden');
         }
 
-        function selectPickerIcon(iconKey) {
-            const inputId = activeIconPickerTarget === 'task' ? 'edit-task-icon' : (activeIconPickerTarget === 'rec' ? 'edit-rec-icon' : 'tpl-item-icon');
-            document.getElementById(inputId).value = iconKey;
-            updateIconPreviewBadge(activeIconPickerTarget, iconKey);
+        function selectIconFromPicker(iconKey) {
+            setFormIconValue(activeIconPickerTarget, iconKey);
             closeIconPicker();
         }
 
         function clearSelectedIcon() {
-            selectPickerIcon('');
+            setFormIconValue(activeIconPickerTarget, '');
+            closeIconPicker();
         }
 
         function closeIconPicker() {
             document.getElementById('icon-picker-sheet').classList.add('hidden');
         }
 
-        let subtasksBuffer = [];
+        // =========================================================
+        // 15. 統一フォーム時間計算エンジン＆タスクモーダル制御
+        // =========================================================
+        const formEndModes = { task: 'duration', rec: 'duration', tpl: 'duration' };
+        let modalSubtasksBuffer = [];
 
-        function populateCategorySelects() {
-            const opts = Object.keys(state.categories).map(k =>
-                `<option value="${k}">${escapeHTML(state.categories[k].label)}</option>`
-            ).join('');
-            ['edit-task-category', 'edit-rec-category', 'tpl-item-category'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.innerHTML = opts;
-            });
+        function populateCategorySelect(selectId, selectedKey) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const keys = Object.keys(state.categories);
+            sel.innerHTML = keys.map(k => `<option value="${k}">${escapeHTML(state.categories[k].label)}</option>`).join('');
+            sel.value = state.categories[selectedKey] ? selectedKey : (keys[0] || '');
+        }
+
+        function setFormEndMode(prefix, mode) {
+            formEndModes[prefix] = mode;
+            const isDur = mode === 'duration';
+            document.getElementById(`${prefix}-mode-dur`).className = isDur ? 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white' : 'px-2.5 py-1 rounded-md text-[#415A77]';
+            document.getElementById(`${prefix}-mode-end`).className = !isDur ? 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white' : 'px-2.5 py-1 rounded-md text-[#415A77]';
+
+            document.getElementById(`${prefix}-preview-end-box`).classList.toggle('hidden', !isDur);
+            document.getElementById(`${prefix}-chips-panel`).classList.toggle('hidden', !isDur);
+            document.getElementById(`${prefix}-manual-end-box`).classList.toggle('hidden', isDur);
+            document.getElementById(`${prefix}-manual-summary`).classList.toggle('hidden', isDur);
+
+            syncFormTime(prefix);
+        }
+
+        function pickFormDurChip(prefix, mins) {
+            document.getElementById(`edit-${prefix}-dur`).value = String(mins);
+            syncFormTime(prefix);
+        }
+
+        function syncFormTime(prefix) {
+            const startStr = document.getElementById(`edit-${prefix}-start`).value || '09:00';
+            const startMin = parseHHMMToMinutes(startStr);
+            const mode = formEndModes[prefix];
+
+            if (mode === 'duration') {
+                const dur = Math.max(5, Math.min(720, parseInt(document.getElementById(`edit-${prefix}-dur`).value, 10) || 30));
+                const endMin = Math.min(24 * 60, startMin + dur);
+                const endStr = formatMinutesToHHMM(endMin);
+                document.getElementById(`${prefix}-auto-end-label`).textContent = endStr;
+                document.getElementById(`${prefix}-auto-dur-label`).textContent = `${dur}分`;
+                document.getElementById(`edit-${prefix}-end`).value = endStr === '24:00' ? '23:59' : endStr;
+
+                document.querySelectorAll(`.${prefix}-chip-btn`).forEach(btn => {
+                    const m = Number(btn.getAttribute('data-min'));
+                    btn.className = m === dur
+                        ? `${prefix}-chip-btn py-1 rounded-md border border-[#0D1B2A] bg-[#0D1B2A] text-xs font-bold text-white`
+                        : `${prefix}-chip-btn py-1 rounded-md border border-[#E2E6ED] bg-white text-xs font-bold text-[#0D1B2A]`;
+                });
+            } else {
+                const endStr = document.getElementById(`edit-${prefix}-end`).value || '10:00';
+                let endMin = parseHHMMToMinutes(endStr);
+                if (endMin <= startMin) endMin = Math.min(24 * 60, startMin + 15);
+                const dur = endMin - startMin;
+                document.getElementById(`edit-${prefix}-dur`).value = String(dur);
+                document.getElementById(`${prefix}-manual-dur-label`).textContent = `${dur}分`;
+            }
         }
 
         function openTaskModalAtDefaultTime() {
             const now = new Date();
-            const nextSlot = Math.min(23 * 60, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15);
-            openTaskModalAtTime(nextSlot, 60);
+            const snapped = Math.round((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
+            openTaskModalAtTime(Math.min(23 * 60, Math.max(6 * 60, snapped)), 60);
         }
 
-        function openTaskModalAtTime(startMin, durMin) {
-            populateCategorySelects();
+        function openTaskModalAtTime(startMin, defaultDur = 60) {
             document.getElementById('task-modal-heading').textContent = '新しい予定を追加';
             document.getElementById('edit-task-id').value = '';
             document.getElementById('edit-task-is-later').value = 'false';
-            document.getElementById('edit-task-icon').value = '';
-            updateIconPreviewBadge('task', '');
             document.getElementById('edit-task-title').value = '';
+            setFormIconValue('task', '');
             document.getElementById('edit-task-start').value = formatMinutesToHHMM(startMin);
-            document.getElementById('edit-task-dur').value = String(durMin);
-            document.getElementById('edit-task-end').value = formatMinutesToHHMM(Math.min(24 * 60, startMin + durMin));
-            document.getElementById('edit-task-category').value = getFirstCategoryKey();
+            document.getElementById('edit-task-dur').value = String(defaultDur);
+            populateCategorySelect('edit-task-category', getFirstCategoryKey());
             document.getElementById('edit-task-alarm').checked = true;
             document.getElementById('edit-task-memo').value = '';
-            subtasksBuffer = [];
-            renderSubtasksBuffer();
+            modalSubtasksBuffer = [];
+            renderModalSubtasks();
 
             document.getElementById('task-time-block').classList.remove('hidden');
             document.getElementById('task-later-dur-block').classList.add('hidden');
@@ -3479,24 +3802,21 @@ self.addEventListener('fetch', (event) => {
             document.getElementById('task-modal').classList.remove('hidden');
         }
 
-        function openEditTaskModal(id) {
-            const task = (state.tasksByDate[state.activeDate] || []).find(t => t.id === id);
+        function openEditTaskModal(taskId) {
+            const task = (state.tasksByDate[state.activeDate] || []).find(t => t.id === taskId);
             if (!task) return;
-            populateCategorySelects();
             document.getElementById('task-modal-heading').textContent = '予定を編集';
             document.getElementById('edit-task-id').value = task.id;
             document.getElementById('edit-task-is-later').value = 'false';
-            document.getElementById('edit-task-icon').value = task.icon || '';
-            updateIconPreviewBadge('task', task.icon || '');
             document.getElementById('edit-task-title').value = task.title;
+            setFormIconValue('task', task.icon || '');
             document.getElementById('edit-task-start').value = formatMinutesToHHMM(task.startMin);
             document.getElementById('edit-task-dur').value = String(task.durationMin);
-            document.getElementById('edit-task-end').value = formatMinutesToHHMM(Math.min(24 * 60, task.startMin + task.durationMin));
-            document.getElementById('edit-task-category').value = state.categories[task.category] ? task.category : getFirstCategoryKey();
+            populateCategorySelect('edit-task-category', task.category);
             document.getElementById('edit-task-alarm').checked = task.alarm !== false;
             document.getElementById('edit-task-memo').value = task.memo || '';
-            subtasksBuffer = JSON.parse(JSON.stringify(task.subtasks || []));
-            renderSubtasksBuffer();
+            modalSubtasksBuffer = JSON.parse(JSON.stringify(task.subtasks || []));
+            renderModalSubtasks();
 
             document.getElementById('task-time-block').classList.remove('hidden');
             document.getElementById('task-later-dur-block').classList.add('hidden');
@@ -3505,22 +3825,20 @@ self.addEventListener('fetch', (event) => {
             document.getElementById('task-modal').classList.remove('hidden');
         }
 
-        function openEditLaterTaskModal(id) {
-            const lt = state.laterTasks.find(t => t.id === id);
-            if (!lt) return;
-            populateCategorySelects();
-            document.getElementById('task-modal-heading').textContent = '「あとでやる」を編集';
-            document.getElementById('edit-task-id').value = lt.id;
+        function openEditLaterTaskModal(laterId) {
+            const item = state.laterTasks.find(t => t.id === laterId);
+            if (!item) return;
+            document.getElementById('task-modal-heading').textContent = '「あとでやる」タスクを編集';
+            document.getElementById('edit-task-id').value = item.id;
             document.getElementById('edit-task-is-later').value = 'true';
-            document.getElementById('edit-task-icon').value = lt.icon || '';
-            updateIconPreviewBadge('task', lt.icon || '');
-            document.getElementById('edit-task-title').value = lt.title;
-            document.getElementById('edit-later-dur').value = String(lt.durationMin || 30);
-            document.getElementById('edit-task-category').value = state.categories[lt.category] ? lt.category : getFirstCategoryKey();
-            document.getElementById('edit-task-alarm').checked = lt.alarm !== false;
-            document.getElementById('edit-task-memo').value = lt.memo || '';
-            subtasksBuffer = JSON.parse(JSON.stringify(lt.subtasks || []));
-            renderSubtasksBuffer();
+            document.getElementById('edit-task-title').value = item.title;
+            setFormIconValue('task', item.icon || '');
+            document.getElementById('edit-later-dur').value = String(item.durationMin || 30);
+            populateCategorySelect('edit-task-category', item.category);
+            document.getElementById('edit-task-alarm').checked = item.alarm !== false;
+            document.getElementById('edit-task-memo').value = item.memo || '';
+            modalSubtasksBuffer = JSON.parse(JSON.stringify(item.subtasks || []));
+            renderModalSubtasks();
 
             document.getElementById('task-time-block').classList.add('hidden');
             document.getElementById('task-later-dur-block').classList.remove('hidden');
@@ -3532,105 +3850,118 @@ self.addEventListener('fetch', (event) => {
             document.getElementById('task-modal').classList.add('hidden');
         }
 
-        function renderSubtasksBuffer() {
-            const el = document.getElementById('modal-subtasks-list');
-            if (subtasksBuffer.length === 0) {
-                el.innerHTML = `<p class="text-[11px] text-[#415A77]">サブタスクはまだありません</p>`;
+        function renderModalSubtasks() {
+            const box = document.getElementById('modal-subtasks-list');
+            if (modalSubtasksBuffer.length === 0) {
+                box.innerHTML = `<p class="text-[11px] text-[#415A77]">サブタスクはまだありません</p>`;
                 return;
             }
-            el.innerHTML = subtasksBuffer.map((s, i) => `
-                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1 rounded-md border border-[#E2E6ED] text-xs">
+            box.innerHTML = modalSubtasksBuffer.map((st, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED] text-xs">
                     <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                        <input type="checkbox" ${s.done ? 'checked' : ''} onchange="subtasksBuffer[${i}].done=this.checked" class="accent-[#0D1B2A]">
-                        <span class="truncate ${s.done ? 'line-through text-[#415A77]' : 'text-[#0D1B2A]'}">${escapeHTML(s.text)}</span>
+                        <input type="checkbox" ${st.done ? 'checked' : ''} onchange="modalSubtasksBuffer[${idx}].done = this.checked" class="accent-[#0D1B2A]">
+                        <span class="truncate ${st.done ? 'line-through text-[#415A77]' : 'text-[#0D1B2A] font-medium'}">${escapeHTML(st.text)}</span>
                     </label>
-                    <button type="button" onclick="subtasksBuffer.splice(${i},1);renderSubtasksBuffer();" class="text-[#415A77] hover:text-[#DC2626]">✕</button>
+                    <button type="button" onclick="modalSubtasksBuffer.splice(${idx},1); renderModalSubtasks();" class="text-[#415A77] hover:text-[#DC2626] px-1">×</button>
                 </div>
             `).join('');
         }
 
         function addSubtaskBuffer() {
-            const input = document.getElementById('new-subtask-input');
-            const text = input.value.trim();
+            const inp = document.getElementById('new-subtask-input');
+            const text = inp.value.trim();
             if (!text) return;
-            subtasksBuffer.push({ id: 'sub-' + Date.now(), text, done: false });
-            input.value = '';
-            renderSubtasksBuffer();
+            modalSubtasksBuffer.push({ id: 'sub-' + Date.now(), text, done: false });
+            inp.value = '';
+            renderModalSubtasks();
         }
 
         function saveTaskModal(e) {
             e.preventDefault();
             const id = document.getElementById('edit-task-id').value;
             const isLater = document.getElementById('edit-task-is-later').value === 'true';
-            const icon = document.getElementById('edit-task-icon').value || '';
             const title = document.getElementById('edit-task-title').value.trim();
-            const category = document.getElementById('edit-task-category').value;
+            const icon = document.getElementById('edit-task-icon').value || '';
+            if (!title) return;
+
+            const category = document.getElementById('edit-task-category').value || getFirstCategoryKey();
             const alarm = document.getElementById('edit-task-alarm').checked;
             const memo = document.getElementById('edit-task-memo').value.trim();
-            if (!title) return;
 
             if (isLater) {
                 const dur = parseInt(document.getElementById('edit-later-dur').value, 10) || 30;
-                const idx = state.laterTasks.findIndex(t => t.id === id);
-                if (idx !== -1) {
-                    state.laterTasks[idx] = { ...state.laterTasks[idx], title, icon, durationMin: dur, category, alarm, memo, subtasks: subtasksBuffer };
+                const item = state.laterTasks.find(t => t.id === id);
+                if (item) {
+                    Object.assign(item, { title, icon, durationMin: dur, category, alarm, memo, subtasks: modalSubtasksBuffer });
+                }
+                closeTaskModal();
+                saveState();
+                renderLaterDock();
+                renderTimelineCanvas();
+                showToast('保存しました');
+                return;
+            }
+
+            const startMin = parseHHMMToMinutes(document.getElementById('edit-task-start').value);
+            const dur = Math.max(5, Math.min(24 * 60 - startMin, parseInt(document.getElementById('edit-task-dur').value, 10) || 30));
+
+            ensureDayInitialized(state.activeDate);
+            const list = state.tasksByDate[state.activeDate];
+            if (id) {
+                const existing = list.find(t => t.id === id);
+                if (existing) {
+                    const timeChanged = (existing.startMin !== startMin || existing.durationMin !== dur);
+                    const origStartMin = existing.startMin;
+                    const origDurMin = existing.durationMin;
+                    Object.assign(existing, { title, icon, startMin, durationMin: dur, category, alarm, memo, subtasks: modalSubtasksBuffer });
+
+                    if (existing.recurringRuleId && timeChanged) {
+                        closeTaskModal();
+                        renderTimelineAll();
+                        promptRecurringTimeChange(existing, origStartMin, origDurMin, startMin, dur);
+                        return;
+                    }
                 }
             } else {
-                const res = resolveFormTime('task');
-                if (!res.ok) {
-                    showToast(res.msg, 'error');
-                    return;
-                }
-                ensureDayInitialized(state.activeDate);
-                const list = state.tasksByDate[state.activeDate];
-                if (id) {
-                    const idx = list.findIndex(t => t.id === id);
-                    if (idx !== -1) {
-                        const existing = list[idx];
-                        const origStart = existing.startMin;
-                        const origDur = existing.durationMin;
-                        const timeChanged = (origStart !== res.startMin || origDur !== res.durationMin);
-
-                        list[idx] = { ...existing, title, icon, startMin: res.startMin, durationMin: res.durationMin, category, alarm, memo, subtasks: subtasksBuffer };
-
-                        if (existing.recurringRuleId && timeChanged) {
-                            closeTaskModal();
-                            renderTimelineAll();
-                            promptRecurringTimeChange(list[idx], origStart, origDur, res.startMin, res.durationMin);
-                            return;
-                        }
-                    }
-                } else {
-                    const newId = 'task-' + Date.now();
-                    list.push({
-                        id: newId,
-                        title,
-                        icon,
-                        startMin: res.startMin,
-                        durationMin: res.durationMin,
-                        category,
-                        completed: false,
-                        alarm,
-                        memo,
-                        subtasks: subtasksBuffer
-                    });
-                    state.selectedTaskId = newId;
-                }
+                list.push({
+                    id: 'task-' + Date.now(),
+                    title,
+                    icon,
+                    startMin,
+                    durationMin: dur,
+                    category,
+                    completed: false,
+                    alarm,
+                    memo,
+                    subtasks: modalSubtasksBuffer
+                });
             }
+
             closeTaskModal();
             saveState();
             renderTimelineAll();
             renderHomeSummary();
-            showToast('保存しました');
+            showToast('予定を保存しました');
         }
 
         function deleteCurrentModalTask() {
             const id = document.getElementById('edit-task-id').value;
             const isLater = document.getElementById('edit-task-is-later').value === 'true';
+            if (!id) return;
+
             if (isLater) {
                 state.laterTasks = state.laterTasks.filter(t => t.id !== id);
             } else {
-                state.tasksByDate[state.activeDate] = (state.tasksByDate[state.activeDate] || []).filter(t => t.id !== id);
+                const list = state.tasksByDate[state.activeDate] || [];
+                const target = list.find(t => t.id === id);
+                if (target && target.recurringRuleId) {
+                    const rule = state.recurringRules.find(r => r.id === target.recurringRuleId);
+                    if (rule) {
+                        if (!Array.isArray(rule.exceptions)) rule.exceptions = [];
+                        if (!rule.exceptions.includes(state.activeDate)) rule.exceptions.push(state.activeDate);
+                    }
+                }
+                state.tasksByDate[state.activeDate] = list.filter(t => t.id !== id);
                 if (state.selectedTaskId === id) state.selectedTaskId = null;
             }
             closeTaskModal();
@@ -3641,30 +3972,31 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 16. 記録（アナリティクスグラフ）描画
+        // 16. 記録・達成分析ビュー描画
         // =========================================================
-        function setRecordChartPeriod(p) {
-            state.recordPeriod = p;
+        function setRecordChartPeriod(period) {
+            state.recordPeriod = period;
             renderRecordAnalytics();
         }
 
         function renderRecordAnalytics() {
-            const today = getTodayStr();
-            const todayTasks = state.tasksByDate[today] || [];
-            const doneCount = todayTasks.filter(t => t.completed).length;
-            const totalCount = todayTasks.length;
-            const rate = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-            const totalHours = (todayTasks.reduce((acc, t) => acc + t.durationMin, 0) / 60).toFixed(1);
+            const todayStr = getTodayStr();
+            ensureDayInitialized(todayStr);
+            const todayTasks = state.tasksByDate[todayStr] || [];
+            const tTotal = todayTasks.length;
+            const tDone = todayTasks.filter(t => t.completed).length;
+            const tRate = tTotal > 0 ? Math.round((tDone / tTotal) * 100) : 0;
+            const tMins = todayTasks.reduce((acc, t) => acc + (t.durationMin || 0), 0);
 
-            let cumulativeDone = 0;
+            let totalAllDone = 0;
             Object.values(state.tasksByDate).forEach(arr => {
-                cumulativeDone += arr.filter(t => t.completed).length;
+                totalAllDone += arr.filter(t => t.completed).length;
             });
 
-            document.getElementById('rec-stat-today-rate').textContent = `${rate}%`;
-            document.getElementById('rec-stat-today-count').textContent = `${doneCount} / ${totalCount}`;
-            document.getElementById('rec-stat-total-done').textContent = `${cumulativeDone}件`;
-            document.getElementById('rec-stat-today-hours').textContent = `${totalHours}h`;
+            document.getElementById('rec-stat-today-rate').textContent = `${tRate}%`;
+            document.getElementById('rec-stat-today-count').textContent = `${tDone} / ${tTotal}`;
+            document.getElementById('rec-stat-total-done').textContent = `${totalAllDone}件`;
+            document.getElementById('rec-stat-today-hours').textContent = `${(tMins / 60).toFixed(1)}h`;
 
             ['day', 'week', 'month'].forEach(p => {
                 const btn = document.getElementById(`chart-period-${p}`);
@@ -3673,68 +4005,66 @@ self.addEventListener('fetch', (event) => {
                     : 'px-2.5 py-1 rounded-md text-[#415A77]';
             });
 
-            const chartEl = document.getElementById('record-bar-chart');
             const bars = [];
-            const now = new Date();
+            const baseDate = new Date();
             if (state.recordPeriod === 'day') {
                 for (let i = 6; i >= 0; i--) {
-                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - i);
                     const ds = formatDateStr(d);
                     const arr = state.tasksByDate[ds] || [];
-                    const val = arr.filter(t => t.completed).length;
-                    bars.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, val, isToday: i === 0 });
+                    const doneCnt = arr.filter(t => t.completed).length;
+                    bars.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, value: doneCnt });
                 }
             } else if (state.recordPeriod === 'week') {
                 for (let w = 3; w >= 0; w--) {
                     let sum = 0;
-                    for (let d = 0; d < 7; d++) {
-                        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (w * 7 + d));
-                        sum += (state.tasksByDate[formatDateStr(dt)] || []).filter(t => t.completed).length;
+                    for (let dOff = 0; dOff < 7; dOff++) {
+                        const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - (w * 7 + dOff));
+                        const arr = state.tasksByDate[formatDateStr(d)] || [];
+                        sum += arr.filter(t => t.completed).length;
                     }
-                    bars.push({ label: w === 0 ? '今週' : `${w}週前`, val: sum, isToday: w === 0 });
+                    bars.push({ label: w === 0 ? '今週' : `${w}週前`, value: sum });
                 }
             } else {
                 for (let m = 5; m >= 0; m--) {
-                    const dt = new Date(now.getFullYear(), now.getMonth() - m, 1);
-                    const prefix = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+                    const d = new Date(baseDate.getFullYear(), baseDate.getMonth() - m, 1);
+                    const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
                     let sum = 0;
                     Object.keys(state.tasksByDate).forEach(k => {
-                        if (k.startsWith(prefix)) sum += state.tasksByDate[k].filter(t => t.completed).length;
+                        if (k.startsWith(prefix)) {
+                            sum += (state.tasksByDate[k] || []).filter(t => t.completed).length;
+                        }
                     });
-                    bars.push({ label: `${dt.getMonth() + 1}月`, val: sum, isToday: m === 0 });
+                    bars.push({ label: `${d.getMonth() + 1}月`, value: sum });
                 }
             }
 
-            const maxVal = Math.max(4, ...bars.map(b => b.val));
-            chartEl.innerHTML = bars.map(b => {
-                const hPct = Math.round((b.val / maxVal) * 100);
+            const maxVal = Math.max(4, ...bars.map(b => b.value));
+            document.getElementById('record-bar-chart').innerHTML = bars.map(b => {
+                const hPct = Math.max(8, Math.round((b.value / maxVal) * 100));
                 return `
                     <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                        <span class="text-[10px] font-mono font-bold text-[#0D1B2A]">${b.val}</span>
-                        <div class="w-full max-w-[30px] rounded-t-lg transition-all duration-500 ${b.isToday ? 'bg-[#0D1B2A] border-t-2 border-[#C5A059]' : 'bg-[#CBD5E1]'}" style="height:${Math.max(8, hPct)}%;"></div>
+                        <span class="text-[11px] font-mono font-extrabold text-[#0D1B2A]">${b.value}</span>
+                        <div class="w-full max-w-[34px] bg-[#0D1B2A] border-t-2 border-[#C5A059] rounded-t-md transition-all duration-300" style="height:${hPct}%"></div>
                         <span class="text-[10px] font-bold text-[#415A77]">${b.label}</span>
                     </div>
                 `;
             }).join('');
 
             const breakdownEl = document.getElementById('record-category-breakdown');
-            const totalMins = todayTasks.reduce((a, t) => a + t.durationMin, 0);
-            if (totalMins === 0) {
-                breakdownEl.innerHTML = `<p class="text-xs text-[#415A77]">本日のタスクが登録されると配分が表示されます。</p>`;
-                return;
-            }
+            const totalCatMins = Math.max(1, tMins);
             breakdownEl.innerHTML = Object.keys(state.categories).map(catKey => {
                 const cat = state.categories[catKey];
-                const mins = todayTasks.filter(t => t.category === catKey).reduce((a, t) => a + t.durationMin, 0);
-                const pct = Math.round((mins / totalMins) * 100);
+                const mins = todayTasks.filter(t => t.category === catKey).reduce((a, b) => a + (b.durationMin || 0), 0);
+                const pct = Math.round((mins / totalCatMins) * 100);
                 return `
                     <div class="space-y-1">
                         <div class="flex items-center justify-between text-xs font-bold">
                             <span class="flex items-center gap-2 text-[#0D1B2A]"><span class="w-2.5 h-2.5 rounded-full" style="background-color:${cat.barColor}"></span>${escapeHTML(cat.label)}</span>
-                            <span class="font-mono text-[#415A77]">${mins}分 (${pct}%)</span>
+                            <span class="font-mono text-[#415A77]">${(mins / 60).toFixed(1)}h (${pct}%)</span>
                         </div>
                         <div class="w-full h-2 bg-[#F8F9FB] border border-[#E2E6ED] rounded-full overflow-hidden">
-                            <div class="h-full rounded-full" style="width:${pct}%; background-color:${cat.barColor}"></div>
+                            <div class="h-full rounded-full" style="width:${pct}%; background-color:${cat.barColor};"></div>
                         </div>
                     </div>
                 `;
@@ -3742,15 +4072,15 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 17. iOSスタイル ドリルダウン設定＆管理機能
+        // 17. 設定タブ：階層ドリルダウン＆全管理機能
         // =========================================================
         const SETTINGS_TITLES = {
             root: '設定',
-            pwa: 'PWA・ホーム画面追加',
+            pwa: 'PWA・ホーム画面追加ガイド',
             categories: 'カテゴリ名のカスタム設定',
             recurring: '繰り返しタスク管理',
             templates: 'テンプレート管理',
-            calendar: 'iCloud / OSカレンダー同期',
+            calendar: 'iCloud / OSカレンダー選択同期',
             alarms: 'アラーム音・通知設定',
             backup: 'データ管理・バックアップ',
             guide: '操作ガイド'
@@ -3761,23 +4091,23 @@ self.addEventListener('fetch', (event) => {
             ['pwa', 'categories', 'recurring', 'templates', 'calendar', 'alarms', 'backup', 'guide'].forEach(k => {
                 document.getElementById(`settings-page-${k}`).classList.add('hidden');
             });
-            const target = document.getElementById(`settings-page-${pageKey}`);
-            if (target) target.classList.remove('hidden');
+            document.getElementById(`settings-page-${pageKey}`).classList.remove('hidden');
 
             const backBtn = document.getElementById('btn-settings-back');
             backBtn.classList.remove('hidden');
             backBtn.classList.add('flex');
             document.getElementById('settings-header-title').textContent = SETTINGS_TITLES[pageKey] || '設定';
+            document.getElementById('settings-version-badge').classList.add('hidden');
 
             if (pageKey === 'pwa') {
-                const previewCanvas = document.getElementById('pwa-icon-preview-canvas');
-                if (previewCanvas) drawArtDecoAppIconToCanvas(previewCanvas, 192);
+                const c = document.getElementById('pwa-icon-preview-canvas');
+                if (c) drawArtDecoAppIconToCanvas(c, 96);
             }
             if (pageKey === 'categories') renderCategorySettingsForm();
             if (pageKey === 'recurring') renderRecurringSettingsList();
             if (pageKey === 'templates') renderTemplatesSettingsList();
             if (pageKey === 'alarms') {
-                document.getElementById('setting-alarm-enabled').checked = state.alarmEnabled;
+                document.getElementById('setting-alarm-enabled').checked = state.alarmEnabled !== false;
                 document.getElementById('setting-alarm-tone').value = state.alarmTone || 'chime';
             }
         }
@@ -3787,58 +4117,58 @@ self.addEventListener('fetch', (event) => {
                 document.getElementById(`settings-page-${k}`).classList.add('hidden');
             });
             document.getElementById('settings-page-root').classList.remove('hidden');
+
             const backBtn = document.getElementById('btn-settings-back');
             backBtn.classList.add('hidden');
             backBtn.classList.remove('flex');
             document.getElementById('settings-header-title').textContent = '設定';
+            document.getElementById('settings-version-badge').classList.remove('hidden');
         }
 
-        // --- A. カテゴリカスタム（追加・削除・リッチジュエルカラー選択対応） ---
+        // --- 17A. カテゴリ追加・編集・削除（ジュエルパレット対応） ---
         function renderCategorySettingsForm() {
-            const container = document.getElementById('settings-categories-form');
+            const box = document.getElementById('settings-categories-form');
             const keys = Object.keys(state.categories);
-            container.innerHTML = keys.map(k => {
-                const cat = state.categories[k];
-                const swatches = JEWEL_PALETTE.map(p => {
-                    const selected = cat.barColor.toLowerCase() === p.hex.toLowerCase();
-                    return `<button type="button" onclick="selectCategoryJewelColor('${k}', '${p.hex}')" class="w-6 h-6 rounded-full border-2 transition-transform ${selected ? 'border-[#0D1B2A] scale-110 ring-2 ring-[#C5A059]/60' : 'border-white shadow-2xs'}" style="background-color:${p.hex}" title="${p.name}"></button>`;
-                }).join('');
+            box.innerHTML = keys.map(k => {
+                const c = state.categories[k];
+                const swatches = JEWEL_PALETTE.map(p => `
+                    <button type="button" onclick="setCategoryDraftColor('${k}', '${p.hex}')"
+                        class="w-6 h-6 rounded-full border-2 transition-transform ${c.barColor.toLowerCase() === p.hex.toLowerCase() ? 'border-[#0D1B2A] scale-110' : 'border-white'}"
+                        style="background-color:${p.hex}" title="${p.name}"></button>
+                `).join('');
 
                 return `
                     <div class="deco-surface rounded-2xl p-3.5 space-y-2.5">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-7 rounded-sm shrink-0" style="background-color:${cat.barColor}"></span>
-                            <input type="text" data-cat-key="${k}" value="${escapeHTML(cat.label)}" placeholder="カテゴリ名" class="cat-name-input flex-1 min-w-0 rounded-xl border border-[#E2E6ED] bg-[#F8F9FB] px-3 py-1.5 text-sm font-bold text-[#0D1B2A] focus:bg-white focus:border-[#0D1B2A] focus:outline-none">
-                            ${keys.length > 1 ? `<button type="button" onclick="deleteCustomCategory('${k}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-[#DC2626] text-xs font-bold shrink-0">削除</button>` : ''}
+                            <span class="w-6 h-6 rounded-full shrink-0 border border-black/10" style="background-color:${c.barColor}"></span>
+                            <input type="text" id="cat-label-input-${k}" value="${escapeHTML(c.label)}" class="flex-1 min-w-0 rounded-xl border border-[#E2E6ED] px-3 py-2 text-sm font-bold text-[#0D1B2A]">
+                            ${keys.length > 1 ? `<button type="button" onclick="deleteCustomCategory('${k}')" class="px-2.5 py-2 rounded-xl text-xs font-bold text-[#DC2626] hover:bg-rose-50 shrink-0">削除</button>` : ''}
                         </div>
-                        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-[#E2E6ED]/70">
-                            <span class="text-[10px] font-bold text-[#415A77]">ジュエルカラー</span>
+                        <div class="flex items-center justify-between gap-1.5 pt-1">
                             <div class="flex items-center gap-1.5 flex-wrap">${swatches}</div>
+                            <input type="color" value="${c.barColor}" onchange="setCategoryDraftColor('${k}', this.value)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent shrink-0" title="カスタムカラー">
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function selectCategoryJewelColor(catKey, hex) {
+        function setCategoryDraftColor(catKey, hex) {
             if (!state.categories[catKey]) return;
+            const inp = document.getElementById(`cat-label-input-${catKey}`);
+            if (inp && inp.value.trim()) state.categories[catKey].label = inp.value.trim();
             state.categories[catKey].barColor = hex;
             renderCategorySettingsForm();
         }
 
         function addNewCustomCategory() {
-            const keys = Object.keys(state.categories);
-            if (keys.length >= 10) {
-                showToast('カテゴリは最大10個まで作成できます', 'error');
-                return;
-            }
-            const nextJewel = JEWEL_PALETTE[keys.length % JEWEL_PALETTE.length];
+            const idx = Object.keys(state.categories).length;
+            const paletteItem = JEWEL_PALETTE[idx % JEWEL_PALETTE.length];
             const newKey = 'cat_' + Date.now();
             state.categories[newKey] = {
-                label: `新規カテゴリ ${keys.length + 1}`,
-                barColor: nextJewel.hex
+                label: `新規カテゴリ ${idx + 1}`,
+                barColor: paletteItem.hex
             };
-            saveState();
             renderCategorySettingsForm();
             showToast('新しいカテゴリを追加しました');
         }
@@ -3849,17 +4179,17 @@ self.addEventListener('fetch', (event) => {
                 showToast('最低1つのカテゴリが必要です', 'error');
                 return;
             }
+            const fallbackKey = keys.find(k => k !== catKey);
             delete state.categories[catKey];
-            const fallbackKey = getFirstCategoryKey();
+
             Object.values(state.tasksByDate).forEach(arr => {
                 arr.forEach(t => { if (t.category === catKey) t.category = fallbackKey; });
             });
             state.laterTasks.forEach(t => { if (t.category === catKey) t.category = fallbackKey; });
             state.recurringRules.forEach(r => { if (r.category === catKey) r.category = fallbackKey; });
             state.customTemplates.forEach(tpl => {
-                tpl.items.forEach(it => { if (it.category === catKey) it.category = fallbackKey; });
+                (tpl.items || []).forEach(it => { if (it.category === catKey) it.category = fallbackKey; });
             });
-            if (state.categoryFilter === catKey) state.categoryFilter = 'all';
 
             saveState();
             renderCategorySettingsForm();
@@ -3867,65 +4197,88 @@ self.addEventListener('fetch', (event) => {
         }
 
         function saveCategoryCustomizations() {
-            document.querySelectorAll('.cat-name-input').forEach(inp => {
-                const k = inp.getAttribute('data-cat-key');
-                const val = inp.value.trim();
-                if (val && state.categories[k]) state.categories[k].label = val;
+            Object.keys(state.categories).forEach(k => {
+                const inp = document.getElementById(`cat-label-input-${k}`);
+                if (inp && inp.value.trim()) state.categories[k].label = inp.value.trim();
             });
             saveState();
             showToast('カテゴリ設定を保存しました');
         }
 
-        // --- B. 繰り返しタスク（フォルダ折りたたみ・アイコン・カード色味対応） ---
-        function toggleRecurringFolder(folderKey) {
-            state.expandedRecurringFolders[folderKey] = !state.expandedRecurringFolders[folderKey];
+        // --- 17B. 繰り返しタスク管理（フォルダ折りたたみ＆カード色味対応） ---
+        function renderRecTintSwatches(selectedKey) {
+            const box = document.getElementById('rec-tint-swatches');
+            const labelEl = document.getElementById('rec-tint-name-label');
+            if (!box) return;
+            const activeKey = RECURRING_TINTS[selectedKey] ? selectedKey : 'champagne';
+            document.getElementById('edit-rec-tint').value = activeKey;
+            if (labelEl) labelEl.textContent = RECURRING_TINTS[activeKey].name;
+
+            box.innerHTML = Object.keys(RECURRING_TINTS).map(k => {
+                const t = RECURRING_TINTS[k];
+                const isSel = k === activeKey;
+                return `
+                    <button type="button" onclick="selectRecurringTint('${k}')"
+                        class="h-8 rounded-lg border-2 flex items-center justify-center transition-all ${isSel ? 'border-[#0D1B2A] scale-105 shadow-2xs' : 'border-transparent'}"
+                        style="background-color:${t.swatch};" title="${escapeHTML(t.name)}">
+                        ${isSel ? '<span class="w-2 h-2 rotate-45 bg-[#0D1B2A]"></span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectRecurringTint(tintKey) {
+            renderRecTintSwatches(tintKey);
+        }
+
+        function toggleRecurringFolder(patternKey) {
+            state.expandedRecurringFolders[patternKey] = !state.expandedRecurringFolders[patternKey];
             saveState();
             renderRecurringSettingsList();
         }
 
         function renderRecurringSettingsList() {
-            const listEl = document.getElementById('settings-recurring-list');
+            const box = document.getElementById('settings-recurring-list');
             if (state.recurringRules.length === 0) {
-                listEl.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">繰り返しタスクはまだ登録されていません</div>`;
+                box.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">繰り返しタスクはまだ登録されていません</div>`;
                 return;
             }
+            const patternGroups = [
+                { key: 'daily', label: '毎日' },
+                { key: 'weekday', label: '平日（月〜金）' },
+                { key: 'weekend', label: '週末（土日）' },
+                { key: 'custom', label: '曜日指定' }
+            ];
             const wdNames = ['日', '月', '火', '水', '木', '金', '土'];
-            const folderGroups = [
-                { key: 'daily', label: '毎日のルーティン', rules: state.recurringRules.filter(r => r.pattern === 'daily') },
-                { key: 'weekday', label: '平日（月〜金）', rules: state.recurringRules.filter(r => r.pattern === 'weekday') },
-                { key: 'weekend', label: '週末（土日）', rules: state.recurringRules.filter(r => r.pattern === 'weekend') },
-                { key: 'custom', label: '曜日指定の予定', rules: state.recurringRules.filter(r => r.pattern === 'custom') }
-            ].filter(g => g.rules.length > 0);
 
-            listEl.innerHTML = folderGroups.map(group => {
-                const isOpen = state.expandedRecurringFolders[group.key] !== false;
-                const rowsHtml = isOpen ? `
-                    <div class="divide-y divide-[#E2E6ED] border-t border-[#E2E6ED] bg-[#F8F9FB]/55">
-                        ${group.rules.map(r => {
-                            const cat = state.categories[r.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8', label: '' };
-                            const tintObj = RECURRING_TINTS[r.cardTint || 'champagne'] || RECURRING_TINTS.champagne;
-                            const patLabel = r.pattern === 'custom'
-                                ? `毎週 ${(r.weekdays || []).map(d => wdNames[d]).join('・')}`
-                                : group.label;
-                            const iconBadge = (r.icon && ICON_MAP[r.icon])
-                                ? `<span class="w-8 h-8 rounded-lg bg-white border border-[#E2E6ED] text-[#0D1B2A] flex items-center justify-center shrink-0">${renderCustomIconSvg(r.icon, 'w-4 h-4')}</span>`
-                                : `<span class="w-3 h-7 rounded-sm shrink-0" style="background-color:${cat.barColor}"></span>`;
+            const htmlParts = patternGroups.map(grp => {
+                const rules = state.recurringRules.filter(r => r.pattern === grp.key);
+                if (rules.length === 0) return '';
+                const isExpanded = state.expandedRecurringFolders[grp.key] !== false;
 
+                const itemsHtml = isExpanded ? `
+                    <div class="divide-y divide-[#E2E6ED] border-t border-[#E2E6ED] bg-white">
+                        ${rules.map(r => {
+                            const cat = state.categories[r.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8' };
+                            const tint = RECURRING_TINTS[r.cardTint || 'champagne'] || RECURRING_TINTS.champagne;
+                            const endStr = formatMinutesToHHMM(r.startMin + r.durationMin);
+                            const customSub = (r.pattern === 'custom' && Array.isArray(r.weekdays) && r.weekdays.length > 0)
+                                ? ` (${r.weekdays.map(w => wdNames[w]).join('・')})`
+                                : '';
                             return `
-                                <div class="px-4 py-3 flex items-center justify-between gap-2.5">
-                                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                        ${iconBadge}
+                                <div class="px-4 py-3 flex items-center justify-between gap-2.5" style="border-left: 4px solid ${cat.barColor};">
+                                    <div onclick="openRecurringModal('${r.id}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                                        <span class="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0" style="background-color:${tint.bg}; border-color:${tint.border};">
+                                            ${renderCustomIconSvg(r.icon, 'w-4 h-4', 'text-[#0D1B2A]')}
+                                        </span>
                                         <div class="min-w-0 flex-1">
-                                            <div class="flex items-center gap-1.5">
-                                                <p class="text-sm font-bold text-[#0D1B2A] truncate">${escapeHTML(r.title)}</p>
-                                                <span class="w-3.5 h-3.5 rounded-full border shrink-0" style="background-color:${tintObj.swatch}; border-color:${tintObj.border};" title="${tintObj.name}"></span>
-                                            </div>
-                                            <p class="text-[11px] font-mono text-[#415A77] mt-0.5">${formatMinutesToHHMM(r.startMin)}〜${formatMinutesToHHMM(r.startMin + r.durationMin)}（${r.durationMin}分）・${patLabel}</p>
+                                            <p class="text-sm font-bold text-[#0D1B2A] truncate">${escapeHTML(r.title)}</p>
+                                            <p class="text-xs font-mono font-semibold text-[#415A77] mt-0.5">${formatMinutesToHHMM(r.startMin)}〜${endStr} (${r.durationMin}分)${customSub}</p>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <button type="button" onclick="openRecurringModal('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E6ED] hover:border-[#0D1B2A] text-xs font-bold text-[#0D1B2A]">編集</button>
-                                        <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleRecurringRuleActive('${r.id}', this.checked)" class="w-5 h-5 accent-[#0D1B2A]">
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleRecurringRuleActive('${r.id}', this.checked)" class="w-4 h-4 accent-[#0D1B2A]">
+                                        <button type="button" onclick="openRecurringModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#F8F9FB] border border-[#E2E6ED] text-xs font-bold text-[#0D1B2A]">編集</button>
                                     </div>
                                 </div>
                             `;
@@ -3935,76 +4288,77 @@ self.addEventListener('fetch', (event) => {
 
                 return `
                     <div class="deco-surface rounded-2xl overflow-hidden">
-                        <div onclick="toggleRecurringFolder('${group.key}')" class="px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#F8F9FB] select-none">
+                        <div onclick="toggleRecurringFolder('${grp.key}')" class="px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#F8F9FB]">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-8 h-8 rounded-xl bg-[#0D1B2A] text-[#E8C872] flex items-center justify-center shrink-0">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                                <span class="w-8 h-8 rounded-lg bg-[#0D1B2A] text-[#E8C872] flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                                 </span>
-                                <span class="text-sm font-extrabold text-[#0D1B2A] truncate">${escapeHTML(group.label)}</span>
-                                <span class="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-mono font-bold text-[#415A77] shrink-0">${group.rules.length}件</span>
+                                <span class="text-sm font-extrabold text-[#0D1B2A]">${grp.label}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-mono font-bold text-[#415A77]">${rules.length}件</span>
                             </div>
-                            <svg class="w-4 h-4 text-[#415A77] transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            <svg class="w-5 h-5 text-[#415A77] transition-transform ${isExpanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                         </div>
-                        ${rowsHtml}
+                        ${itemsHtml}
                     </div>
                 `;
-            }).join('');
+            }).filter(Boolean);
+
+            box.innerHTML = htmlParts.join('');
         }
 
-        function renderRecurringTintSwatches(selectedKey) {
-            const container = document.getElementById('rec-tint-swatches');
-            const labelEl = document.getElementById('rec-tint-name-label');
-            const activeTint = RECURRING_TINTS[selectedKey] || RECURRING_TINTS.champagne;
-            if (labelEl) labelEl.textContent = activeTint.name;
-
-            container.innerHTML = Object.keys(RECURRING_TINTS).map(k => {
-                const t = RECURRING_TINTS[k];
-                const isSel = k === selectedKey;
-                return `
-                    <button type="button" onclick="selectRecurringTint('${k}')"
-                            class="h-8 rounded-xl border-2 transition-all flex items-center justify-center ${isSel ? 'ring-2 ring-[#0D1B2A] scale-105' : 'opacity-85 hover:opacity-100'}"
-                            style="background-color:${t.swatch}; border-color:${t.border};"
-                            title="${t.name}">
-                        ${isSel ? '<svg class="w-4 h-4 text-[#0D1B2A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-                    </button>
-                `;
-            }).join('');
+        function toggleRecurringRuleActive(id, active) {
+            const rule = state.recurringRules.find(r => r.id === id);
+            if (!rule) return;
+            rule.active = active;
+            if (!active) {
+                Object.keys(state.tasksByDate).forEach(dStr => {
+                    state.tasksByDate[dStr] = (state.tasksByDate[dStr] || []).filter(t => t.recurringRuleId !== id);
+                });
+            } else {
+                applyRecurringRulesToDate(state.activeDate);
+            }
+            saveState();
+            showToast(active ? '有効にしました' : '一時停止しました');
         }
 
-        function selectRecurringTint(tintKey) {
-            document.getElementById('edit-rec-tint').value = tintKey;
-            renderRecurringTintSwatches(tintKey);
+        function toggleRecWeekdaysBox() {
+            const pat = document.getElementById('edit-rec-pattern').value;
+            document.getElementById('rec-weekdays-box').classList.toggle('hidden', pat !== 'custom');
         }
 
         function openRecurringModal(ruleId = '') {
-            populateCategorySelects();
-            const existing = ruleId ? state.recurringRules.find(r => r.id === ruleId) : null;
-            document.getElementById('rec-modal-heading').textContent = existing ? '繰り返しタスクを編集' : '繰り返しタスク作成';
-            document.getElementById('edit-rec-id').value = existing ? existing.id : '';
-            document.getElementById('edit-rec-icon').value = existing ? (existing.icon || '') : '';
-            updateIconPreviewBadge('rec', existing ? (existing.icon || '') : '');
-            const initTint = existing ? (existing.cardTint || 'champagne') : 'champagne';
-            document.getElementById('edit-rec-tint').value = initTint;
-            renderRecurringTintSwatches(initTint);
+            populateCategorySelect('edit-rec-category', getFirstCategoryKey());
+            document.querySelectorAll('.rec-wd-input').forEach(cb => { cb.checked = false; });
 
-            document.getElementById('edit-rec-title').value = existing ? existing.title : '';
-            const startMin = existing ? existing.startMin : 8 * 60;
-            const durMin = existing ? existing.durationMin : 30;
-            document.getElementById('edit-rec-start').value = formatMinutesToHHMM(startMin);
-            document.getElementById('edit-rec-dur').value = String(durMin);
-            document.getElementById('edit-rec-end').value = formatMinutesToHHMM(Math.min(24 * 60, startMin + durMin));
-            document.getElementById('edit-rec-category').value = existing && state.categories[existing.category] ? existing.category : getFirstCategoryKey();
-            document.getElementById('edit-rec-pattern').value = existing ? existing.pattern : 'daily';
-
-            const wds = existing && Array.isArray(existing.weekdays) ? existing.weekdays : [];
-            document.querySelectorAll('.rec-wd-input').forEach(cb => {
-                cb.checked = wds.includes(Number(cb.value));
-            });
-
-            const delBtn = document.getElementById('btn-delete-rec');
-            if (existing) delBtn.classList.remove('hidden');
-            else delBtn.classList.add('hidden');
-
+            if (ruleId) {
+                const r = state.recurringRules.find(item => item.id === ruleId);
+                if (!r) return;
+                document.getElementById('rec-modal-heading').textContent = '繰り返しタスク編集';
+                document.getElementById('edit-rec-id').value = r.id;
+                document.getElementById('edit-rec-title').value = r.title;
+                setFormIconValue('rec', r.icon || '');
+                renderRecTintSwatches(r.cardTint || 'champagne');
+                document.getElementById('edit-rec-start').value = formatMinutesToHHMM(r.startMin);
+                document.getElementById('edit-rec-dur').value = String(r.durationMin);
+                document.getElementById('edit-rec-category').value = state.categories[r.category] ? r.category : getFirstCategoryKey();
+                document.getElementById('edit-rec-pattern').value = r.pattern;
+                if (Array.isArray(r.weekdays)) {
+                    document.querySelectorAll('.rec-wd-input').forEach(cb => {
+                        cb.checked = r.weekdays.includes(Number(cb.value));
+                    });
+                }
+                document.getElementById('btn-delete-rec').classList.remove('hidden');
+            } else {
+                document.getElementById('rec-modal-heading').textContent = '繰り返しタスク作成';
+                document.getElementById('edit-rec-id').value = '';
+                document.getElementById('edit-rec-title').value = '';
+                setFormIconValue('rec', '');
+                renderRecTintSwatches('champagne');
+                document.getElementById('edit-rec-start').value = '08:00';
+                document.getElementById('edit-rec-dur').value = '30';
+                document.getElementById('edit-rec-pattern').value = 'daily';
+                document.getElementById('btn-delete-rec').classList.add('hidden');
+            }
             toggleRecWeekdaysBox();
             setFormEndMode('rec', 'duration');
             document.getElementById('recurring-modal').classList.remove('hidden');
@@ -4014,108 +4368,69 @@ self.addEventListener('fetch', (event) => {
             document.getElementById('recurring-modal').classList.add('hidden');
         }
 
-        function toggleRecWeekdaysBox() {
-            const pat = document.getElementById('edit-rec-pattern').value;
-            const box = document.getElementById('rec-weekdays-box');
-            if (pat === 'custom') box.classList.remove('hidden');
-            else box.classList.add('hidden');
-        }
-
         function saveRecurringModal(e) {
             e.preventDefault();
-            const editId = document.getElementById('edit-rec-id').value;
+            const id = document.getElementById('edit-rec-id').value;
             const title = document.getElementById('edit-rec-title').value.trim();
-            if (!title) return;
-            const res = resolveFormTime('rec');
-            if (!res.ok) {
-                showToast(res.msg, 'error');
-                return;
-            }
             const icon = document.getElementById('edit-rec-icon').value || '';
             const cardTint = document.getElementById('edit-rec-tint').value || 'champagne';
-            const category = document.getElementById('edit-rec-category').value;
-            const pattern = document.getElementById('edit-rec-pattern').value;
-            const weekdays = [];
-            document.querySelectorAll('.rec-wd-input:checked').forEach(cb => weekdays.push(Number(cb.value)));
-            if (pattern === 'custom' && weekdays.length === 0) {
-                showToast('曜日を1つ以上選択してください', 'error');
-                return;
-            }
+            if (!title) return;
 
-            if (editId) {
-                const idx = state.recurringRules.findIndex(r => r.id === editId);
-                if (idx !== -1) {
-                    state.recurringRules[idx] = {
-                        ...state.recurringRules[idx],
-                        title,
-                        icon,
-                        cardTint,
-                        startMin: res.startMin,
-                        durationMin: res.durationMin,
-                        category,
-                        pattern,
-                        weekdays
-                    };
-                    Object.keys(state.tasksByDate).forEach(dKey => {
-                        (state.tasksByDate[dKey] || []).forEach(t => {
-                            if (t.recurringRuleId === editId && !t.completed) {
-                                t.title = title;
-                                t.icon = icon;
-                                t.cardTint = cardTint;
-                                t.startMin = res.startMin;
-                                t.durationMin = res.durationMin;
-                                t.category = category;
-                            }
-                        });
+            const startMin = parseHHMMToMinutes(document.getElementById('edit-rec-start').value);
+            const dur = Math.max(5, Math.min(24 * 60 - startMin, parseInt(document.getElementById('edit-rec-dur').value, 10) || 30));
+            const category = document.getElementById('edit-rec-category').value || getFirstCategoryKey();
+            const pattern = document.getElementById('edit-rec-pattern').value;
+            const weekdays = Array.from(document.querySelectorAll('.rec-wd-input:checked')).map(cb => Number(cb.value));
+
+            if (id) {
+                const existing = state.recurringRules.find(r => r.id === id);
+                if (existing) {
+                    Object.assign(existing, { title, icon, cardTint, startMin, durationMin: dur, category, pattern, weekdays });
+                    Object.keys(state.tasksByDate).forEach(dStr => {
+                        state.tasksByDate[dStr] = (state.tasksByDate[dStr] || []).filter(t => t.recurringRuleId !== id);
+                        applyRecurringRulesToDate(dStr);
                     });
                 }
-                showToast('繰り返しタスクを更新しました');
             } else {
-                state.recurringRules.push({
+                const newRule = {
                     id: 'rec-' + Date.now(),
                     title,
                     icon,
                     cardTint,
-                    startMin: res.startMin,
-                    durationMin: res.durationMin,
+                    startMin,
+                    durationMin: dur,
                     category,
                     pattern,
                     weekdays,
                     active: true,
                     alarm: true,
                     exceptions: []
-                });
-                showToast('繰り返しタスクを追加しました');
+                };
+                state.recurringRules.push(newRule);
+                state.expandedRecurringFolders[pattern] = true;
+                applyRecurringRulesToDate(state.activeDate);
             }
 
-            state.expandedRecurringFolders[pattern] = true;
-            applyRecurringRulesToDate(state.activeDate);
             closeRecurringModal();
             saveState();
             renderRecurringSettingsList();
+            showToast('繰り返しタスクを保存しました');
         }
 
         function deleteCurrentRecurringModal() {
-            const editId = document.getElementById('edit-rec-id').value;
-            if (!editId) return;
-            deleteRecurringRule(editId);
+            const id = document.getElementById('edit-rec-id').value;
+            if (!id) return;
+            state.recurringRules = state.recurringRules.filter(r => r.id !== id);
+            Object.keys(state.tasksByDate).forEach(dStr => {
+                state.tasksByDate[dStr] = (state.tasksByDate[dStr] || []).filter(t => t.recurringRuleId !== id);
+            });
             closeRecurringModal();
-        }
-
-        function toggleRecurringRuleActive(id, active) {
-            const r = state.recurringRules.find(x => x.id === id);
-            if (r) r.active = active;
-            saveState();
-        }
-
-        function deleteRecurringRule(id) {
-            state.recurringRules = state.recurringRules.filter(x => x.id !== id);
             saveState();
             renderRecurringSettingsList();
-            showToast('削除しました');
+            showToast('繰り返しタスクを削除しました');
         }
 
-        // --- C. テンプレート管理（フォルダ折りたたみ・一括登録・個別単体登録） ---
+        // --- 17C. テンプレート管理（フォルダ折りたたみ＆一括／個別登録対応） ---
         let templateBufferItems = [];
 
         function toggleTemplateFolder(tplId) {
@@ -4125,160 +4440,79 @@ self.addEventListener('fetch', (event) => {
         }
 
         function renderTemplatesSettingsList() {
-            const listEl = document.getElementById('settings-templates-list');
+            const box = document.getElementById('settings-templates-list');
             if (state.customTemplates.length === 0) {
-                listEl.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">テンプレートはまだありません</div>`;
+                box.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">テンプレートはまだ作成されていません</div>`;
                 return;
             }
-            listEl.innerHTML = state.customTemplates.map(tpl => {
-                const isOpen = Boolean(state.expandedTemplateFolders[tpl.id]);
-                const itemsHtml = isOpen ? `
-                    <div class="border-t border-[#E2E6ED] bg-[#F8F9FB]/60 divide-y divide-[#E2E6ED]">
-                        ${tpl.items.map((it, idx) => {
+            box.innerHTML = state.customTemplates.map(tpl => {
+                const isExpanded = Boolean(state.expandedTemplateFolders[tpl.id]);
+                const items = tpl.items || [];
+
+                const expandedBody = isExpanded ? `
+                    <div class="border-t border-[#E2E6ED] bg-[#F8F9FB]/65 divide-y divide-[#E2E6ED]">
+                        ${items.length === 0 ? `<p class="p-3 text-xs text-[#415A77] text-center">このフォルダに予定がありません</p>` : items.map((it, idx) => {
                             const cat = state.categories[it.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8' };
-                            const endMin = Math.min(24 * 60, it.startMin + it.durationMin);
-                            const icHtml = (it.icon && ICON_MAP[it.icon])
-                                ? `<span class="w-7 h-7 rounded-lg bg-white border border-[#E2E6ED] text-[#0D1B2A] flex items-center justify-center shrink-0">${renderCustomIconSvg(it.icon, 'w-3.5 h-3.5')}</span>`
-                                : `<span class="w-[3px] h-7 rounded-sm shrink-0" style="background-color:${cat.barColor}"></span>`;
+                            const endStr = formatMinutesToHHMM(it.startMin + it.durationMin);
                             return `
-                                <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-white">
                                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                        ${icHtml}
+                                        <span class="w-[3px] h-7 shrink-0" style="background-color:${cat.barColor}"></span>
+                                        ${(it.icon && ICON_MAP[it.icon]) ? `<span class="w-6 h-6 rounded-md bg-[#F8F9FB] border border-[#E2E6ED] text-[#0D1B2A] flex items-center justify-center shrink-0">${renderCustomIconSvg(it.icon, 'w-3.5 h-3.5')}</span>` : ''}
                                         <div class="min-w-0 flex-1">
                                             <p class="text-xs font-bold text-[#0D1B2A] truncate">${escapeHTML(it.title)}</p>
-                                            <p class="text-[11px] font-mono font-semibold text-[#415A77]">${formatMinutesToHHMM(it.startMin)} 〜 ${formatMinutesToHHMM(endMin)}（${it.durationMin}分）</p>
+                                            <p class="text-[11px] font-mono font-semibold text-[#415A77]">${formatMinutesToHHMM(it.startMin)} 〜 ${endStr} (${it.durationMin}分)</p>
                                         </div>
                                     </div>
-                                    <button type="button" onclick="applySingleTemplateItem('${tpl.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E6ED] hover:border-[#0D1B2A] text-[11px] font-bold text-[#0D1B2A] shrink-0">
-                                        ＋ 単体登録
+                                    <button type="button" onclick="applySingleTemplateItem('${tpl.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#0D1B2A] text-white border border-[#C5A059]/60 text-[11px] font-bold shrink-0">
+                                        単体登録
                                     </button>
                                 </div>
                             `;
                         }).join('')}
-                        <div class="px-4 py-2 flex items-center justify-end gap-2 bg-white">
-                            <button type="button" onclick="openTemplateModal('${tpl.id}')" class="px-2.5 py-1 rounded-lg bg-[#F8F9FB] border border-[#E2E6ED] text-[11px] font-bold text-[#0D1B2A]">セット編集</button>
-                            <button type="button" onclick="deleteTemplate('${tpl.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#DC2626]">フォルダ削除</button>
+                        <div class="px-4 py-2.5 bg-[#F8F9FB] flex items-center justify-end gap-2">
+                            <button type="button" onclick="openTemplateModal('${tpl.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-[#E2E6ED] hover:border-[#0D1B2A] text-xs font-bold text-[#0D1B2A]">フォルダ編集</button>
+                            <button type="button" onclick="deleteCustomTemplate('${tpl.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#DC2626] hover:bg-rose-50">削除</button>
                         </div>
                     </div>
                 ` : '';
 
                 return `
                     <div class="deco-surface rounded-2xl overflow-hidden">
-                        <div onclick="toggleTemplateFolder('${tpl.id}')" class="px-4 py-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#F8F9FB] select-none">
+                        <div onclick="toggleTemplateFolder('${tpl.id}')" class="p-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#F8F9FB]">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1">
                                 <span class="w-9 h-9 rounded-xl bg-[#0D1B2A] text-[#E8C872] flex items-center justify-center shrink-0">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                                 </span>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-sm font-extrabold text-[#0D1B2A] truncate">${escapeHTML(tpl.name)}</p>
-                                    <p class="text-[11px] font-semibold text-[#415A77]">${tpl.items.length}件の予定・タップで個別一覧</p>
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-sm font-extrabold text-[#0D1B2A] truncate">${escapeHTML(tpl.name)}</p>
+                                        <span class="px-1.5 py-0.2 rounded bg-[#F8F9FB] border border-[#E2E6ED] text-[10px] font-mono font-bold text-[#415A77] shrink-0">${items.length}件</span>
+                                    </div>
+                                    <p class="text-[11px] text-[#415A77] truncate">${isExpanded ? 'タップしてフォルダを閉じる' : 'タップして個別の予定を表示'}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" onclick="event.stopPropagation(); applyTemplateToActiveDate('${tpl.id}')" class="px-3 py-1.5 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-xs font-bold">
+                                <button type="button" onclick="event.stopPropagation(); applyCustomTemplate('${tpl.id}');" class="px-3 py-1.5 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-xs font-bold">
                                     一括登録
                                 </button>
-                                <svg class="w-4 h-4 text-[#415A77] transition-transform ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                <svg class="w-5 h-5 text-[#415A77] transition-transform ${isExpanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                             </div>
                         </div>
-                        ${itemsHtml}
+                        ${expandedBody}
                     </div>
                 `;
             }).join('');
         }
 
-        function openTemplateModal(tplId = '') {
-            populateCategorySelects();
-            const existing = tplId ? state.customTemplates.find(t => t.id === tplId) : null;
-            document.getElementById('tpl-modal-heading').textContent = existing ? 'テンプレート編集' : 'テンプレート作成';
-            document.getElementById('edit-tpl-id').value = existing ? existing.id : '';
-            document.getElementById('edit-tpl-name').value = existing ? existing.name : '';
-            document.getElementById('tpl-item-title').value = '';
-            document.getElementById('tpl-item-icon').value = '';
-            updateIconPreviewBadge('tpl', '');
-            document.getElementById('edit-tpl-start').value = '09:00';
-            document.getElementById('edit-tpl-dur').value = '30';
-            document.getElementById('edit-tpl-end').value = '09:30';
-            templateBufferItems = existing ? JSON.parse(JSON.stringify(existing.items)) : [];
-            renderTemplateBuffer();
-            setFormEndMode('tpl', 'duration');
-            document.getElementById('template-modal').classList.remove('hidden');
-        }
-
-        function closeTemplateModal() {
-            document.getElementById('template-modal').classList.add('hidden');
-        }
-
-        function addTemplateBufferItem() {
-            const titleInput = document.getElementById('tpl-item-title');
-            const title = titleInput.value.trim();
-            if (!title) {
-                showToast('予定名を入力してください', 'error');
-                return;
-            }
-            const res = resolveFormTime('tpl');
-            if (!res.ok) {
-                showToast(res.msg, 'error');
-                return;
-            }
-            const icon = document.getElementById('tpl-item-icon').value || '';
-            const category = document.getElementById('tpl-item-category').value;
-            templateBufferItems.push({ title, icon, startMin: res.startMin, durationMin: res.durationMin, category });
-            titleInput.value = '';
-            document.getElementById('tpl-item-icon').value = '';
-            updateIconPreviewBadge('tpl', '');
-            document.getElementById('edit-tpl-start').value = formatMinutesToHHMM(Math.min(23 * 60, res.endMin));
-            syncFormTime('tpl');
-            renderTemplateBuffer();
-        }
-
-        function renderTemplateBuffer() {
-            const el = document.getElementById('tpl-buffer-list');
-            if (templateBufferItems.length === 0) {
-                el.innerHTML = `<p class="text-[11px] text-[#415A77]">上の欄からセット内の予定を追加してください</p>`;
-                return;
-            }
-            el.innerHTML = templateBufferItems.map((it, i) => {
-                const endMin = Math.min(24 * 60, it.startMin + it.durationMin);
-                const ic = (it.icon && ICON_MAP[it.icon]) ? renderCustomIconSvg(it.icon, 'w-3.5 h-3.5', 'text-[#0D1B2A] shrink-0') : '';
-                return `
-                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED] text-xs">
-                        <span class="inline-flex items-center gap-1.5 truncate font-semibold text-[#0D1B2A]">${ic}<span class="truncate">${formatMinutesToHHMM(it.startMin)}〜${formatMinutesToHHMM(endMin)} (${it.durationMin}分) ${escapeHTML(it.title)}</span></span>
-                        <button type="button" onclick="templateBufferItems.splice(${i},1);renderTemplateBuffer();" class="text-[#415A77] hover:text-[#DC2626] shrink-0">✕</button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function saveTemplateModal(e) {
-            e.preventDefault();
-            const editId = document.getElementById('edit-tpl-id').value;
-            const name = document.getElementById('edit-tpl-name').value.trim();
-            if (!name || templateBufferItems.length === 0) {
-                showToast('テンプレート名と1つ以上の予定を入力してください', 'error');
-                return;
-            }
-            if (editId) {
-                const idx = state.customTemplates.findIndex(t => t.id === editId);
-                if (idx !== -1) state.customTemplates[idx] = { id: editId, name, items: templateBufferItems };
-            } else {
-                const newId = 'tpl-' + Date.now();
-                state.customTemplates.push({ id: newId, name, items: templateBufferItems });
-                state.expandedTemplateFolders[newId] = true;
-            }
-            closeTemplateModal();
-            saveState();
-            renderTemplatesSettingsList();
-            showToast('テンプレートを保存しました');
-        }
-
-        function applyTemplateToActiveDate(tplId) {
+        function applyCustomTemplate(tplId) {
             const tpl = state.customTemplates.find(t => t.id === tplId);
             if (!tpl) return;
             ensureDayInitialized(state.activeDate);
-            tpl.items.forEach((it, idx) => {
-                state.tasksByDate[state.activeDate].push({
-                    id: `tpl-task-${Date.now()}-${idx}`,
+            const list = state.tasksByDate[state.activeDate];
+            (tpl.items || []).forEach((it, idx) => {
+                list.push({
+                    id: 'tpl-task-' + Date.now() + '-' + idx,
                     title: it.title,
                     icon: it.icon || '',
                     startMin: it.startMin,
@@ -4291,17 +4525,16 @@ self.addEventListener('fetch', (event) => {
                 });
             });
             saveState();
-            switchTab('timeline');
             showToast(`「${tpl.name}」の${tpl.items.length}件を一括登録しました`);
         }
 
-        function applySingleTemplateItem(tplId, itemIdx) {
+        function applySingleTemplateItem(tplId, itemIndex) {
             const tpl = state.customTemplates.find(t => t.id === tplId);
-            if (!tpl || !tpl.items[itemIdx]) return;
-            const it = tpl.items[itemIdx];
+            if (!tpl || !tpl.items || !tpl.items[itemIndex]) return;
+            const it = tpl.items[itemIndex];
             ensureDayInitialized(state.activeDate);
             state.tasksByDate[state.activeDate].push({
-                id: `tpl-single-${Date.now()}`,
+                id: 'tpl-single-' + Date.now(),
                 title: it.title,
                 icon: it.icon || '',
                 startMin: it.startMin,
@@ -4313,111 +4546,188 @@ self.addEventListener('fetch', (event) => {
                 subtasks: []
             });
             saveState();
-            switchTab('timeline');
-            showToast(`「${it.title}」(${formatMinutesToHHMM(it.startMin)}〜) を登録しました`);
+            showToast(`「${it.title}」(${formatMinutesToHHMM(it.startMin)}〜)を登録しました`);
         }
 
-        function deleteTemplate(tplId) {
+        function deleteCustomTemplate(tplId) {
             state.customTemplates = state.customTemplates.filter(t => t.id !== tplId);
+            delete state.expandedTemplateFolders[tplId];
             saveState();
             renderTemplatesSettingsList();
-            showToast('削除しました');
+            showToast('テンプレートを削除しました');
         }
 
-        // --- D. iCloud / OSカレンダー選択同期 (.ics) ---
+        function openTemplateModal(tplId = '') {
+            populateCategorySelect('tpl-item-category', getFirstCategoryKey());
+            setFormIconValue('tpl', '');
+            if (tplId) {
+                const tpl = state.customTemplates.find(t => t.id === tplId);
+                if (!tpl) return;
+                document.getElementById('tpl-modal-heading').textContent = 'テンプレート編集';
+                document.getElementById('edit-tpl-id').value = tpl.id;
+                document.getElementById('edit-tpl-name').value = tpl.name;
+                templateBufferItems = JSON.parse(JSON.stringify(tpl.items || []));
+            } else {
+                document.getElementById('tpl-modal-heading').textContent = 'テンプレート作成';
+                document.getElementById('edit-tpl-id').value = '';
+                document.getElementById('edit-tpl-name').value = '';
+                templateBufferItems = [];
+            }
+            document.getElementById('edit-tpl-start').value = '09:00';
+            document.getElementById('edit-tpl-dur').value = '30';
+            setFormEndMode('tpl', 'duration');
+            renderTemplateBufferList();
+            document.getElementById('template-modal').classList.remove('hidden');
+        }
+
+        function closeTemplateModal() {
+            document.getElementById('template-modal').classList.add('hidden');
+        }
+
+        function addTemplateBufferItem() {
+            const title = document.getElementById('tpl-item-title').value.trim();
+            const icon = document.getElementById('tpl-item-icon').value || '';
+            if (!title) {
+                showToast('予定名を入力してください', 'error');
+                return;
+            }
+            const startMin = parseHHMMToMinutes(document.getElementById('edit-tpl-start').value);
+            const dur = Math.max(5, Math.min(24 * 60 - startMin, parseInt(document.getElementById('edit-tpl-dur').value, 10) || 30));
+            const category = document.getElementById('tpl-item-category').value || getFirstCategoryKey();
+
+            templateBufferItems.push({ title, icon, startMin, durationMin: dur, category });
+            templateBufferItems.sort((a, b) => a.startMin - b.startMin);
+            document.getElementById('tpl-item-title').value = '';
+            setFormIconValue('tpl', '');
+
+            const nextStart = Math.min(23 * 60, startMin + dur);
+            document.getElementById('edit-tpl-start').value = formatMinutesToHHMM(nextStart);
+            syncFormTime('tpl');
+            renderTemplateBufferList();
+        }
+
+        function renderTemplateBufferList() {
+            const box = document.getElementById('tpl-buffer-list');
+            if (templateBufferItems.length === 0) {
+                box.innerHTML = `<p class="text-[11px] text-[#415A77]">上の入力欄からセット内の予定を追加してください</p>`;
+                return;
+            }
+            box.innerHTML = templateBufferItems.map((it, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED] text-xs">
+                    <span class="truncate flex items-center gap-1.5">
+                        ${(it.icon && ICON_MAP[it.icon]) ? `<span class="text-[#0D1B2A] shrink-0">${renderCustomIconSvg(it.icon, 'w-3.5 h-3.5')}</span>` : ''}
+                        <strong class="font-mono text-[#0D1B2A]">${formatMinutesToHHMM(it.startMin)}〜${formatMinutesToHHMM(it.startMin + it.durationMin)}</strong>
+                        <span>${escapeHTML(it.title)}</span>
+                    </span>
+                    <button type="button" onclick="templateBufferItems.splice(${idx},1); renderTemplateBufferList();" class="text-[#DC2626] font-bold px-1">×</button>
+                </div>
+            `).join('');
+        }
+
+        function saveTemplateModal(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-tpl-id').value;
+            const name = document.getElementById('edit-tpl-name').value.trim();
+            if (!name || templateBufferItems.length === 0) {
+                showToast('セット名と1件以上の予定を入力してください', 'error');
+                return;
+            }
+            if (id) {
+                const existing = state.customTemplates.find(t => t.id === id);
+                if (existing) Object.assign(existing, { name, items: templateBufferItems });
+                state.expandedTemplateFolders[id] = true;
+            } else {
+                const newId = 'tpl-' + Date.now();
+                state.customTemplates.push({ id: newId, name, items: templateBufferItems });
+                state.expandedTemplateFolders[newId] = true;
+            }
+            closeTemplateModal();
+            saveState();
+            renderTemplatesSettingsList();
+            showToast('テンプレートを保存しました');
+        }
+
+        // --- 17D. iCloud / OSカレンダー選択同期 (.ics) ---
         let parsedIcsGroups = {};
 
         function handleIcsFileUpload(e) {
             const files = Array.from(e.target.files || []);
             if (files.length === 0) return;
             parsedIcsGroups = {};
-            let remaining = files.length;
 
-            files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const text = String(ev.target.result || '');
-                    const calNameMatch = text.match(/X-WR-CALNAME:(.*)/i);
-                    const calName = calNameMatch ? calNameMatch[1].trim() : file.name.replace(/\.ics$/i, '');
-                    const events = parseIcsEvents(text);
-                    parsedIcsGroups[calName] = (parsedIcsGroups[calName] || []).concat(events);
-                    remaining--;
-                    if (remaining === 0) renderIcsCalendarSelector();
-                };
-                reader.readAsText(file);
-            });
-        }
-
-        function parseIcsEvents(icsText) {
-            const blocks = icsText.split('BEGIN:VEVENT').slice(1);
-            const results = [];
-            blocks.forEach(b => {
-                const sumMatch = b.match(/SUMMARY:(.*)/);
-                const dtStartMatch = b.match(/DTSTART[^:]*:(\d{8}T\d{6})/);
-                const dtEndMatch = b.match(/DTEND[^:]*:(\d{8}T\d{6})/);
-                if (sumMatch && dtStartMatch) {
-                    const summary = sumMatch[1].trim();
-                    const sRaw = dtStartMatch[1];
-                    const dateStr = `${sRaw.slice(0, 4)}-${sRaw.slice(4, 6)}-${sRaw.slice(6, 8)}`;
-                    const startMin = parseInt(sRaw.slice(9, 11), 10) * 60 + parseInt(sRaw.slice(11, 13), 10);
-                    let durMin = 60;
-                    if (dtEndMatch) {
-                        const eRaw = dtEndMatch[1];
-                        const endMin = parseInt(eRaw.slice(9, 11), 10) * 60 + parseInt(eRaw.slice(11, 13), 10);
-                        if (endMin > startMin) durMin = endMin - startMin;
-                    }
-                    results.push({ title: summary, dateStr, startMin, durationMin: durMin });
-                }
-            });
-            return results;
+            Promise.all(files.map(file => file.text().then(text => ({ name: file.name.replace(/\.ics$/i, ''), text }))))
+                .then(results => {
+                    results.forEach(({ name, text }) => {
+                        const calNameMatch = text.match(/X-WR-CALNAME:(.+)/);
+                        const calName = calNameMatch ? calNameMatch[1].trim() : name;
+                        const events = [];
+                        const blocks = text.split('BEGIN:VEVENT');
+                        blocks.slice(1).forEach(blk => {
+                            const sumMatch = blk.match(/SUMMARY:(.+)/);
+                            const dtStartMatch = blk.match(/DTSTART[^:]*:(\d{8}T\d{6})/);
+                            const dtEndMatch = blk.match(/DTEND[^:]*:(\d{8}T\d{6})/);
+                            if (sumMatch && dtStartMatch) {
+                                const rawS = dtStartMatch[1];
+                                const dateStr = `${rawS.slice(0, 4)}-${rawS.slice(4, 6)}-${rawS.slice(6, 8)}`;
+                                const startMin = Number(rawS.slice(9, 11)) * 60 + Number(rawS.slice(11, 13));
+                                let dur = 60;
+                                if (dtEndMatch) {
+                                    const rawE = dtEndMatch[1];
+                                    const endMin = Number(rawE.slice(9, 11)) * 60 + Number(rawE.slice(11, 13));
+                                    if (endMin > startMin) dur = endMin - startMin;
+                                }
+                                events.push({ title: sumMatch[1].trim(), dateStr, startMin, durationMin: dur });
+                            }
+                        });
+                        parsedIcsGroups[calName] = (parsedIcsGroups[calName] || []).concat(events);
+                    });
+                    renderIcsCalendarCheckboxes();
+                });
         }
 
         function loadSampleIcloudCalendars() {
             const today = state.activeDate;
             parsedIcsGroups = {
-                'iCloud 仕事カレンダー': [
-                    { title: 'クライアント定例レビュー', dateStr: today, startMin: 14 * 60, durationMin: 60 },
-                    { title: '四半期計画プレゼン準備', dateStr: today, startMin: 16 * 60, durationMin: 45 }
+                '仕事 (iCloud)': [
+                    { title: 'クライアント定例MTG', dateStr: today, startMin: 14 * 60, durationMin: 60 },
+                    { title: '週次スプリント振り返り', dateStr: today, startMin: 17 * 60, durationMin: 45 }
                 ],
-                'iCloud プライベート': [
-                    { title: 'ジム・パーソナルトレーニング', dateStr: today, startMin: 18 * 60 + 30, durationMin: 60 }
+                'プライベート (iCloud)': [
+                    { title: 'パーソナルジム・トレーニング', dateStr: today, startMin: 19 * 60, durationMin: 60 }
                 ],
-                '共有ファミリー予定': [
-                    { title: '週末の買い出し', dateStr: today, startMin: 20 * 60, durationMin: 45 }
+                '家族共有 (iCloud)': [
+                    { title: '週末の買い出しリスト確認', dateStr: today, startMin: 20 * 60 + 30, durationMin: 30 }
                 ]
             };
-            renderIcsCalendarSelector();
+            renderIcsCalendarCheckboxes();
+            showToast('サンプルiCloudカレンダーを読み込みました');
         }
 
-        function renderIcsCalendarSelector() {
+        function renderIcsCalendarCheckboxes() {
             const area = document.getElementById('ics-calendar-selector-area');
-            const box = document.getElementById('ics-calendar-checkboxes');
+            const list = document.getElementById('ics-calendar-checkboxes');
             const names = Object.keys(parsedIcsGroups);
             if (names.length === 0) {
-                showToast('有効な予定が見つかりませんでした', 'error');
+                showToast('取り込み可能な予定が見つかりませんでした', 'error');
                 return;
             }
             area.classList.remove('hidden');
-            box.innerHTML = names.map(name => `
-                <label class="flex items-center justify-between bg-[#F8F9FB] px-3 py-2 rounded-xl border border-[#E2E6ED] text-xs font-bold cursor-pointer">
-                    <span class="flex items-center gap-2 text-[#0D1B2A]">
-                        <input type="checkbox" checked value="${escapeHTML(name)}" class="ics-cal-check accent-[#0D1B2A]">
-                        <span>${escapeHTML(name)}</span>
-                    </span>
+            list.innerHTML = names.map(name => `
+                <label class="flex items-center justify-between bg-[#F8F9FB] px-3 py-2 rounded-xl border border-[#E2E6ED] cursor-pointer text-xs font-bold text-[#0D1B2A]">
+                    <span class="flex items-center gap-2"><input type="checkbox" value="${escapeHTML(name)}" checked class="ics-cal-cb w-4 h-4 accent-[#0D1B2A]"> ${escapeHTML(name)}</span>
                     <span class="font-mono text-[#415A77]">${parsedIcsGroups[name].length}件</span>
                 </label>
             `).join('');
         }
 
         function importSelectedIcsCalendars() {
-            let count = 0;
-            document.querySelectorAll('.ics-cal-check:checked').forEach(cb => {
-                const name = cb.value;
-                const events = parsedIcsGroups[name] || [];
-                events.forEach((ev, idx) => {
+            const selectedNames = Array.from(document.querySelectorAll('.ics-cal-cb:checked')).map(cb => cb.value);
+            let added = 0;
+            selectedNames.forEach(name => {
+                (parsedIcsGroups[name] || []).forEach((ev, idx) => {
                     ensureDayInitialized(ev.dateStr);
                     state.tasksByDate[ev.dateStr].push({
-                        id: `ics-${Date.now()}-${count}-${idx}`,
+                        id: 'ics-' + Date.now() + '-' + added + '-' + idx,
                         title: ev.title,
                         icon: 'clock',
                         startMin: ev.startMin,
@@ -4428,33 +4738,32 @@ self.addEventListener('fetch', (event) => {
                         memo: `同期元: ${name}`,
                         subtasks: []
                     });
-                    count++;
+                    added++;
                 });
             });
             saveState();
-            switchTab('timeline');
-            showToast(`選択カレンダーから ${count}件の予定を同期しました`);
+            showToast(`${added}件の予定をタイムラインへ同期しました`);
         }
 
         function exportActiveDayToIcs() {
             const tasks = state.tasksByDate[state.activeDate] || [];
             const ymd = state.activeDate.replace(/-/g, '');
-            let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//DayFlow Pro//JP\r\nX-WR-CALNAME:DayFlow Pro\r\n';
+            let ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DayFlow Pro//JP', 'X-WR-CALNAME:DayFlow Pro'];
             tasks.forEach(t => {
                 const sh = String(Math.floor(t.startMin / 60)).padStart(2, '0');
                 const sm = String(t.startMin % 60).padStart(2, '0');
-                const endMin = Math.min(23 * 60 + 59, t.startMin + t.durationMin);
-                const eh = String(Math.floor(endMin / 60)).padStart(2, '0');
-                const em = String(endMin % 60).padStart(2, '0');
-                ics += `BEGIN:VEVENT\r\nUID:${t.id}@dayflow\r\nDTSTART:${ymd}T${sh}${sm}00\r\nDTEND:${ymd}T${eh}${em}00\r\nSUMMARY:${t.title}\r\nEND:VEVENT\r\n`;
+                const eMin = Math.min(23 * 60 + 59, t.startMin + t.durationMin);
+                const eh = String(Math.floor(eMin / 60)).padStart(2, '0');
+                const em = String(eMin % 60).padStart(2, '0');
+                ics.push('BEGIN:VEVENT', `UID:${t.id}@dayflow.pro`, `DTSTART:${ymd}T${sh}${sm}00`, `DTEND:${ymd}T${eh}${em}00`, `SUMMARY:${t.title}`, 'END:VEVENT');
             });
-            ics += 'END:VCALENDAR';
-            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            ics.push('END:VCALENDAR');
+            const blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
             triggerBlobDownload(blob, `dayflow_${state.activeDate}.ics`);
             showToast('.icsファイルを書き出しました');
         }
 
-        // --- E. アラーム＆バックアップ ---
+        // --- 17E. アラーム音・バックアップ設定 ---
         function updateAlarmSettings() {
             state.alarmEnabled = document.getElementById('setting-alarm-enabled').checked;
             state.alarmTone = document.getElementById('setting-alarm-tone').value;
@@ -4464,47 +4773,69 @@ self.addEventListener('fetch', (event) => {
 
         function exportAllDataJson() {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            triggerBlobDownload(blob, `dayflow_backup_${getTodayStr()}.json`);
-            showToast('バックアップを保存しました');
+            triggerBlobDownload(blob, `dayflow_pro_backup_${getTodayStr()}.json`);
+            showToast('バックアップJSONを保存しました');
         }
 
         function importAllDataJson(e) {
-            const file = e.target.files[0];
+            const file = e.target.files && e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
+            file.text().then(txt => {
                 try {
-                    const parsed = JSON.parse(String(ev.target.result));
-                    state = { ...state, ...parsed, selectedTaskId: null };
-                    saveState();
-                    switchTab('home');
-                    showToast('バックアップから復元しました');
-                } catch (err) {
-                    showToast('JSONファイルの読み込みに失敗しました', 'error');
+                    const parsed = JSON.parse(txt);
+                    if (parsed && parsed.tasksByDate) {
+                        state = { ...state, ...parsed, selectedTaskId: null };
+                        saveState();
+                        renderHomeSummary();
+                        renderTimelineAll();
+                        renderFocusPomodoroUI();
+                        showToast('バックアップからデータを復元しました');
+                    } else {
+                        showToast('無効なJSON形式です', 'error');
+                    }
+                } catch {
+                    showToast('JSONの読み込みに失敗しました', 'error');
                 }
-            };
-            reader.readAsText(file);
+            });
         }
 
         function resetAllAppData() {
+            if (!confirm('すべてのデータを初期状態にリセットしますか？')) return;
             localStorage.removeItem(STORAGE_KEY);
             location.reload();
         }
 
         // =========================================================
-        // 18. アプリ起動初期化
+        // 18. アプリケーション起動シーケンス
         // =========================================================
         window.addEventListener('DOMContentLoaded', () => {
             initPwaSupport();
-            const verEl = document.getElementById('settings-version-badge');
-            if (verEl) verEl.textContent = APP_VERSION;
-
             loadState();
             initAnalogClockTicks();
+
+            // 起動時のタイマー初期残り時間を復元設定に合わせる
+            if (state.timerConfig.mode === 'pomodoro') {
+                timerRuntime.phase = 'work';
+                timerRuntime.currentSet = 1;
+                timerRuntime.remainSec = (state.timerConfig.pomodoro.workMin || 25) * 60;
+            } else {
+                timerRuntime.remainSec = (state.timerConfig.singleMin || 25) * 60;
+            }
+            renderFocusPomodoroUI();
+
             updateClockAndHomeStatus(new Date());
-            requestAnimationFrame(animateClockFrame);
-            renderFocusTimerDisplay();
             switchTab(state.activeTab || 'home');
+
+            setTimeout(() => {
+                const scrollBox = document.getElementById('timeline-scroll-container');
+                if (scrollBox) {
+                    const targetMin = state.timelineRangeMode === 'full' ? 7 * 60 : 8 * 60;
+                    const { startMin } = getRangeBounds();
+                    scrollBox.scrollTop = Math.max(0, (targetMin - startMin) * PX_PER_MIN);
+                }
+            }, 60);
+
+            requestAnimationFrame(animateClockFrame);
         });
     </script>
 </body>
