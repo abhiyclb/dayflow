@@ -46,21 +46,21 @@
             color: var(--midnight-900);
             -webkit-font-smoothing: antialiased;
         }
-        .safe-top-pad {
-            padding-top: calc(var(--safe-top) + 12px);
+        .safe-top-bar {
+            height: max(0px, calc(var(--safe-top) - 6px));
         }
         .safe-bottom-nav {
-            height: calc(4rem + var(--safe-bottom));
-            padding-bottom: var(--safe-bottom);
+            height: calc(3.25rem + max(0px, calc(var(--safe-bottom) - 10px)));
+            padding-bottom: max(2px, calc(var(--safe-bottom) - 10px));
         }
         .safe-dock-bottom {
-            bottom: calc(4rem + var(--safe-bottom));
+            bottom: calc(3.25rem + max(0px, calc(var(--safe-bottom) - 10px)));
         }
         .safe-fab-bottom {
-            bottom: calc(8.25rem + var(--safe-bottom));
+            bottom: calc(7.4rem + max(0px, calc(var(--safe-bottom) - 10px)));
         }
         .safe-scroll-pb {
-            padding-bottom: calc(5.5rem + var(--safe-bottom));
+            padding-bottom: calc(4.25rem + max(0px, calc(var(--safe-bottom) - 10px)));
         }
         .font-deco {
             font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
@@ -168,13 +168,13 @@
     <!-- アプリ全体シェル -->
     <div id="app-shell" class="relative w-full max-w-md sm:max-w-lg md:max-w-xl h-[100dvh] bg-[#F8F9FB] flex flex-col overflow-hidden sm:border-x sm:border-[#E2E6ED]">
 
-        <!-- iOSステータスバー背景（Safe Area Top） -->
-        <div class="w-full bg-white shrink-0" style="height: var(--safe-top);"></div>
+        <!-- iOSステータスバー背景（Safe Area Top 最適化） -->
+        <div class="w-full bg-white shrink-0 safe-top-bar"></div>
 
         <!-- =========================================================
              TAB 1: ホーム (HOME)
              ========================================================= -->
-        <section id="view-home" class="tab-view flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-4 space-y-4">
+        <section id="view-home" class="tab-view flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-2.5 space-y-3.5">
             <!-- ホーム専用ブランドヘッダー -->
             <div class="flex items-center justify-between pb-2.5 border-b border-[#E2E6ED] deco-double-rule">
                 <div class="flex items-center gap-3">
@@ -335,7 +335,7 @@
              ========================================================= -->
         <section id="view-timeline" class="tab-view hidden flex-1 flex flex-col overflow-hidden bg-white relative">
             <!-- エッジ・トゥ・エッジ ヘッダー -->
-            <div class="px-4 pt-3 pb-2 bg-white border-b border-[#E2E6ED] shrink-0 space-y-2 z-20">
+            <div class="px-4 pt-2 pb-1.5 bg-white border-b border-[#E2E6ED] shrink-0 space-y-1.5 z-20">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-baseline gap-2.5 min-w-0">
                         <span id="tl-header-day" class="text-3xl font-extrabold tracking-tight text-[#0D1B2A] leading-none">1</span>
@@ -455,7 +455,7 @@
         <!-- =========================================================
              TAB 3: 記録 (RECORD / ANALYTICS)
              ========================================================= -->
-        <section id="view-record" class="tab-view hidden flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-4 space-y-4">
+        <section id="view-record" class="tab-view hidden flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-2.5 space-y-3.5">
             <div class="flex items-center justify-between pb-2.5 border-b border-[#E2E6ED] deco-double-rule">
                 <div>
                     <h2 class="text-base font-extrabold tracking-wide text-[#0D1B2A]">達成記録・分析</h2>
@@ -508,7 +508,7 @@
              TAB 4: 設定 (SETTINGS)
              ========================================================= -->
         <section id="view-settings" class="tab-view hidden flex-1 flex flex-col overflow-hidden bg-[#F8F9FB]">
-            <div class="px-4 py-3 bg-white border-b border-[#E2E6ED] flex items-center justify-between shrink-0">
+            <div class="px-4 py-2 bg-white border-b border-[#E2E6ED] flex items-center justify-between shrink-0">
                 <button type="button" id="btn-settings-back" onclick="navigateSettingsBack()" class="hidden items-center gap-1 text-sm font-extrabold text-[#0D1B2A] active:opacity-60">
                     <svg class="w-5 h-5 text-[#C5A059]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     <span>設定</span>
@@ -675,10 +675,9 @@
                     <div class="deco-surface rounded-2xl p-4 space-y-2.5">
                         <h4 class="text-sm font-extrabold text-[#0D1B2A]">iPhone Safariからホーム画面に追加する手順</h4>
                         <ol class="text-xs text-[#415A77] space-y-2 leading-relaxed list-decimal pl-4">
-                            <li>GitHub Pages または Netlify に <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">manifest.json</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>・2枚のPNGアイコンを同じフォルダへアップロードします。</li>
+                            <li>初回は <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">manifest.json</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>・2枚のPNGアイコンを同じフォルダへアップロードします（アプリ更新時は <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code> と <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code> のみ差し替え）。</li>
                             <li>発行された <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">https://...</code> のURLをiPhoneの <strong>Safari</strong> で開きます。</li>
-                            <li>画面下部の <strong>共有ボタン（四角に上向き矢印）</strong> をタップします。</li>
-                            <li><strong>「ホーム画面に追加」</strong> を選び、<strong>「Webアプリとして開く」</strong> がオンの状態で右上の <strong>「追加」</strong> をタップします。</li>
+                            <li>画面下部の <strong>共有ボタン（四角に上向き矢印）</strong> をタップし、<strong>「ホーム画面に追加」</strong> を選びます。</li>
                         </ol>
                     </div>
                 </div>
@@ -829,25 +828,25 @@
              下部固定 4タブナビゲーションバー（Safe Area Bottom対応）
              ========================================================= -->
         <nav id="bottom-nav-bar" class="safe-bottom-nav bg-white border-t border-[#E2E6ED] px-2 grid grid-cols-4 shrink-0 z-40 transition-opacity duration-150">
-            <button type="button" id="nav-tab-home" onclick="switchTab('home')" class="relative flex flex-col items-center justify-center gap-1 text-[#0D1B2A] font-bold">
+            <button type="button" id="nav-tab-home" onclick="switchTab('home')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#0D1B2A] font-bold">
                 <span class="nav-active-bar absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-                <span class="text-[10px] tracking-wide">ホーム</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+                <span class="text-[10px] leading-tight tracking-wide">ホーム</span>
             </button>
-            <button type="button" id="nav-tab-timeline" onclick="switchTab('timeline')" class="relative flex flex-col items-center justify-center gap-1 text-[#415A77] font-medium">
+            <button type="button" id="nav-tab-timeline" onclick="switchTab('timeline')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium">
                 <span class="nav-active-bar hidden absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="9" y1="18" x2="21" y2="18"></line><rect x="3" y="4.5" width="3" height="3" rx="0.5" fill="currentColor"/><rect x="3" y="10.5" width="3" height="3" rx="0.5" fill="currentColor"/><rect x="3" y="16.5" width="3" height="3" rx="0.5" fill="currentColor"/></svg>
-                <span class="text-[10px] tracking-wide">タイムライン</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="9" y1="18" x2="21" y2="18"></line><rect x="3" y="4.5" width="3" height="3" rx="0.5" fill="currentColor"/><rect x="3" y="10.5" width="3" height="3" rx="0.5" fill="currentColor"/><rect x="3" y="16.5" width="3" height="3" rx="0.5" fill="currentColor"/></svg>
+                <span class="text-[10px] leading-tight tracking-wide">タイムライン</span>
             </button>
-            <button type="button" id="nav-tab-record" onclick="switchTab('record')" class="relative flex flex-col items-center justify-center gap-1 text-[#415A77] font-medium">
+            <button type="button" id="nav-tab-record" onclick="switchTab('record')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium">
                 <span class="nav-active-bar hidden absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                <span class="text-[10px] tracking-wide">記録</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span class="text-[10px] leading-tight tracking-wide">記録</span>
             </button>
-            <button type="button" id="nav-tab-settings" onclick="switchTab('settings')" class="relative flex flex-col items-center justify-center gap-1 text-[#415A77] font-medium">
+            <button type="button" id="nav-tab-settings" onclick="switchTab('settings')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium">
                 <span class="nav-active-bar hidden absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                <span class="text-[10px] tracking-wide">設定</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span class="text-[10px] leading-tight tracking-wide">設定</span>
             </button>
         </nav>
     </div>
@@ -1246,7 +1245,7 @@
         // =========================================================
         // 0. アプリバージョン＆PWA初期化（iOS Icon / Service Worker / Storage永続化）
         // =========================================================
-        const APP_VERSION = 'v2.0.0';
+        const APP_VERSION = 'v2.1.0';
         const STORAGE_KEY = 'dayflow_pro_artdeco_v5';
         const PX_PER_MIN = 1.38;
         const TOP_BUFFER_PX = 24;
@@ -2054,10 +2053,10 @@ self.addEventListener('fetch', (event) => {
                 if (!btn) return;
                 const bar = btn.querySelector('.nav-active-bar');
                 if (t === tabName) {
-                    btn.className = 'relative flex flex-col items-center justify-center gap-1 text-[#0D1B2A] font-bold';
+                    btn.className = 'relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#0D1B2A] font-bold';
                     if (bar) bar.classList.remove('hidden');
                 } else {
-                    btn.className = 'relative flex flex-col items-center justify-center gap-1 text-[#415A77] font-medium';
+                    btn.className = 'relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium';
                     if (bar) bar.classList.add('hidden');
                 }
             });
