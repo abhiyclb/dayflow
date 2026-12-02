@@ -186,7 +186,6 @@
             max-width: 100%;
             min-width: 0;
         }
-        /* iOS風ドラムロールピッカー（キーボード非起動・完全縦スクロール固定） */
         .wheel-scroll-col {
             height: 220px;
             overflow-y: auto;
@@ -241,7 +240,6 @@
              TAB 1: ホーム (HOME)
              ========================================================= -->
         <section id="view-home" class="tab-view flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-2.5 space-y-3.5">
-            <!-- ホーム専用ブランドヘッダー -->
             <div class="flex items-center justify-between pb-2.5 border-b border-[#E2E6ED] deco-double-rule">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-[#0D1B2A] border border-[#C5A059] flex items-center justify-center shrink-0">
@@ -307,7 +305,6 @@
                         </svg>
                     </div>
 
-                    <!-- ハイブリッド24時間デジタル＆本日の達成進捗 -->
                     <div class="flex-1 w-full text-center sm:text-left space-y-3 min-w-0">
                         <div>
                             <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
@@ -417,10 +414,8 @@
                         </button>
                     </div>
 
-                    <!-- ポモドーロ詳細カスタム設定エリア -->
                     <div id="pomo-custom-drawer" class="hidden bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2.5">
                         <div class="grid grid-cols-2 gap-2.5">
-                            <!-- 集中時間 -->
                             <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
                                 <div class="flex items-center justify-between gap-1">
                                     <span class="text-[10px] font-bold text-[#415A77]">集中時間</span>
@@ -436,7 +431,6 @@
                                 </div>
                             </div>
 
-                            <!-- 小休憩 -->
                             <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
                                 <div class="flex items-center justify-between gap-1">
                                     <span class="text-[10px] font-bold text-[#415A77]">小休憩</span>
@@ -452,7 +446,6 @@
                                 </div>
                             </div>
 
-                            <!-- 繰り返すセット数 -->
                             <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
                                 <div class="flex items-center justify-between gap-1">
                                     <span class="text-[10px] font-bold text-[#415A77]">セット数</span>
@@ -468,7 +461,6 @@
                                 </div>
                             </div>
 
-                            <!-- セット完了後の長休憩 -->
                             <div class="bg-white rounded-lg p-2 border border-[#E2E6ED] space-y-1.5">
                                 <div class="flex items-center justify-between gap-1">
                                     <span class="text-[10px] font-bold text-[#415A77]">セット後休憩</span>
@@ -486,7 +478,6 @@
                         </div>
                     </div>
 
-                    <!-- ポモドーロ現在フェーズ＆セット進捗バー -->
                     <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#F7F1E3]/70 border border-[#C5A059]/45 gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span id="pomo-phase-badge" class="px-2 py-0.5 rounded-md bg-[#0D1B2A] text-[#E8C872] text-[10px] font-extrabold tracking-wide whitespace-nowrap">集中タイム</span>
@@ -499,7 +490,6 @@
                     </div>
                 </div>
 
-                <!-- 共通カウントダウン表示＆操作ボタン -->
                 <div class="flex items-center justify-between gap-2 bg-[#F8F9FB] rounded-xl px-3.5 py-3 border border-[#E2E6ED]">
                     <div class="min-w-0 flex-1">
                         <span id="focus-timer-display" class="text-3xl font-mono font-extrabold text-[#0D1B2A] tracking-wider leading-none">25:00</span>
@@ -521,7 +511,6 @@
              TAB 2: タイムライン (TIMELINE)
              ========================================================= -->
         <section id="view-timeline" class="tab-view hidden flex-1 flex flex-col overflow-hidden bg-white relative">
-            <!-- エッジ・トゥ・エッジ ヘッダー -->
             <div class="px-4 pt-2 pb-1.5 bg-white border-b border-[#E2E6ED] shrink-0 space-y-1.5 z-20">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-baseline gap-2.5 min-w-0">
@@ -551,10 +540,8 @@
                     </div>
                 </div>
 
-                <!-- 週間ストリップ -->
                 <div id="timeline-week-strip" class="grid grid-cols-7 gap-1 pt-0.5"></div>
 
-                <!-- 時間帯レンジ切替＆カテゴリフィルター -->
                 <div id="timeline-sub-toolbar" class="flex items-center justify-between gap-2 pt-0.5 overflow-x-auto clean-scroll">
                     <div class="inline-flex bg-[#F8F9FB] border border-[#E2E6ED] p-0.5 rounded-lg shrink-0 text-[11px] font-bold">
                         <button type="button" id="btn-range-day" onclick="setTimelineRangeMode('day')" class="px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white whitespace-nowrap">06:00-24:00</button>
@@ -601,12 +588,12 @@
                 </div>
             </div>
 
-            <!-- 右下フローティング「＋」ボタン（ドック開閉に合わせて追従） -->
+            <!-- 右下フローティング「＋」ボタン -->
             <button type="button" id="timeline-fab-add" onclick="openTaskModalAtDefaultTime()" style="bottom: 154px;" class="absolute right-4 z-30 w-[52px] h-[52px] rounded-2xl bg-[#0D1B2A] text-[#E8C872] border-[1.5px] border-[#C5A059] shadow-lg flex items-center justify-center active:scale-95 transition-all duration-200" title="新しい予定を追加">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
 
-            <!-- 下部「あとでやる」ドック（タブバーの真上に隙間なく配置） -->
+            <!-- 下部「あとでやる」ドック -->
             <div id="later-dock" class="absolute left-0 right-0 bottom-0 z-30 bg-white border-t border-[#E2E6ED] transition-all duration-200">
                 <div onclick="toggleLaterDockExpand()" class="px-4 py-2 flex items-center justify-between cursor-pointer select-none">
                     <div class="flex items-center gap-2">
@@ -789,8 +776,8 @@
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#E8C872" stroke-width="2" stroke-linecap="round"/></svg>
                                     </span>
                                     <div class="min-w-0">
-                                        <p class="text-sm font-bold text-[#0D1B2A]">アラーム音・触覚振動設定</p>
-                                        <p class="text-xs text-[#415A77] truncate">iPhone Taptic振動・開始／終了チャイムの個別設定</p>
+                                        <p class="text-sm font-bold text-[#0D1B2A]">アラーム音・タップ音・振動設定</p>
+                                        <p class="text-xs text-[#415A77] truncate">アラーム音・タップ音・振動の個別ON/OFF設定</p>
                                     </div>
                                 </div>
                                 <svg class="w-5 h-5 text-[#C5A059] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -935,22 +922,29 @@
                     </div>
                 </div>
 
-                <!-- 階層1E: アラーム音・触覚振動設定 -->
+                <!-- 階層1E: アラーム音・タップ音・振動設定（3項目完全独立） -->
                 <div id="settings-page-alarms" class="hidden drill-anim space-y-4">
                     <div class="deco-surface rounded-2xl divide-y divide-[#E2E6ED] overflow-hidden">
                         <label class="px-4 py-3.5 flex items-center justify-between cursor-pointer">
                             <div>
-                                <p class="text-sm font-bold text-[#0D1B2A]">触覚バイブレーション（iPhone Taptic）</p>
-                                <p class="text-xs text-[#415A77]">ピッカー回転・長押し・完了時に本体を物理振動させます（無音）</p>
-                            </div>
-                            <input type="checkbox" id="setting-haptic-enabled" onchange="updateHapticSettings()" class="w-5 h-5 accent-[#0D1B2A]">
-                        </label>
-                        <label class="px-4 py-3.5 flex items-center justify-between cursor-pointer">
-                            <div>
-                                <p class="text-sm font-bold text-[#0D1B2A]">開始・終了アラーム音を有効にする</p>
+                                <p class="text-sm font-bold text-[#0D1B2A]">① アラーム音を有効にする</p>
                                 <p class="text-xs text-[#415A77]">予定の開始時刻・終了時刻・タイマー完了時に音を鳴らします</p>
                             </div>
                             <input type="checkbox" id="setting-alarm-enabled" onchange="updateAlarmSettings()" class="w-5 h-5 accent-[#0D1B2A]">
+                        </label>
+                        <label class="px-4 py-3.5 flex items-center justify-between cursor-pointer">
+                            <div>
+                                <p class="text-sm font-bold text-[#0D1B2A]">② タップ音を有効にする</p>
+                                <p class="text-xs text-[#415A77]">ピッカー回転・長押し・完了時に繊細なクリック音を鳴らします</p>
+                            </div>
+                            <input type="checkbox" id="setting-tap-sound-enabled" onchange="updateTapSoundSettings()" class="w-5 h-5 accent-[#0D1B2A]">
+                        </label>
+                        <label class="px-4 py-3.5 flex items-center justify-between cursor-pointer">
+                            <div>
+                                <p class="text-sm font-bold text-[#0D1B2A]">③ タップ時の振動を有効にする</p>
+                                <p class="text-xs text-[#415A77]">iPhone Tapticスイッチ連動および対応端末での物理振動</p>
+                            </div>
+                            <input type="checkbox" id="setting-haptic-enabled" switch onchange="updateHapticSettings()" class="w-5 h-5 accent-[#0D1B2A]">
                         </label>
                         <div class="px-4 py-3.5 space-y-2">
                             <p class="text-sm font-bold text-[#0D1B2A]">アラーム音色</p>
@@ -963,16 +957,21 @@
                     </div>
 
                     <div class="deco-surface rounded-2xl p-4 space-y-2.5">
-                        <p class="text-xs font-bold text-[#0D1B2A]">振動・サウンド個別テスト</p>
-                        <button type="button" onclick="testPureVibration()" class="w-full py-2.5 rounded-xl bg-[#F7F1E3] border border-[#C5A059] text-[#0D1B2A] text-xs font-extrabold">
-                            触覚振動のみテスト（無音・Taptic確認）
-                        </button>
+                        <p class="text-xs font-bold text-[#0D1B2A]">サウンド＆振動テスト</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="testTapSoundOnly()" class="py-2.5 rounded-xl bg-[#F7F1E3] border border-[#C5A059] text-[#0D1B2A] text-xs font-extrabold">
+                                タップ音をテスト
+                            </button>
+                            <label for="ios-taptic-checkbox" onclick="testPureVibration()" class="py-2.5 rounded-xl bg-[#F7F1E3] border border-[#C5A059] text-[#0D1B2A] text-xs font-extrabold text-center cursor-pointer select-none">
+                                振動（Taptic）テスト
+                            </label>
+                        </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="button" onclick="playAlarmSound('start')" class="py-2.5 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-xs font-bold">
-                                開始音を再生
+                                開始アラーム再生
                             </button>
                             <button type="button" onclick="playAlarmSound('end')" class="py-2.5 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-xs font-bold">
-                                終了音を再生
+                                終了アラーム再生
                             </button>
                         </div>
                     </div>
@@ -1016,7 +1015,7 @@
         </section>
 
         <!-- =========================================================
-             下部固定 4タブナビゲーションバー（ホームインジケータ直上に密着配置）
+             下部固定 4タブナビゲーションバー
              ========================================================= -->
         <nav id="bottom-nav-bar" class="safe-bottom-nav border-t border-[#E2E6ED] px-2 grid grid-cols-4 shrink-0 z-40 transition-opacity duration-150">
             <button type="button" id="nav-tab-home" onclick="switchTab('home')" class="relative flex flex-col items-center justify-center gap-0.5 text-[#0D1B2A] font-bold">
@@ -1043,7 +1042,7 @@
     </div>
 
     <!-- =========================================================
-         共通統一モーダル 1：新しい予定・予定編集（全時間・数値ピッカー対応）
+         共通統一モーダル 1：新しい予定・予定編集
          ========================================================= -->
     <div id="task-modal" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-x-hidden">
         <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88vh] overflow-y-auto">
@@ -1073,7 +1072,6 @@
                     </div>
                 </div>
 
-                <!-- 統一時間設定ブロック（ピッカーボタン化） -->
                 <div id="task-time-block" class="bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2.5 w-full min-w-0">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-xs font-bold text-[#0D1B2A]">時間と長さ</span>
@@ -1131,7 +1129,6 @@
                     </div>
                 </div>
 
-                <!-- あとでやるタスク用の所要時間（ピッカー対応） -->
                 <div id="task-later-dur-block" class="hidden bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] flex items-center justify-between">
                     <span class="text-xs font-bold text-[#0D1B2A]">目安の所要時間</span>
                     <button type="button" onclick="openLaterModalDurationPicker()" class="px-3.5 py-2 rounded-lg border border-[#E2E6ED] bg-white hover:border-[#0D1B2A] text-sm font-mono font-extrabold text-[#0D1B2A] flex items-center gap-1.5">
@@ -1153,7 +1150,6 @@
                     </div>
                 </div>
 
-                <!-- サブタスク -->
                 <div class="bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2 w-full min-w-0">
                     <label class="block text-xs font-bold text-[#0D1B2A]">サブタスク（第2優先表示）</label>
                     <div id="modal-subtasks-list" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
@@ -1163,7 +1159,6 @@
                     </div>
                 </div>
 
-                <!-- 説明メモ -->
                 <div class="w-full min-w-0">
                     <label class="block text-xs font-bold text-[#0D1B2A] mb-1">説明・メモ（第3優先表示）</label>
                     <textarea id="edit-task-memo" rows="2" placeholder="メモや詳細を入力" class="w-full rounded-xl border border-[#E2E6ED] px-3 py-2 text-xs focus:outline-none focus:border-[#0D1B2A]"></textarea>
@@ -1181,7 +1176,7 @@
     </div>
 
     <!-- =========================================================
-         共通統一モーダル 2：繰り返しタスク作成・編集（全時間・数値ピッカー対応）
+         共通統一モーダル 2：繰り返しタスク作成・編集
          ========================================================= -->
     <div id="recurring-modal" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-x-hidden">
         <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88vh] overflow-y-auto">
@@ -1209,7 +1204,6 @@
                     </div>
                 </div>
 
-                <!-- 繰り返しカード専用：タイムラインカード色味セレクター -->
                 <div class="bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2 w-full min-w-0">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-[#0D1B2A]">タイムラインカード色味</span>
@@ -1218,7 +1212,6 @@
                     <div id="rec-tint-swatches" class="grid grid-cols-6 gap-2"></div>
                 </div>
 
-                <!-- 統一時間設定ブロック（ピッカーボタン化） -->
                 <div class="bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2.5 w-full min-w-0">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-xs font-bold text-[#0D1B2A]">時間と長さ</span>
@@ -1317,7 +1310,7 @@
     </div>
 
     <!-- =========================================================
-         共通統一モーダル 3：カスタムテンプレート作成・編集（全時間・数値ピッカー対応）
+         共通統一モーダル 3：カスタムテンプレート作成・編集
          ========================================================= -->
     <div id="template-modal" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-x-hidden">
         <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88vh] overflow-y-auto">
@@ -1338,7 +1331,6 @@
                     <input type="text" id="edit-tpl-name" required placeholder="例：休日の充実ルーティン" class="w-full rounded-xl border border-[#E2E6ED] px-3 py-2 text-sm">
                 </div>
 
-                <!-- 統一時間設定ブロックでセット内予定を追加（ピッカーボタン化） -->
                 <div class="bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2.5 w-full min-w-0">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-xs font-bold text-[#0D1B2A]">セット内の予定を追加</span>
@@ -1419,7 +1411,7 @@
     </div>
 
     <!-- =========================================================
-         ボトムシート 0：汎用ドラムロールピッカー（時刻・分数・セット数）
+         ボトムシート 0：汎用ドラムロールピッカー
          ========================================================= -->
     <div id="wheel-picker-sheet" onclick="closeWheelPicker()" class="fixed inset-0 bg-[#0D1B2A]/50 backdrop-blur-xs z-[70] hidden flex items-end justify-center overflow-hidden">
         <div onclick="event.stopPropagation()" style="padding-bottom: var(--safe-bottom);" class="bg-white rounded-t-3xl w-full max-w-md sm:max-w-lg border-t border-x border-[#E2E6ED] shadow-2xl overflow-hidden">
@@ -1485,7 +1477,7 @@
     <!-- トースト通知コンテナ -->
     <div id="toast-container" class="fixed left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4" style="top: calc(12px + var(--safe-top));"></div>
 
-    <!-- iOS 17.4+ Safari / PWA 実機Taptic Engine連動用インビューポートスイッチ（label.click()で物理振動を発火） -->
+    <!-- iOS 17.4+ Safari / PWA 実機Taptic Engine連動用インビューポート極小スイッチ -->
     <div class="ios-taptic-bridge" aria-hidden="true">
         <input type="checkbox" id="ios-taptic-checkbox" switch tabindex="-1">
         <label id="ios-taptic-label" for="ios-taptic-checkbox">taptic</label>
@@ -1493,78 +1485,51 @@
 
     <script>
         // =========================================================
-        // 0. アプリ基本定数・PWAサポート＆アプリアイコン生成エンジン
+        // 0. アプリバージョン＆PWAアイコン・Manifest・ServiceWorker動的生成
         // =========================================================
         const APP_VERSION = 'v2.2.6';
         const STORAGE_KEY = 'dayflow_pro_artdeco_v5';
-        const PX_PER_MIN = 1.25;
-        const TOP_BUFFER_PX = 22;
+        const PX_PER_MIN = 1.45;
+        const TOP_BUFFER_PX = 28;
 
         function drawArtDecoAppIconToCanvas(canvas, size) {
-            if (!canvas) return;
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-
             const s = size / 100;
+
             ctx.save();
             ctx.scale(s, s);
 
-            const grad = ctx.createRadialGradient(50, 42, 8, 50, 50, 68);
-            grad.addColorStop(0, '#1B2D45');
-            grad.addColorStop(1, '#09131F');
-            ctx.fillStyle = grad;
+            const bgGrad = ctx.createRadialGradient(50, 45, 5, 50, 50, 65);
+            bgGrad.addColorStop(0, '#1A293E');
+            bgGrad.addColorStop(1, '#09131F');
+            ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, 100, 100);
+
+            ctx.strokeStyle = '#C5A059';
+            ctx.lineWidth = 2.4;
+            ctx.strokeRect(4, 4, 92, 92);
+
+            ctx.strokeStyle = 'rgba(232, 200, 114, 0.45)';
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(8, 8, 84, 84);
 
             ctx.strokeStyle = '#E8C872';
             ctx.lineWidth = 2.2;
-            ctx.strokeRect(7, 7, 86, 86);
-
-            ctx.strokeStyle = 'rgba(232, 200, 114, 0.5)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(11.5, 11.5, 77, 77);
-
-            ctx.fillStyle = '#E8C872';
-            [
-                [7, 7], [93, 7], [7, 93], [93, 93]
-            ].forEach(([cx, cy]) => {
-                ctx.beginPath();
-                ctx.moveTo(cx, cy - 3.5);
-                ctx.lineTo(cx + 3.5, cy);
-                ctx.lineTo(cx, cy + 3.5);
-                ctx.lineTo(cx - 3.5, cy);
-                ctx.closePath();
-                ctx.fill();
-            });
-
-            ctx.strokeStyle = '#C5A059';
-            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.moveTo(50, 18);
-            ctx.lineTo(82, 50);
-            ctx.lineTo(50, 82);
-            ctx.lineTo(18, 50);
+            ctx.moveTo(50, 14);
+            ctx.lineTo(86, 50);
+            ctx.lineTo(50, 86);
+            ctx.lineTo(14, 50);
             ctx.closePath();
             ctx.stroke();
 
-            ctx.strokeStyle = '#E8C872';
+            ctx.strokeStyle = '#FFFFFF';
             ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.arc(50, 50, 23, 0, Math.PI * 2);
+            ctx.arc(50, 50, 22, 0, Math.PI * 2);
             ctx.stroke();
-
-            for (let i = 0; i < 12; i++) {
-                const rad = (i * 30 * Math.PI) / 180;
-                const r1 = i % 3 === 0 ? 16.5 : 18.8;
-                const r2 = 21.2;
-                ctx.strokeStyle = i % 3 === 0 ? '#FFF8E7' : '#E8C872';
-                ctx.lineWidth = i % 3 === 0 ? 1.8 : 1.1;
-                ctx.beginPath();
-                ctx.moveTo(50 + Math.sin(rad) * r1, 50 - Math.cos(rad) * r1);
-                ctx.lineTo(50 + Math.sin(rad) * r2, 50 - Math.cos(rad) * r2);
-                ctx.stroke();
-            }
 
             ctx.lineCap = 'round';
             ctx.strokeStyle = '#F3D98B';
@@ -1684,12 +1649,53 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 0.1 iPhone実機物理バイブレーション（Taptic Engine）専用エンジン
+        // 0.1 独立した「タップ音」＆「iPhone実機物理バイブレーション（Taptic）」エンジン
         // =========================================================
         let lastHapticTimestamp = 0;
 
+        function playTapClickSound(style = 'selection') {
+            if (typeof state !== 'undefined' && state.tapSoundEnabled === false) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+
+                if (style === 'tick') {
+                    osc.frequency.setValueAtTime(1150, now);
+                    osc.frequency.exponentialRampToValueAtTime(520, now + 0.014);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.018);
+                } else if (style === 'heavy' || style === 'success') {
+                    osc.frequency.setValueAtTime(680, now);
+                    osc.frequency.exponentialRampToValueAtTime(1020, now + 0.045);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else {
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(440, now + 0.022);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.028);
+                }
+            } catch (_) {}
+        }
+
         function fireSinglePhysicalPulse() {
-            // 1. iOS 17.4+ Safari / PWA 実機Taptic Engine発火（インビューポート内の <input type="checkbox" switch> の <label> をクリック）
+            // 1. iOS 17.4+ Safari / PWA 実機Taptic Engine発火
             try {
                 const tapticLabel = document.getElementById('ios-taptic-label');
                 if (tapticLabel) {
@@ -1706,32 +1712,44 @@ self.addEventListener('fetch', (event) => {
         }
 
         function triggerHapticFeedback(style = 'selection') {
-            if (typeof state !== 'undefined' && state.hapticEnabled === false) return;
-
             const now = performance.now();
             const minInterval = style === 'tick' ? 35 : 55;
             if (now - lastHapticTimestamp < minInterval) return;
             lastHapticTimestamp = now;
 
-            // 無音で物理的なバイブレーションのみを発火（音と振動を完全分離）
-            fireSinglePhysicalPulse();
-
-            // 完了時・長押し確立時は2連パルスで重厚なTaptic感を表現
-            if (style === 'heavy' || style === 'success') {
-                setTimeout(() => {
-                    fireSinglePhysicalPulse();
-                }, 65);
+            // ② タップ音（独立設定）
+            if (typeof state === 'undefined' || state.tapSoundEnabled !== false) {
+                playTapClickSound(style);
             }
+
+            // ③ タップ時の振動（独立設定）
+            if (typeof state === 'undefined' || state.hapticEnabled !== false) {
+                fireSinglePhysicalPulse();
+                if (style === 'heavy' || style === 'success') {
+                    setTimeout(() => {
+                        fireSinglePhysicalPulse();
+                    }, 65);
+                }
+            }
+        }
+
+        function testTapSoundOnly() {
+            if (typeof state !== 'undefined' && state.tapSoundEnabled === false) {
+                showToast('タップ音がオフになっています', 'error');
+                return;
+            }
+            playTapClickSound('success');
+            showToast('タップ音を再生しました');
         }
 
         function testPureVibration() {
             if (typeof state !== 'undefined' && state.hapticEnabled === false) {
-                showToast('触覚バイブレーションがオフになっています', 'error');
+                showToast('タップ時の振動がオフになっています', 'error');
                 return;
             }
-            lastHapticTimestamp = 0;
-            triggerHapticFeedback('success');
-            showToast('触覚振動（無音Taptic）を送信しました');
+            fireSinglePhysicalPulse();
+            setTimeout(() => fireSinglePhysicalPulse(), 65);
+            showToast('Taptic振動を送信しました');
         }
 
         // =========================================================
@@ -2125,6 +2143,7 @@ self.addEventListener('fetch', (event) => {
             expandedRecurringFolders: { daily: true, weekday: true, weekend: true, custom: true },
             categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
             alarmEnabled: true,
+            tapSoundEnabled: true,
             hapticEnabled: true,
             alarmTone: 'chime',
             triggeredAlarms: {},
@@ -2406,7 +2425,7 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 4. Web Audio API アラーム音生成・通知エンジン（振動とは完全分離）
+        // 4. Web Audio API アラーム音生成・通知エンジン（タップ音・振動とは完全分離）
         // =========================================================
         let audioCtx = null;
         function getAudioContext() {
@@ -2440,7 +2459,7 @@ self.addEventListener('fetch', (event) => {
                     gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 0.55);
 
                     osc.connect(gain);
-                    gain.connect(audioCtx.destination);
+                    gain.connect(ctx.destination);
                     osc.start(now + idx * 0.18);
                     osc.stop(now + idx * 0.18 + 0.6);
                 });
@@ -3531,7 +3550,7 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 11. 選択状態からの伸縮リサイズ＆長押しリフト移動（競合ゼロ設計）
+        // 11. 選択状態からの伸縮リサイズ＆長押しリフト移動
         // =========================================================
         let dragState = {
             mode: null,
@@ -4559,7 +4578,7 @@ self.addEventListener('fetch', (event) => {
             recurring: '繰り返しタスク管理',
             templates: 'テンプレート管理',
             calendar: 'iCloud / OSカレンダー選択同期',
-            alarms: 'アラーム音・触覚振動設定',
+            alarms: 'アラーム音・タップ音・振動設定',
             backup: 'データ管理・バックアップ',
             guide: '操作ガイド'
         };
@@ -4587,7 +4606,8 @@ self.addEventListener('fetch', (event) => {
             if (subKey === 'recurring') renderRecurringSettingsList();
             if (subKey === 'templates') renderTemplatesSettingsList();
             if (subKey === 'alarms') {
-                document.getElementById('setting-alarm-enabled').checked = state.alarmEnabled;
+                document.getElementById('setting-alarm-enabled').checked = state.alarmEnabled !== false;
+                document.getElementById('setting-tap-sound-enabled').checked = state.tapSoundEnabled !== false;
                 document.getElementById('setting-haptic-enabled').checked = state.hapticEnabled !== false;
                 document.getElementById('setting-alarm-tone').value = state.alarmTone || 'chime';
             }
@@ -4604,7 +4624,7 @@ self.addEventListener('fetch', (event) => {
             document.getElementById('settings-header-title').textContent = '設定';
         }
 
-        // --- カテゴリ設定（追加・削除・リッチパレット変更） ---
+        // --- カテゴリ設定 ---
         function renderCategoriesSettingsForm() {
             const box = document.getElementById('settings-categories-form');
             const keys = Object.keys(state.categories);
@@ -4683,7 +4703,7 @@ self.addEventListener('fetch', (event) => {
             showToast('カテゴリ設定を保存しました');
         }
 
-        // --- 繰り返しタスク管理（フォルダ折りたたみ＆カード色味対応） ---
+        // --- 繰り返しタスク管理 ---
         const RECURRING_FOLDER_META = [
             { key: 'daily', label: '毎日ルーティン' },
             { key: 'weekday', label: '平日（月〜金）' },
@@ -4898,7 +4918,7 @@ self.addEventListener('fetch', (event) => {
             showToast('繰り返しタスクを削除しました');
         }
 
-        // --- テンプレート管理（フォルダ折りたたみ＆一括/個別登録対応） ---
+        // --- テンプレート管理 ---
         let tplBufferItems = [];
 
         function toggleTemplateFolder(tplId) {
@@ -5243,17 +5263,28 @@ self.addEventListener('fetch', (event) => {
             state.alarmEnabled = document.getElementById('setting-alarm-enabled').checked;
             state.alarmTone = document.getElementById('setting-alarm-tone').value;
             saveState();
-            showToast('アラーム設定を更新しました');
+            showToast(state.alarmEnabled ? 'アラーム音をオンにしました' : 'アラーム音をオフにしました');
+        }
+
+        function updateTapSoundSettings() {
+            state.tapSoundEnabled = document.getElementById('setting-tap-sound-enabled').checked;
+            saveState();
+            if (state.tapSoundEnabled) {
+                playTapClickSound('success');
+                showToast('タップ音をオンにしました');
+            } else {
+                showToast('タップ音をオフにしました');
+            }
         }
 
         function updateHapticSettings() {
             state.hapticEnabled = document.getElementById('setting-haptic-enabled').checked;
             saveState();
             if (state.hapticEnabled) {
-                triggerHapticFeedback('success');
-                showToast('触覚バイブレーションを有効にしました');
+                fireSinglePhysicalPulse();
+                showToast('タップ時の振動をオンにしました');
             } else {
-                showToast('触覚バイブレーションをオフにしました');
+                showToast('タップ時の振動をオフにしました');
             }
         }
 
