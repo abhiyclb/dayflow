@@ -91,12 +91,6 @@
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
         }
-        .safe-dock-bottom {
-            bottom: calc(var(--tab-bar-content-h) + var(--safe-bottom));
-        }
-        .safe-fab-bottom {
-            bottom: calc(var(--tab-bar-content-h) + var(--safe-bottom) + 4.15rem);
-        }
         .safe-scroll-pb {
             padding-bottom: calc(var(--tab-bar-content-h) + var(--safe-bottom) + 1rem);
         }
@@ -593,13 +587,13 @@
                 </div>
             </div>
 
-            <!-- 右下フローティング「＋」ボタン -->
-            <button type="button" id="timeline-fab-add" onclick="openTaskModalAtDefaultTime()" class="fixed sm:absolute right-4 safe-fab-bottom z-30 w-[52px] h-[52px] rounded-2xl bg-[#0D1B2A] text-[#E8C872] border-[1.5px] border-[#C5A059] shadow-lg flex items-center justify-center active:scale-95 transition-transform" title="新しい予定を追加">
+            <!-- 右下フローティング「＋」ボタン（ドック開閉に合わせて追従） -->
+            <button type="button" id="timeline-fab-add" onclick="openTaskModalAtDefaultTime()" style="bottom: 154px;" class="absolute right-4 z-30 w-[52px] h-[52px] rounded-2xl bg-[#0D1B2A] text-[#E8C872] border-[1.5px] border-[#C5A059] shadow-lg flex items-center justify-center active:scale-95 transition-all duration-200" title="新しい予定を追加">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
 
-            <!-- 下部「あとでやる」ドック（タイムライン専用） -->
-            <div id="later-dock" class="fixed sm:absolute left-0 right-0 safe-dock-bottom z-30 bg-white border-t border-[#E2E6ED] transition-all duration-200">
+            <!-- 下部「あとでやる」ドック（タブバーの真上に隙間なく配置） -->
+            <div id="later-dock" class="absolute left-0 right-0 bottom-0 z-30 bg-white border-t border-[#E2E6ED] transition-all duration-200">
                 <div onclick="toggleLaterDockExpand()" class="px-4 py-2 flex items-center justify-between cursor-pointer select-none">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rotate-45 bg-[#C5A059]"></span>
@@ -3827,6 +3821,14 @@ self.addEventListener('fetch', (event) => {
         // =========================================================
         // 12. 下部「あとでやる」ドック＆完了切替
         // =========================================================
+        function updateFabPositionForDock() {
+            const fabBtn = document.getElementById('timeline-fab-add');
+            const dockEl = document.getElementById('later-dock');
+            if (!fabBtn) return;
+            const dockH = dockEl ? dockEl.offsetHeight : (state.laterExpanded ? 142 : 44);
+            fabBtn.style.bottom = `${Math.max(44, dockH) + 12}px`;
+        }
+
         function toggleLaterDockExpand() {
             state.laterExpanded = !state.laterExpanded;
             renderLaterDock();
@@ -3845,6 +3847,7 @@ self.addEventListener('fetch', (event) => {
                 body.classList.add('hidden');
                 chevron.style.transform = 'rotate(180deg)';
             }
+            requestAnimationFrame(updateFabPositionForDock);
 
             const listEl = document.getElementById('later-cards-list');
             if (state.laterTasks.length === 0) {
