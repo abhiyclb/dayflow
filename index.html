@@ -64,7 +64,6 @@
                 background-color: #0D1B2A;
             }
         }
-        /* iOS PWAのセーフエリア下端（ホームインジケータ真裏）まで画面を拡張して密着 */
         #app-shell {
             position: fixed;
             top: 0;
@@ -83,7 +82,6 @@
         .safe-top-bar {
             height: var(--safe-top);
         }
-        /* iPhone標準アプリのタブバー位置（ホームインジケータ直上）にぴったり配置 */
         .safe-bottom-nav {
             height: calc(var(--tab-bar-content-h) + var(--safe-bottom));
             padding-bottom: var(--safe-bottom);
@@ -151,7 +149,7 @@
             border-radius: 9999px;
         }
         .card-lifting {
-            transform: scale(1.025);
+            transform: scale(1.028);
             box-shadow: 0 16px 32px -6px rgba(13, 27, 42, 0.24), 0 0 0 2px #C5A059 !important;
             z-index: 70 !important;
             opacity: 0.98;
@@ -216,6 +214,18 @@
             user-select: none;
             -webkit-user-select: none;
             cursor: pointer;
+        }
+        /* iOS 17.4+ Safari / PWA 実機Taptic Engine連動用インビューポート極小スイッチ */
+        .ios-taptic-bridge {
+            position: fixed;
+            bottom: 4px;
+            right: 4px;
+            width: 2px;
+            height: 2px;
+            opacity: 0.01;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
         }
     </style>
 </head>
@@ -689,7 +699,7 @@
                     <span>設定</span>
                 </button>
                 <h2 id="settings-header-title" class="text-base font-extrabold tracking-wide text-[#0D1B2A]">設定</h2>
-                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.4</span>
+                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.6</span>
             </div>
 
             <div id="settings-content-area" class="flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-4">
@@ -779,8 +789,8 @@
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#E8C872" stroke-width="2" stroke-linecap="round"/></svg>
                                     </span>
                                     <div class="min-w-0">
-                                        <p class="text-sm font-bold text-[#0D1B2A]">アラーム音・通知設定</p>
-                                        <p class="text-xs text-[#415A77] truncate">開始時・終了時のチャイム音色変更と試聴</p>
+                                        <p class="text-sm font-bold text-[#0D1B2A]">アラーム音・触覚振動設定</p>
+                                        <p class="text-xs text-[#415A77] truncate">iPhone Taptic振動・開始／終了チャイムの個別設定</p>
                                     </div>
                                 </div>
                                 <svg class="w-5 h-5 text-[#C5A059] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -826,7 +836,7 @@
                         <div class="flex items-center gap-3.5">
                             <canvas id="pwa-icon-preview-canvas" width="96" height="96" class="w-16 h-16 rounded-2xl border border-[#C5A059] shrink-0"></canvas>
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリアイコン (<span class="font-mono">v2.2.4</span>)</h3>
+                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリアイコン (<span class="font-mono">v2.2.6</span>)</h3>
                                 <p class="text-xs text-[#415A77] mt-0.5 leading-relaxed">iPhoneのホーム画面に追加した際に表示される専用アイコンとPWA構成ファイルをワンタップで保存できます。</p>
                             </div>
                         </div>
@@ -850,7 +860,7 @@
                     <div class="deco-surface rounded-2xl p-4 space-y-2.5">
                         <h4 class="text-sm font-extrabold text-[#0D1B2A]">GitHub更新＆iPhoneホーム画面への追加手順</h4>
                         <ol class="text-xs text-[#415A77] space-y-2 leading-relaxed list-decimal pl-4">
-                            <li><strong>バージョン更新時のアップロード対象：</strong> <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code> と上のボタンから書き出した新しい <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>（キャッシュ名 <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">dayflow-pro-v2.2.4</code>）の2ファイルをGitHubへアップロード（上書き）してください。</li>
+                            <li><strong>バージョン更新時のアップロード対象：</strong> <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code> と上のボタンから書き出した新しい <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>（キャッシュ名 <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">dayflow-pro-v2.2.6</code>）の2ファイルをGitHubへアップロード（上書き）してください。</li>
                             <li>初回セットアップ時のみ、<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">manifest.json</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-192.png</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-512.png</code> も同じフォルダへ配置します。</li>
                             <li>SafariでURLを開き、共有ボタン → <strong>「ホーム画面に追加」</strong> を選ぶと全画面アプリとして起動します。</li>
                         </ol>
@@ -925,13 +935,20 @@
                     </div>
                 </div>
 
-                <!-- 階層1E: アラーム音・通知設定 -->
+                <!-- 階層1E: アラーム音・触覚振動設定 -->
                 <div id="settings-page-alarms" class="hidden drill-anim space-y-4">
                     <div class="deco-surface rounded-2xl divide-y divide-[#E2E6ED] overflow-hidden">
                         <label class="px-4 py-3.5 flex items-center justify-between cursor-pointer">
                             <div>
+                                <p class="text-sm font-bold text-[#0D1B2A]">触覚バイブレーション（iPhone Taptic）</p>
+                                <p class="text-xs text-[#415A77]">ピッカー回転・長押し・完了時に本体を物理振動させます（無音）</p>
+                            </div>
+                            <input type="checkbox" id="setting-haptic-enabled" onchange="updateHapticSettings()" class="w-5 h-5 accent-[#0D1B2A]">
+                        </label>
+                        <label class="px-4 py-3.5 flex items-center justify-between cursor-pointer">
+                            <div>
                                 <p class="text-sm font-bold text-[#0D1B2A]">開始・終了アラーム音を有効にする</p>
-                                <p class="text-xs text-[#415A77]">予定の開始時刻と終了時刻に音を鳴らします</p>
+                                <p class="text-xs text-[#415A77]">予定の開始時刻・終了時刻・タイマー完了時に音を鳴らします</p>
                             </div>
                             <input type="checkbox" id="setting-alarm-enabled" onchange="updateAlarmSettings()" class="w-5 h-5 accent-[#0D1B2A]">
                         </label>
@@ -946,7 +963,10 @@
                     </div>
 
                     <div class="deco-surface rounded-2xl p-4 space-y-2.5">
-                        <p class="text-xs font-bold text-[#0D1B2A]">サウンド試聴テスト</p>
+                        <p class="text-xs font-bold text-[#0D1B2A]">振動・サウンド個別テスト</p>
+                        <button type="button" onclick="testPureVibration()" class="w-full py-2.5 rounded-xl bg-[#F7F1E3] border border-[#C5A059] text-[#0D1B2A] text-xs font-extrabold">
+                            触覚振動のみテスト（無音・Taptic確認）
+                        </button>
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="button" onclick="playAlarmSound('start')" class="py-2.5 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-xs font-bold">
                                 開始音を再生
@@ -1465,25 +1485,20 @@
     <!-- トースト通知コンテナ -->
     <div id="toast-container" class="fixed left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4" style="top: calc(12px + var(--safe-top));"></div>
 
+    <!-- iOS 17.4+ Safari / PWA 実機Taptic Engine連動用インビューポートスイッチ（label.click()で物理振動を発火） -->
+    <div class="ios-taptic-bridge" aria-hidden="true">
+        <input type="checkbox" id="ios-taptic-checkbox" switch tabindex="-1">
+        <label id="ios-taptic-label" for="ios-taptic-checkbox">taptic</label>
+    </div>
+
     <script>
         // =========================================================
         // 0. アプリ基本定数・PWAサポート＆アプリアイコン生成エンジン
         // =========================================================
-        const APP_VERSION = 'v2.2.4';
+        const APP_VERSION = 'v2.2.6';
         const STORAGE_KEY = 'dayflow_pro_artdeco_v5';
         const PX_PER_MIN = 1.25;
         const TOP_BUFFER_PX = 22;
-
-        function triggerBlobDownload(blob, filename) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }
 
         function drawArtDecoAppIconToCanvas(canvas, size) {
             if (!canvas) return;
@@ -1492,116 +1507,107 @@
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            const cx = size / 2;
-            const cy = size / 2;
+            const s = size / 100;
+            ctx.save();
+            ctx.scale(s, s);
 
-            // ミッドナイトネイビー背景グラデーション
-            const bgGrad = ctx.createRadialGradient(cx, cy * 0.85, size * 0.05, cx, cy, size * 0.72);
-            bgGrad.addColorStop(0, '#1B2E47');
-            bgGrad.addColorStop(1, '#09131F');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, size, size);
+            const grad = ctx.createRadialGradient(50, 42, 8, 50, 50, 68);
+            grad.addColorStop(0, '#1B2D45');
+            grad.addColorStop(1, '#09131F');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 100, 100);
 
-            // 外周ゴールドフレーム
-            const pad = size * 0.065;
-            ctx.strokeStyle = '#C5A059';
-            ctx.lineWidth = Math.max(1.5, size * 0.016);
-            ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
-
-            // アールデコ・ダイヤモンド枠
-            const rDiamond = size * 0.37;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - rDiamond);
-            ctx.lineTo(cx + rDiamond, cy);
-            ctx.lineTo(cx, cy + rDiamond);
-            ctx.lineTo(cx - rDiamond, cy);
-            ctx.closePath();
             ctx.strokeStyle = '#E8C872';
-            ctx.lineWidth = Math.max(1.5, size * 0.018);
-            ctx.stroke();
+            ctx.lineWidth = 2.2;
+            ctx.strokeRect(7, 7, 86, 86);
 
-            // 文字盤ダブルリング
-            const rOuter = size * 0.275;
-            ctx.beginPath();
-            ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
-            ctx.fillStyle = '#0D1B2A';
-            ctx.fill();
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = Math.max(1.5, size * 0.018);
-            ctx.stroke();
+            ctx.strokeStyle = 'rgba(232, 200, 114, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(11.5, 11.5, 77, 77);
 
-            // 12・3・6・9 インデックスドット
-            for (let i = 0; i < 4; i++) {
-                const ang = (i * Math.PI) / 2;
-                const ix = cx + Math.cos(ang) * (rOuter * 0.76);
-                const iy = cy + Math.sin(ang) * (rOuter * 0.76);
+            ctx.fillStyle = '#E8C872';
+            [
+                [7, 7], [93, 7], [7, 93], [93, 93]
+            ].forEach(([cx, cy]) => {
                 ctx.beginPath();
-                ctx.arc(ix, iy, Math.max(1.2, size * 0.012), 0, Math.PI * 2);
-                ctx.fillStyle = '#E8C872';
+                ctx.moveTo(cx, cy - 3.5);
+                ctx.lineTo(cx + 3.5, cy);
+                ctx.lineTo(cx, cy + 3.5);
+                ctx.lineTo(cx - 3.5, cy);
+                ctx.closePath();
                 ctx.fill();
+            });
+
+            ctx.strokeStyle = '#C5A059';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(50, 18);
+            ctx.lineTo(82, 50);
+            ctx.lineTo(50, 82);
+            ctx.lineTo(18, 50);
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#E8C872';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(50, 50, 23, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let i = 0; i < 12; i++) {
+                const rad = (i * 30 * Math.PI) / 180;
+                const r1 = i % 3 === 0 ? 16.5 : 18.8;
+                const r2 = 21.2;
+                ctx.strokeStyle = i % 3 === 0 ? '#FFF8E7' : '#E8C872';
+                ctx.lineWidth = i % 3 === 0 ? 1.8 : 1.1;
+                ctx.beginPath();
+                ctx.moveTo(50 + Math.sin(rad) * r1, 50 - Math.cos(rad) * r1);
+                ctx.lineTo(50 + Math.sin(rad) * r2, 50 - Math.cos(rad) * r2);
+                ctx.stroke();
             }
 
-            // クロノメーター針（10時10分）
-            ctx.save();
-            ctx.translate(cx, cy);
-
-            // 時針
-            ctx.save();
-            ctx.rotate((-55 * Math.PI) / 180);
-            ctx.beginPath();
-            ctx.moveTo(0, size * 0.025);
-            ctx.lineTo(0, -rOuter * 0.56);
-            ctx.strokeStyle = '#E8C872';
-            ctx.lineWidth = Math.max(2, size * 0.026);
             ctx.lineCap = 'round';
-            ctx.stroke();
-            ctx.restore();
-
-            // 分針
-            ctx.save();
-            ctx.rotate((58 * Math.PI) / 180);
+            ctx.strokeStyle = '#F3D98B';
+            ctx.lineWidth = 2.8;
             ctx.beginPath();
-            ctx.moveTo(0, size * 0.03);
-            ctx.lineTo(0, -rOuter * 0.75);
+            ctx.moveTo(50, 50);
+            ctx.lineTo(41, 41);
+            ctx.stroke();
+
             ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = Math.max(1.6, size * 0.02);
-            ctx.lineCap = 'round';
-            ctx.stroke();
-            ctx.restore();
-
-            // センターピボット
+            ctx.lineWidth = 2.3;
             ctx.beginPath();
-            ctx.arc(0, 0, Math.max(2, size * 0.024), 0, Math.PI * 2);
+            ctx.moveTo(50, 50);
+            ctx.lineTo(62, 37);
+            ctx.stroke();
+
             ctx.fillStyle = '#E8C872';
+            ctx.beginPath();
+            ctx.arc(50, 50, 2.6, 0, Math.PI * 2);
             ctx.fill();
+
             ctx.restore();
         }
 
-        function initPwaSupport() {
-            try {
-                const iconCanvas = document.createElement('canvas');
-                drawArtDecoAppIconToCanvas(iconCanvas, 180);
-                const dataUrl = iconCanvas.toDataURL('image/png');
-                const appleIconEl = document.getElementById('dynamic-apple-icon');
-                if (appleIconEl && dataUrl) {
-                    appleIconEl.href = dataUrl;
-                }
-            } catch (e) {
-                console.warn('Apple touch icon generation skipped:', e);
-            }
-
-            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function downloadPwaIconPng(size) {
             const canvas = document.createElement('canvas');
             drawArtDecoAppIconToCanvas(canvas, size);
             canvas.toBlob((blob) => {
-                if (!blob) return;
-                triggerBlobDownload(blob, `icon-${size}.png`);
-                showToast(`icon-${size}.png を保存しました`);
+                if (blob) {
+                    triggerBlobDownload(blob, `icon-${size}.png`);
+                    showToast(`icon-${size}.png を保存しました`);
+                }
             }, 'image/png');
         }
 
@@ -1609,39 +1615,41 @@
             const manifestObj = {
                 name: 'DayFlow Pro — Art Deco Daily Planner',
                 short_name: 'DayFlow Pro',
-                description: '洗練されたアールデコ調デザインのデイリータイムライン＆フォーカスプランナー',
+                version: APP_VERSION,
                 start_url: './index.html',
                 display: 'standalone',
                 background_color: '#FFFFFF',
-                theme_color: '#0D1B2A',
+                theme_color: '#FFFFFF',
                 orientation: 'portrait',
                 icons: [
                     { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
                     { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                 ]
             };
-            const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json;charset=utf-8' });
+            const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
             triggerBlobDownload(blob, 'manifest.json');
             showToast('manifest.json を保存しました');
         }
 
         function downloadPwaServiceWorkerJs() {
-            const swCode = `const CACHE_NAME = 'dayflow-pro-${APP_VERSION}';
+            const cacheName = `dayflow-pro-${APP_VERSION}`;
+            const swCode = `const CACHE_NAME = '${cacheName}';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -1649,29 +1657,91 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         return res;
       })
       .catch(() => caches.match(event.request))
   );
 });
 `;
-            const blob = new Blob([swCode], { type: 'application/javascript;charset=utf-8' });
+            const blob = new Blob([swCode], { type: 'application/javascript' });
             triggerBlobDownload(blob, 'sw.js');
-            showToast(`sw.js (${APP_VERSION}) を保存しました`);
+            showToast(`sw.js (${cacheName}) を保存しました`);
+        }
+
+        function initPwaSupport() {
+            try {
+                const appleCanvas = document.createElement('canvas');
+                drawArtDecoAppIconToCanvas(appleCanvas, 180);
+                const appleLink = document.getElementById('dynamic-apple-icon');
+                if (appleLink) appleLink.href = appleCanvas.toDataURL('image/png');
+            } catch (_) {}
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         }
 
         // =========================================================
-        // 0.5 汎用ドラムロールピッカーエンジン（縦スクロール完全固定・iOSネイティブ慣性対応）
+        // 0.1 iPhone実機物理バイブレーション（Taptic Engine）専用エンジン
+        // =========================================================
+        let lastHapticTimestamp = 0;
+
+        function fireSinglePhysicalPulse() {
+            // 1. iOS 17.4+ Safari / PWA 実機Taptic Engine発火（インビューポート内の <input type="checkbox" switch> の <label> をクリック）
+            try {
+                const tapticLabel = document.getElementById('ios-taptic-label');
+                if (tapticLabel) {
+                    tapticLabel.click();
+                }
+            } catch (_) {}
+
+            // 2. Android / Vibration API 対応端末向け物理振動
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                try {
+                    navigator.vibrate(14);
+                } catch (_) {}
+            }
+        }
+
+        function triggerHapticFeedback(style = 'selection') {
+            if (typeof state !== 'undefined' && state.hapticEnabled === false) return;
+
+            const now = performance.now();
+            const minInterval = style === 'tick' ? 35 : 55;
+            if (now - lastHapticTimestamp < minInterval) return;
+            lastHapticTimestamp = now;
+
+            // 無音で物理的なバイブレーションのみを発火（音と振動を完全分離）
+            fireSinglePhysicalPulse();
+
+            // 完了時・長押し確立時は2連パルスで重厚なTaptic感を表現
+            if (style === 'heavy' || style === 'success') {
+                setTimeout(() => {
+                    fireSinglePhysicalPulse();
+                }, 65);
+            }
+        }
+
+        function testPureVibration() {
+            if (typeof state !== 'undefined' && state.hapticEnabled === false) {
+                showToast('触覚バイブレーションがオフになっています', 'error');
+                return;
+            }
+            lastHapticTimestamp = 0;
+            triggerHapticFeedback('success');
+            showToast('触覚振動（無音Taptic）を送信しました');
+        }
+
+        // =========================================================
+        // 0.5 汎用ドラムロールピッカー（キーボード非起動・完全縦軸ロック）
         // =========================================================
         const WHEEL_ITEM_H = 44;
         let wheelPickerContext = null;
 
         function bindVerticalAxisLock(colEl) {
-            if (!colEl || colEl.dataset.axisLocked === '1') return;
-            colEl.dataset.axisLocked = '1';
-
+            if (!colEl) return;
             colEl.addEventListener('touchstart', (e) => {
                 if (e.touches.length !== 1) return;
                 e.stopPropagation();
@@ -1692,7 +1762,14 @@ self.addEventListener('fetch', (event) => {
         }
 
         function openWheelPicker({ title, columns, onConfirm }) {
-            wheelPickerContext = { columns, onConfirm };
+            wheelPickerContext = {
+                columns,
+                onConfirm,
+                lastIndices: columns.map(col => {
+                    const idx = col.options.findIndex(o => o.value === col.selectedValue);
+                    return idx >= 0 ? idx : 0;
+                })
+            };
             document.getElementById('wheel-picker-title').textContent = title || '値を選択';
 
             const colsContainer = document.getElementById('wheel-picker-columns');
@@ -1757,6 +1834,10 @@ self.addEventListener('fetch', (event) => {
             if (el.scrollLeft !== 0) el.scrollLeft = 0;
             const maxIdx = wheelPickerContext.columns[cIdx].options.length - 1;
             const idx = Math.max(0, Math.min(maxIdx, Math.round(el.scrollTop / WHEEL_ITEM_H)));
+            if (wheelPickerContext.lastIndices && wheelPickerContext.lastIndices[cIdx] !== idx) {
+                wheelPickerContext.lastIndices[cIdx] = idx;
+                triggerHapticFeedback('tick');
+            }
             updateWheelColumnHighlight(cIdx, idx);
         }
 
@@ -1777,6 +1858,7 @@ self.addEventListener('fetch', (event) => {
 
         function confirmWheelPicker() {
             if (!wheelPickerContext) return;
+            triggerHapticFeedback('medium');
             const selectedValues = wheelPickerContext.columns.map((col, cIdx) => {
                 const el = document.getElementById(`wheel-col-${cIdx}`);
                 const maxIdx = col.options.length - 1;
@@ -2043,6 +2125,7 @@ self.addEventListener('fetch', (event) => {
             expandedRecurringFolders: { daily: true, weekday: true, weekend: true, custom: true },
             categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
             alarmEnabled: true,
+            hapticEnabled: true,
             alarmTone: 'chime',
             triggeredAlarms: {},
             tasksByDate: {},
@@ -2323,7 +2406,7 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 4. Web Audio API アラーム音生成・通知エンジン
+        // 4. Web Audio API アラーム音生成・通知エンジン（振動とは完全分離）
         // =========================================================
         let audioCtx = null;
         function getAudioContext() {
@@ -2357,7 +2440,7 @@ self.addEventListener('fetch', (event) => {
                     gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 0.55);
 
                     osc.connect(gain);
-                    gain.connect(ctx.destination);
+                    gain.connect(audioCtx.destination);
                     osc.start(now + idx * 0.18);
                     osc.stop(now + idx * 0.18 + 0.6);
                 });
@@ -2589,14 +2672,14 @@ self.addEventListener('fetch', (event) => {
                     timerRuntime.phase = 'shortBreak';
                     timerRuntime.remainSec = cfg.shortBreakMin * 60;
                     if (!manualSkip) {
-                        playAlarmSound('end');
+                        if (state.alarmEnabled) playAlarmSound('end');
                         showToast(`セット ${timerRuntime.currentSet}/${cfg.sets} 完了！小休憩（${cfg.shortBreakMin}分）に入ります`);
                     }
                 } else {
                     timerRuntime.phase = 'longBreak';
                     timerRuntime.remainSec = cfg.longBreakMin * 60;
                     if (!manualSkip) {
-                        playAlarmSound('end');
+                        if (state.alarmEnabled) playAlarmSound('end');
                         showToast(`全${cfg.sets}セット完了！セット後休憩（${cfg.longBreakMin}分）に入ります`);
                     }
                 }
@@ -2605,7 +2688,7 @@ self.addEventListener('fetch', (event) => {
                 timerRuntime.phase = 'work';
                 timerRuntime.remainSec = cfg.workMin * 60;
                 if (!manualSkip) {
-                    playAlarmSound('start');
+                    if (state.alarmEnabled) playAlarmSound('start');
                     showToast(`休憩終了！セット ${timerRuntime.currentSet}/${cfg.sets} の集中を開始します`);
                 }
             } else {
@@ -2614,7 +2697,7 @@ self.addEventListener('fetch', (event) => {
                 timerRuntime.remainSec = cfg.workMin * 60;
                 if (!manualSkip) {
                     stopTimerInterval();
-                    playAlarmSound('end');
+                    if (state.alarmEnabled) playAlarmSound('end');
                     showToast('ポモドーロ1サイクルがすべて完了しました！');
                 }
             }
@@ -2622,6 +2705,7 @@ self.addEventListener('fetch', (event) => {
         }
 
         function skipPomodoroPhase() {
+            triggerHapticFeedback('medium');
             advancePomodoroPhase(true);
             showToast('次のフェーズへ切り替えました');
         }
@@ -2733,11 +2817,13 @@ self.addEventListener('fetch', (event) => {
         function toggleFocusTimer() {
             const btn = document.getElementById('btn-focus-toggle');
             if (timerRuntime.intervalId) {
+                triggerHapticFeedback('light');
                 clearInterval(timerRuntime.intervalId);
                 timerRuntime.intervalId = null;
                 btn.textContent = '再開';
             } else {
-                getAudioContext();
+                if (state.alarmEnabled) getAudioContext();
+                triggerHapticFeedback('medium');
                 btn.textContent = '一時停止';
                 timerRuntime.intervalId = setInterval(() => {
                     if (timerRuntime.remainSec > 0) {
@@ -2747,7 +2833,7 @@ self.addEventListener('fetch', (event) => {
                         advancePomodoroPhase(false);
                     } else {
                         stopTimerInterval();
-                        playAlarmSound('end');
+                        if (state.alarmEnabled) playAlarmSound('end');
                         showToast('フォーカスセッションが完了しました');
                     }
                 }, 1000);
@@ -3438,6 +3524,7 @@ self.addEventListener('fetch', (event) => {
                 memo: item.memo || '',
                 subtasks: item.subtasks || []
             });
+            triggerHapticFeedback('success');
             saveState();
             renderTimelineAll();
             showToast(`「${item.title}」を ${formatMinutesToHHMM(startMin)} に配置しました`);
@@ -3549,9 +3636,7 @@ self.addEventListener('fetch', (event) => {
                 dragState.hasMoved = true;
                 suppressNextCardClick = true;
 
-                if (navigator.vibrate) {
-                    try { navigator.vibrate(25); } catch (_) {}
-                }
+                triggerHapticFeedback('heavy');
 
                 const scrollBox = document.getElementById('timeline-scroll-container');
                 const laterList = document.getElementById('later-cards-list');
@@ -3608,6 +3693,7 @@ self.addEventListener('fetch', (event) => {
                 const t = list.find(x => x.id === dragState.taskId);
                 if (t && t.durationMin !== newDur) {
                     t.durationMin = newDur;
+                    triggerHapticFeedback('tick');
                     renderTimelineCanvas();
                 }
                 return;
@@ -3634,6 +3720,7 @@ self.addEventListener('fetch', (event) => {
                     const t = list.find(x => x.id === dragState.taskId);
                     if (t && t.startMin !== snappedMin) {
                         t.startMin = snappedMin;
+                        triggerHapticFeedback('tick');
                         renderTimelineCanvas();
                     }
                 }
@@ -3691,6 +3778,7 @@ self.addEventListener('fetch', (event) => {
                             subtasks: moved.subtasks || []
                         });
                         state.selectedTaskId = null;
+                        triggerHapticFeedback('medium');
                         showToast(`「${moved.title}」をあとでやるへ戻しました`);
                     }
                 } else if (source === 'later' && e.clientY >= tlRect.top && e.clientY < dockRect.top) {
@@ -3714,11 +3802,15 @@ self.addEventListener('fetch', (event) => {
                             subtasks: item.subtasks || []
                         });
                         state.selectedTaskId = newId;
+                        triggerHapticFeedback('success');
                         showToast(`「${item.title}」を ${formatMinutesToHHMM(snappedMin)} に配置しました`);
                     }
                 } else if (source === 'timeline') {
                     const list = state.tasksByDate[state.activeDate] || [];
                     const t = list.find(x => x.id === taskId);
+                    if (t) {
+                        triggerHapticFeedback('success');
+                    }
                     if (t && t.recurringRuleId && (t.startMin !== origStartMin || t.durationMin !== origDurationMin)) {
                         promptRecurringTimeChange({
                             taskId: t.id,
@@ -3949,6 +4041,7 @@ self.addEventListener('fetch', (event) => {
             const t = list.find(x => x.id === taskId);
             if (!t) return;
             t.completed = !t.completed;
+            triggerHapticFeedback(t.completed ? 'success' : 'light');
             saveState();
             renderTimelineAll();
             if (t.completed) showToast(`「${t.title}」を完了しました`);
@@ -4181,6 +4274,15 @@ self.addEventListener('fetch', (event) => {
             document.getElementById('task-modal').classList.add('hidden');
         }
 
+        function addSubtaskBuffer() {
+            const inp = document.getElementById('new-subtask-input');
+            const text = inp.value.trim();
+            if (!text) return;
+            modalSubtasksBuffer.push({ id: 'sub-' + Date.now(), text, done: false });
+            inp.value = '';
+            renderModalSubtasks();
+        }
+
         function renderModalSubtasks() {
             const container = document.getElementById('modal-subtasks-list');
             if (modalSubtasksBuffer.length === 0) {
@@ -4190,7 +4292,7 @@ self.addEventListener('fetch', (event) => {
             container.innerHTML = modalSubtasksBuffer.map((st, idx) => `
                 <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED]">
                     <label class="flex items-center gap-2 text-xs font-semibold text-[#0D1B2A] min-w-0 flex-1 cursor-pointer">
-                        <input type="checkbox" ${st.done ? 'checked' : ''} onchange="modalSubtasksBuffer[${idx}].done = this.checked" class="w-3.5 h-3.5 accent-[#0D1B2A] shrink-0">
+                        <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleSubtaskBufferDone(${idx}, this.checked)" class="w-3.5 h-3.5 accent-[#0D1B2A] shrink-0">
                         <span class="truncate ${st.done ? 'line-through text-[#415A77]' : ''}">${escapeHTML(st.text)}</span>
                     </label>
                     <button type="button" onclick="modalSubtasksBuffer.splice(${idx},1); renderModalSubtasks();" class="text-xs text-[#DC2626] font-bold px-1 shrink-0">×</button>
@@ -4198,12 +4300,10 @@ self.addEventListener('fetch', (event) => {
             `).join('');
         }
 
-        function addSubtaskBuffer() {
-            const input = document.getElementById('new-subtask-input');
-            const text = input.value.trim();
-            if (!text) return;
-            modalSubtasksBuffer.push({ id: 'sub-' + Date.now(), text, done: false });
-            input.value = '';
+        function toggleSubtaskBufferDone(idx, checked) {
+            if (!modalSubtasksBuffer[idx]) return;
+            modalSubtasksBuffer[idx].done = checked;
+            triggerHapticFeedback(checked ? 'success' : 'light');
             renderModalSubtasks();
         }
 
@@ -4306,6 +4406,7 @@ self.addEventListener('fetch', (event) => {
                     subtasks: modalSubtasksBuffer
                 });
                 state.selectedTaskId = newId;
+                triggerHapticFeedback('success');
                 showToast('新しい予定を追加しました');
             }
             closeTaskModal();
@@ -4458,7 +4559,7 @@ self.addEventListener('fetch', (event) => {
             recurring: '繰り返しタスク管理',
             templates: 'テンプレート管理',
             calendar: 'iCloud / OSカレンダー選択同期',
-            alarms: 'アラーム音・通知設定',
+            alarms: 'アラーム音・触覚振動設定',
             backup: 'データ管理・バックアップ',
             guide: '操作ガイド'
         };
@@ -4487,6 +4588,7 @@ self.addEventListener('fetch', (event) => {
             if (subKey === 'templates') renderTemplatesSettingsList();
             if (subKey === 'alarms') {
                 document.getElementById('setting-alarm-enabled').checked = state.alarmEnabled;
+                document.getElementById('setting-haptic-enabled').checked = state.hapticEnabled !== false;
                 document.getElementById('setting-alarm-tone').value = state.alarmTone || 'chime';
             }
         }
@@ -5142,6 +5244,17 @@ self.addEventListener('fetch', (event) => {
             state.alarmTone = document.getElementById('setting-alarm-tone').value;
             saveState();
             showToast('アラーム設定を更新しました');
+        }
+
+        function updateHapticSettings() {
+            state.hapticEnabled = document.getElementById('setting-haptic-enabled').checked;
+            saveState();
+            if (state.hapticEnabled) {
+                triggerHapticFeedback('success');
+                showToast('触覚バイブレーションを有効にしました');
+            } else {
+                showToast('触覚バイブレーションをオフにしました');
+            }
         }
 
         function exportAllDataJson() {
