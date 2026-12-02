@@ -30,6 +30,8 @@
             --crimson-600: #DC2626;
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
+            /* v2.2.2: ホームインジケータ(約21px)の直上にタブバーが来るよう下部余白を圧縮 */
+            --nav-pad-bottom: max(0px, calc(var(--safe-bottom) - 22px));
         }
         * {
             box-sizing: border-box;
@@ -50,17 +52,17 @@
             height: max(0px, calc(var(--safe-top) - 6px));
         }
         .safe-bottom-nav {
-            height: calc(3.25rem + max(0px, calc(var(--safe-bottom) - 10px)));
-            padding-bottom: max(2px, calc(var(--safe-bottom) - 10px));
+            height: calc(3.25rem + var(--nav-pad-bottom));
+            padding-bottom: max(2px, var(--nav-pad-bottom));
         }
         .safe-dock-bottom {
-            bottom: calc(3.25rem + max(0px, calc(var(--safe-bottom) - 10px)));
+            bottom: calc(3.25rem + var(--nav-pad-bottom));
         }
         .safe-fab-bottom {
-            bottom: calc(7.4rem + max(0px, calc(var(--safe-bottom) - 10px)));
+            bottom: calc(7.4rem + var(--nav-pad-bottom));
         }
         .safe-scroll-pb {
-            padding-bottom: calc(4.25rem + max(0px, calc(var(--safe-bottom) - 10px)));
+            padding-bottom: calc(4.25rem + var(--nav-pad-bottom));
         }
         .font-deco {
             font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
@@ -655,7 +657,7 @@
                     <span>設定</span>
                 </button>
                 <h2 id="settings-header-title" class="text-base font-extrabold tracking-wide text-[#0D1B2A]">設定</h2>
-                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.1</span>
+                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.2</span>
             </div>
 
             <div id="settings-content-area" class="flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-4">
@@ -792,7 +794,7 @@
                         <div class="flex items-center gap-3.5">
                             <canvas id="pwa-icon-preview-canvas" width="96" height="96" class="w-16 h-16 rounded-2xl border border-[#C5A059] shrink-0"></canvas>
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリアイコン (<span class="font-mono">v2.2.1</span>)</h3>
+                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリアイコン (<span class="font-mono">v2.2.2</span>)</h3>
                                 <p class="text-xs text-[#415A77] mt-0.5 leading-relaxed">iPhoneのホーム画面に追加した際に表示される専用アイコンとPWA構成ファイルをワンタップで保存できます。</p>
                             </div>
                         </div>
@@ -816,7 +818,7 @@
                     <div class="deco-surface rounded-2xl p-4 space-y-2.5">
                         <h4 class="text-sm font-extrabold text-[#0D1B2A]">GitHub更新＆iPhoneホーム画面への追加手順</h4>
                         <ol class="text-xs text-[#415A77] space-y-2 leading-relaxed list-decimal pl-4">
-                            <li><strong>バージョン更新時のアップロード対象：</strong> <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code> と上のボタンから書き出した新しい <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>（キャッシュ名 <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">dayflow-pro-v2.2.1</code>）の2ファイルをGitHubへアップロード（上書き）してください。</li>
+                            <li><strong>バージョン更新時のアップロード対象：</strong> <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code> と上のボタンから書き出した新しい <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>（キャッシュ名 <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">dayflow-pro-v2.2.2</code>）の2ファイルをGitHubへアップロード（上書き）してください。</li>
                             <li>初回セットアップ時のみ、<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">manifest.json</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-192.png</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-512.png</code> も同じフォルダへ配置します。</li>
                             <li>SafariでURLを開き、共有ボタン → <strong>「ホーム画面に追加」</strong> を選ぶと全画面アプリとして起動します。</li>
                         </ol>
@@ -1438,7 +1440,7 @@
         // =========================================================
         // 0. アプリバージョン＆PWA初期化（iOS Icon / Service Worker / Storage永続化）
         // =========================================================
-        const APP_VERSION = 'v2.2.1';
+        const APP_VERSION = 'v2.2.2';
         const STORAGE_KEY = 'dayflow_pro_artdeco_v5';
         const PX_PER_MIN = 1.38;
         const TOP_BUFFER_PX = 24;
