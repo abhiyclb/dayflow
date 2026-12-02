@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DayFlow Pro">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#0D1B2A">
+    <meta name="theme-color" content="#FFFFFF">
     <title>DayFlow Pro — Art Deco Daily Planner</title>
     <link rel="manifest" href="./manifest.json">
     <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180">
@@ -30,39 +30,62 @@
             --crimson-600: #DC2626;
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
-            /* v2.2.2: ホームインジケータ(約21px)の直上にタブバーが来るよう下部余白を圧縮 */
-            --nav-pad-bottom: max(0px, calc(var(--safe-bottom) - 22px));
+            --tab-bar-content-h: 3.15rem;
         }
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
-        html, body {
+        html {
             margin: 0;
             padding: 0;
             width: 100%;
             height: 100%;
+            background-color: #FFFFFF;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
             overflow: hidden;
             font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
-            background-color: #0D1B2A;
+            background-color: #F8F9FB;
             color: var(--midnight-900);
             -webkit-font-smoothing: antialiased;
+            overscroll-behavior-y: none;
+        }
+        @media (min-width: 640px) {
+            body {
+                background-color: #0D1B2A;
+            }
+        }
+        #app-shell {
+            height: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
         }
         .safe-top-bar {
-            height: max(0px, calc(var(--safe-top) - 6px));
+            height: var(--safe-top);
         }
+        /* iPhone標準アプリのタブバー位置（ホームインジケータ直上）にぴったり配置 */
         .safe-bottom-nav {
-            height: calc(3.25rem + var(--nav-pad-bottom));
-            padding-bottom: max(2px, var(--nav-pad-bottom));
+            height: calc(var(--tab-bar-content-h) + var(--safe-bottom));
+            padding-bottom: var(--safe-bottom);
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
         }
         .safe-dock-bottom {
-            bottom: calc(3.25rem + var(--nav-pad-bottom));
+            bottom: calc(var(--tab-bar-content-h) + var(--safe-bottom));
         }
         .safe-fab-bottom {
-            bottom: calc(7.4rem + var(--nav-pad-bottom));
+            bottom: calc(var(--tab-bar-content-h) + var(--safe-bottom) + 4.15rem);
         }
         .safe-scroll-pb {
-            padding-bottom: calc(4.25rem + var(--nav-pad-bottom));
+            padding-bottom: calc(var(--tab-bar-content-h) + var(--safe-bottom) + 1rem);
         }
         .font-deco {
             font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
@@ -185,10 +208,10 @@
         }
     </style>
 </head>
-<body class="flex justify-center items-center bg-[#0D1B2A]">
+<body class="flex justify-center items-stretch">
 
     <!-- アプリ全体シェル -->
-    <div id="app-shell" class="relative w-full max-w-md sm:max-w-lg md:max-w-xl h-[100dvh] bg-[#F8F9FB] flex flex-col overflow-hidden sm:border-x sm:border-[#E2E6ED]">
+    <div id="app-shell" class="relative w-full max-w-md sm:max-w-lg md:max-w-xl bg-[#F8F9FB] flex flex-col overflow-hidden sm:border-x sm:border-[#E2E6ED]">
 
         <!-- iOSステータスバー背景（Safe Area Top 最適化） -->
         <div class="w-full bg-white shrink-0 safe-top-bar"></div>
@@ -313,9 +336,9 @@
                 </div>
             </div>
 
-            <!-- 内蔵フォーカス＆ポモドーロタイマー（v2.2.1 レイアウト最適化＆全数値ピッカー化） -->
+            <!-- 内蔵フォーカス＆ポモドーロタイマー（v2.2.2 レイアウト最適化＆全数値ピッカー化） -->
             <div class="deco-surface rounded-2xl p-4 space-y-3">
-                <!-- 1段目：タイトル＋切り替えトグル（1行に収めて折り返しを完全解消） -->
+                <!-- 1段目：タイトル＋切り替えトグル -->
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <div class="w-8 h-8 rounded-xl bg-[#0D1B2A] flex items-center justify-center shrink-0">
@@ -334,7 +357,7 @@
                     </div>
                 </div>
 
-                <!-- 2段目：連携タスク選択バー（全幅で視認性向上） -->
+                <!-- 2段目：連携タスク選択バー -->
                 <div class="flex items-center gap-2 bg-[#F8F9FB] border border-[#E2E6ED] rounded-xl px-3 py-1.5">
                     <span class="text-[10px] font-extrabold text-[#415A77] shrink-0">連携予定:</span>
                     <select id="focus-task-select" onchange="onFocusTaskSelectChange()" class="flex-1 min-w-0 text-xs font-bold text-[#0D1B2A] bg-transparent border-none p-0 focus:outline-none truncate">
@@ -356,9 +379,8 @@
                     </button>
                 </div>
 
-                <!-- モードB：ポモドーロ用クイックチップ（短縮テキスト＋均等4グリッド間隔）＋詳細カスタムパネル -->
+                <!-- モードB：ポモドーロ用クイックチップ＋詳細カスタムパネル -->
                 <div id="timer-panel-pomodoro" class="hidden space-y-2.5">
-                    <!-- 均等4列グリッドでボタン間の適切な隙間を確保 -->
                     <div class="grid grid-cols-4 gap-1.5">
                         <button type="button" id="pomo-preset-classic" onclick="applyPomodoroPreset('classic')" class="pomo-preset-chip py-1.5 px-1 rounded-lg text-[11px] font-bold border border-[#0D1B2A] bg-[#0D1B2A] text-white text-center whitespace-nowrap truncate">
                             25/5分×4
@@ -375,7 +397,7 @@
                         </button>
                     </div>
 
-                    <!-- ポモドーロ詳細カスタム設定エリア（すべてピッカー起動ボタン化） -->
+                    <!-- ポモドーロ詳細カスタム設定エリア -->
                     <div id="pomo-custom-drawer" class="hidden bg-[#F8F9FB] rounded-xl p-3 border border-[#E2E6ED] space-y-2.5">
                         <div class="grid grid-cols-2 gap-2.5">
                             <!-- 集中時間 -->
@@ -457,7 +479,7 @@
                     </div>
                 </div>
 
-                <!-- 共通カウントダウン表示＆操作ボタン（ボタンテキストが折り返されないよう修正） -->
+                <!-- 共通カウントダウン表示＆操作ボタン -->
                 <div class="flex items-center justify-between gap-2 bg-[#F8F9FB] rounded-xl px-3.5 py-3 border border-[#E2E6ED]">
                     <div class="min-w-0 flex-1">
                         <span id="focus-timer-display" class="text-3xl font-mono font-extrabold text-[#0D1B2A] tracking-wider leading-none">25:00</span>
@@ -964,25 +986,25 @@
         </section>
 
         <!-- =========================================================
-             下部固定 4タブナビゲーションバー（Safe Area Bottom対応）
+             下部固定 4タブナビゲーションバー（ホームインジケータ直上に密着配置）
              ========================================================= -->
-        <nav id="bottom-nav-bar" class="safe-bottom-nav bg-white border-t border-[#E2E6ED] px-2 grid grid-cols-4 shrink-0 z-40 transition-opacity duration-150">
-            <button type="button" id="nav-tab-home" onclick="switchTab('home')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#0D1B2A] font-bold">
+        <nav id="bottom-nav-bar" class="safe-bottom-nav border-t border-[#E2E6ED] px-2 grid grid-cols-4 shrink-0 z-40 transition-opacity duration-150">
+            <button type="button" id="nav-tab-home" onclick="switchTab('home')" class="relative flex flex-col items-center justify-center gap-0.5 text-[#0D1B2A] font-bold">
                 <span class="nav-active-bar absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
                 <span class="text-[10px] leading-tight tracking-wide">ホーム</span>
             </button>
-            <button type="button" id="nav-tab-timeline" onclick="switchTab('timeline')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium">
+            <button type="button" id="nav-tab-timeline" onclick="switchTab('timeline')" class="relative flex flex-col items-center justify-center gap-0.5 text-[#415A77] font-medium">
                 <span class="nav-active-bar hidden absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="9" y1="18" x2="21" y2="18"></line><rect x="3" y="4.5" width="3" height="3" rx="0.5" fill="currentColor"/><rect x="3" y="10.5" width="3" height="3" rx="0.5" fill="currentColor"/><rect x="3" y="16.5" width="3" height="3" rx="0.5" fill="currentColor"/></svg>
                 <span class="text-[10px] leading-tight tracking-wide">タイムライン</span>
             </button>
-            <button type="button" id="nav-tab-record" onclick="switchTab('record')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium">
+            <button type="button" id="nav-tab-record" onclick="switchTab('record')" class="relative flex flex-col items-center justify-center gap-0.5 text-[#415A77] font-medium">
                 <span class="nav-active-bar hidden absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                 <span class="text-[10px] leading-tight tracking-wide">記録</span>
             </button>
-            <button type="button" id="nav-tab-settings" onclick="switchTab('settings')" class="relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium">
+            <button type="button" id="nav-tab-settings" onclick="switchTab('settings')" class="relative flex flex-col items-center justify-center gap-0.5 text-[#415A77] font-medium">
                 <span class="nav-active-bar hidden absolute top-0 w-9 h-[2.5px] bg-[#C5A059]"></span>
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                 <span class="text-[10px] leading-tight tracking-wide">設定</span>
@@ -994,7 +1016,7 @@
          共通統一モーダル 1：新しい予定・予定編集（全時間・数値ピッカー対応）
          ========================================================= -->
     <div id="task-modal" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-x-hidden">
-        <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88dvh] overflow-y-auto">
+        <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2E6ED]">
                 <h3 id="task-modal-heading" class="text-base font-extrabold text-[#0D1B2A] truncate">新しい予定を追加</h3>
                 <button type="button" onclick="closeTaskModal()" class="w-8 h-8 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] text-[#415A77] hover:text-[#0D1B2A] flex items-center justify-center shrink-0">
@@ -1132,7 +1154,7 @@
          共通統一モーダル 2：繰り返しタスク作成・編集（全時間・数値ピッカー対応）
          ========================================================= -->
     <div id="recurring-modal" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-x-hidden">
-        <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88dvh] overflow-y-auto">
+        <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2E6ED]">
                 <h3 id="rec-modal-heading" class="text-base font-extrabold text-[#0D1B2A] truncate">繰り返しタスク作成</h3>
                 <button type="button" onclick="closeRecurringModal()" class="w-8 h-8 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] text-[#415A77] flex items-center justify-center shrink-0">
@@ -1268,7 +1290,7 @@
          共通統一モーダル 3：カスタムテンプレート作成・編集（全時間・数値ピッカー対応）
          ========================================================= -->
     <div id="template-modal" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-x-hidden">
-        <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88dvh] overflow-y-auto">
+        <div class="modal-box-safe bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 border border-[#E2E6ED] shadow-xl max-h-[88vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2E6ED]">
                 <h3 id="tpl-modal-heading" class="text-base font-extrabold text-[#0D1B2A] truncate">テンプレート作成</h3>
                 <button type="button" onclick="closeTemplateModal()" class="w-8 h-8 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] text-[#415A77] flex items-center justify-center shrink-0">
@@ -1380,12 +1402,9 @@
                 <button type="button" onclick="confirmWheelPicker()" class="text-xs font-extrabold text-[#0D1B2A] bg-[#F7F1E3] border border-[#C5A059] px-3.5 py-1.5 rounded-xl active:opacity-80 whitespace-nowrap">決定</button>
             </div>
             <div class="relative px-6 py-3 bg-white select-none">
-                <!-- 中央ハイライト選択帯（アールデコ・シャンパンゴールド枠） -->
                 <div class="pointer-events-none absolute left-5 right-5 top-1/2 -translate-y-1/2 h-[44px] rounded-xl bg-[#F7F1E3]/75 border-y-[1.5px] border-[#C5A059] z-0"></div>
-                <!-- 上下フェードグラデーション -->
                 <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white via-white/80 to-transparent z-20"></div>
                 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/80 to-transparent z-20"></div>
-                <!-- ドラムロール列コンテナ -->
                 <div id="wheel-picker-columns" class="relative z-10 flex items-center justify-center gap-3"></div>
             </div>
         </div>
@@ -1395,7 +1414,7 @@
          ボトムシート 1：アイコン選択ピッカー
          ========================================================= -->
     <div id="icon-picker-sheet" onclick="closeIconPicker()" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-[60] hidden flex items-end justify-center">
-        <div onclick="event.stopPropagation()" class="bg-white rounded-t-3xl w-full max-w-md sm:max-w-lg border-t border-x border-[#E2E6ED] shadow-2xl max-h-[78dvh] flex flex-col overflow-hidden" style="padding-bottom: var(--safe-bottom);">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-t-3xl w-full max-w-md sm:max-w-lg border-t border-x border-[#E2E6ED] shadow-2xl max-h-[78vh] flex flex-col overflow-hidden" style="padding-bottom: var(--safe-bottom);">
             <div class="pt-2.5 pb-1 flex justify-center shrink-0">
                 <span class="w-10 h-1 rounded-full bg-[#CBD5E1]"></span>
             </div>
@@ -1563,8 +1582,8 @@
                 scope: './',
                 display: 'standalone',
                 orientation: 'portrait',
-                background_color: '#0D1B2A',
-                theme_color: '#0D1B2A',
+                background_color: '#FFFFFF',
+                theme_color: '#FFFFFF',
                 lang: 'ja',
                 icons: [
                     { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
@@ -1722,7 +1741,6 @@ self.addEventListener('fetch', (event) => {
             wheelPickerContext = null;
         }
 
-        // ピッカー起動用ヘルパー群
         function buildNumberOptions(min, max, step = 1, padZero = false) {
             const opts = [];
             for (let v = min; v <= max; v += step) {
@@ -2577,7 +2595,6 @@ self.addEventListener('fetch', (event) => {
                 }
             }
 
-            // 単発モードUI同期
             const singleMin = state.timerConfig.singleMin || 25;
             const singleLbl = document.getElementById('single-custom-min-label');
             if (singleLbl) singleLbl.textContent = `${singleMin}分`;
@@ -2588,7 +2605,6 @@ self.addEventListener('fetch', (event) => {
                     : 'single-focus-chip px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-[#E2E6ED] bg-[#F8F9FB] text-[#0D1B2A] whitespace-nowrap';
             });
 
-            // ポモドーロUI同期
             const pCfg = state.timerConfig.pomodoro;
             ['classic', 'deep', 'sprint'].forEach(key => {
                 const chip = document.getElementById(`pomo-preset-${key}`);
@@ -2713,10 +2729,10 @@ self.addEventListener('fetch', (event) => {
                 if (!btn) return;
                 const bar = btn.querySelector('.nav-active-bar');
                 if (t === tabName) {
-                    btn.className = 'relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#0D1B2A] font-bold';
+                    btn.className = 'relative flex flex-col items-center justify-center gap-0.5 text-[#0D1B2A] font-bold';
                     if (bar) bar.classList.remove('hidden');
                 } else {
-                    btn.className = 'relative flex flex-col items-center justify-center gap-0.5 pt-1 text-[#415A77] font-medium';
+                    btn.className = 'relative flex flex-col items-center justify-center gap-0.5 text-[#415A77] font-medium';
                     if (bar) bar.classList.add('hidden');
                 }
             });
@@ -3317,20 +3333,17 @@ self.addEventListener('fetch', (event) => {
 
                 const chipsHtml = (heightPx >= 68 && laterChips.length > 0)
                     ? `<div class="flex flex-wrap gap-1 mt-1.5 pointer-events-auto">
-                        ${laterChips.map(lt => `<button type="button" onclick="event.stopPropagation(); insertLaterTaskIntoGap('${lt.id}', ${g.start})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/95 border border-[#CBD5E1] hover:border-[#0D1B2A] text-[10px] font-bold text-[#0D1B2A] truncate max-w-[135px] shadow-2xs">
-                            <span class="w-1.5 h-1.5 rotate-45 bg-[#C5A059] shrink-0"></span>
-                            <span class="truncate">${escapeHTML(lt.title)}</span>
-                        </button>`).join('')}
+                        ${laterChips.map(lt => `<button type="button" onclick="event.stopPropagation(); insertLaterTaskIntoGap('${lt.id}', ${g.start})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#E2E6ED] hover:border-[#0D1B2A] text-[10px] font-bold text-[#0D1B2A] shadow-2xs truncate max-w-[140px]">＋ ${escapeHTML(lt.title)}</button>`).join('')}
                        </div>`
                     : '';
 
                 return `
-                    <div onclick="openTaskModalAtTime(${g.start}, ${Math.min(60, dur)})"
-                         class="absolute left-[74px] right-3 rounded-xl bg-[#E9EDF4]/85 border border-dashed border-[#CBD5E1] hover:border-[#94A3B8] hover:bg-[#E2E8F0]/90 px-3 py-2 flex flex-col justify-center pointer-events-auto cursor-pointer transition-colors"
-                         style="top:${topPx}px; height:${heightPx}px;">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold text-[#475569] truncate">空き時間（${durLabel}）</span>
-                            <span class="text-[10px] font-bold text-[#475569] shrink-0">＋ 予定を追加</span>
+                    <div class="absolute left-[74px] right-3 rounded-xl border border-dashed border-[#CBD5E1] bg-white/75 px-3 py-1.5 flex flex-col justify-center overflow-hidden" style="top:${topPx}px; height:${heightPx}px;">
+                        <div class="flex items-center justify-between gap-2 pointer-events-auto">
+                            <span class="text-[11px] font-bold text-[#415A77] truncate">${durLabel}の空き時間（${formatMinutesCompact(g.start)}〜）</span>
+                            <button type="button" onclick="event.stopPropagation(); openTaskModalAtMinute(${g.start})" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-[10px] font-extrabold shrink-0">
+                                ＋ 予定を入れる
+                            </button>
                         </div>
                         ${chipsHtml}
                     </div>
@@ -3339,369 +3352,72 @@ self.addEventListener('fetch', (event) => {
         }
 
         function updateTimelineNowLine(now = new Date()) {
-            const lineEl = document.getElementById('timeline-now-line');
-            if (!lineEl) return;
+            const line = document.getElementById('timeline-now-line');
+            if (!line) return;
             if (state.activeDate !== getTodayStr() || state.timelineViewMode !== 'week') {
-                lineEl.classList.add('hidden');
+                line.classList.add('hidden');
                 return;
             }
             const { startMin, endMin } = getRangeBounds();
-            const curMin = now.getHours() * 60 + now.getMinutes();
-            if (curMin < startMin || curMin > endMin) {
-                lineEl.classList.add('hidden');
+            const nowMin = now.getHours() * 60 + now.getMinutes();
+            if (nowMin < startMin || nowMin > endMin) {
+                line.classList.add('hidden');
                 return;
             }
-            const topPx = TOP_BUFFER_PX + (curMin - startMin) * PX_PER_MIN;
-            lineEl.style.top = `${topPx}px`;
-            lineEl.classList.remove('hidden');
+            const topPx = TOP_BUFFER_PX + (nowMin - startMin) * PX_PER_MIN;
+            line.style.top = `${topPx}px`;
+            line.classList.remove('hidden');
+        }
+
+        function insertLaterTaskIntoGap(laterId, startMin) {
+            const idx = state.laterTasks.findIndex(t => t.id === laterId);
+            if (idx === -1) return;
+            const item = state.laterTasks.splice(idx, 1)[0];
+            ensureDayInitialized(state.activeDate);
+            state.tasksByDate[state.activeDate].push({
+                id: 'task-' + Date.now(),
+                title: item.title,
+                icon: item.icon || '',
+                startMin: Math.min(23 * 60 + 45, Math.max(0, startMin)),
+                durationMin: item.durationMin || 30,
+                category: state.categories[item.category] ? item.category : getFirstCategoryKey(),
+                completed: false,
+                alarm: item.alarm !== false,
+                memo: item.memo || '',
+                subtasks: item.subtasks || []
+            });
+            saveState();
+            renderTimelineAll();
+            showToast(`「${item.title}」を ${formatMinutesToHHMM(startMin)} に配置しました`);
         }
 
         // =========================================================
-        // 11. 選択式ハンドル伸縮リサイズ＆長押し（0.35秒）専用ドラッグ移動
+        // 11. 選択状態からの伸縮リサイズ＆長押しリフト移動（競合ゼロ設計）
         // =========================================================
-        let gestureState = {
+        let dragState = {
             mode: null,
             holdTimer: null,
-            sourceType: null,
             taskId: null,
+            source: null,
             startX: 0,
             startY: 0,
             origStartMin: 0,
-            origDurationMin: 0,
-            newStartMin: 0,
-            newDurationMin: 0,
-            ghostEl: null,
-            justDraggedOrResized: false
+            origDurationMin: 30,
+            origCardTint: '',
+            origIcon: '',
+            hasMoved: false,
+            ghostEl: null
         };
 
+        let suppressNextCardClick = false;
         let pendingRecurringChange = null;
 
-        function promptOrCommitTaskTimeChange(task, nextStartMin, nextDurationMin) {
-            if (task.startMin === nextStartMin && task.durationMin === nextDurationMin) {
-                renderTimelineCanvas();
-                return;
-            }
-
-            if (task.recurringRuleId) {
-                pendingRecurringChange = {
-                    taskId: task.id,
-                    ruleId: task.recurringRuleId,
-                    dateStr: state.activeDate,
-                    prevStartMin: task.startMin,
-                    prevDurationMin: task.durationMin,
-                    nextStartMin,
-                    nextDurationMin
-                };
-                const subEl = document.getElementById('rec-action-sheet-subtitle');
-                if (subEl) {
-                    subEl.textContent = `「${task.title}」(${formatMinutesToHHMM(nextStartMin)}〜${formatMinutesToHHMM(nextStartMin + nextDurationMin)})`;
-                }
-                document.getElementById('recurring-action-sheet').classList.remove('hidden');
-            } else {
-                task.startMin = nextStartMin;
-                task.durationMin = nextDurationMin;
-                saveState();
-                renderTimelineCanvas();
-                if (state.activeTab === 'home') renderHomeSummary();
-                showToast(`${formatMinutesToHHMM(nextStartMin)}〜${formatMinutesToHHMM(nextStartMin + nextDurationMin)} に変更しました`);
-            }
-        }
-
-        function applyRecurringTimeAction(scope) {
-            const p = pendingRecurringChange;
-            document.getElementById('recurring-action-sheet').classList.add('hidden');
-            pendingRecurringChange = null;
-            if (!p) return;
-
-            const dayTasks = state.tasksByDate[p.dateStr] || [];
-            const task = dayTasks.find(t => t.id === p.taskId);
-            if (!task) return;
-
-            if (scope === 'single') {
-                const rule = state.recurringRules.find(r => r.id === p.ruleId);
-                if (rule) {
-                    if (!Array.isArray(rule.exceptions)) rule.exceptions = [];
-                    if (!rule.exceptions.includes(p.dateStr)) rule.exceptions.push(p.dateStr);
-                }
-                delete task.recurringRuleId;
-                task.isRecurringOccurrence = true;
-                task.startMin = p.nextStartMin;
-                task.durationMin = p.nextDurationMin;
-                saveState();
-                renderTimelineCanvas();
-                showToast('この日のみ時間を変更しました');
-            } else if (scope === 'future') {
-                const rule = state.recurringRules.find(r => r.id === p.ruleId);
-                if (rule) {
-                    rule.startMin = p.nextStartMin;
-                    rule.durationMin = p.nextDurationMin;
-                }
-                Object.keys(state.tasksByDate).forEach(dStr => {
-                    if (dStr >= p.dateStr) {
-                        (state.tasksByDate[dStr] || []).forEach(item => {
-                            if (item.recurringRuleId === p.ruleId) {
-                                item.startMin = p.nextStartMin;
-                                item.durationMin = p.nextDurationMin;
-                            }
-                        });
-                    }
-                });
-                saveState();
-                renderTimelineCanvas();
-                showToast('今回および今後の繰り返し予定を更新しました');
-            }
-        }
-
-        function cancelRecurringTimeAction() {
-            document.getElementById('recurring-action-sheet').classList.add('hidden');
-            pendingRecurringChange = null;
-            renderTimelineCanvas();
-        }
-
-        function lockAllContainersForDrag() {
-            const scrollBox = document.getElementById('timeline-scroll-container');
-            const laterList = document.getElementById('later-cards-list');
-            const navBar = document.getElementById('bottom-nav-bar');
-            const fab = document.getElementById('timeline-fab-add');
-            if (scrollBox) scrollBox.style.overflowY = 'hidden';
-            if (laterList) laterList.style.overflowX = 'hidden';
-            if (navBar) navBar.style.pointerEvents = 'none';
-            if (fab) fab.style.pointerEvents = 'none';
-        }
-
-        function unlockAllContainersAfterDrag() {
-            const scrollBox = document.getElementById('timeline-scroll-container');
-            const laterList = document.getElementById('later-cards-list');
-            const navBar = document.getElementById('bottom-nav-bar');
-            const fab = document.getElementById('timeline-fab-add');
-            if (scrollBox) scrollBox.style.overflowY = 'auto';
-            if (laterList) laterList.style.overflowX = 'auto';
-            if (navBar) navBar.style.pointerEvents = 'auto';
-            if (fab) fab.style.pointerEvents = 'auto';
-        }
-
-        function startExclusiveResize(e, taskId) {
-            e.stopPropagation();
-            if (e.cancelable) e.preventDefault();
-            const tasks = state.tasksByDate[state.activeDate] || [];
-            const task = tasks.find(t => t.id === taskId);
-            if (!task) return;
-
-            gestureState.mode = 'resizing';
-            gestureState.taskId = taskId;
-            gestureState.startY = e.clientY;
-            gestureState.origStartMin = task.startMin;
-            gestureState.origDurationMin = task.durationMin;
-            gestureState.newStartMin = task.startMin;
-            gestureState.newDurationMin = task.durationMin;
-
-            lockAllContainersForDrag();
-            attachGlobalPointerListeners();
-        }
-
-        function handleCardPointerDown(e, taskId, sourceType) {
-            if (e.target.closest('button')) return;
-            clearTimeout(gestureState.holdTimer);
-
-            gestureState.mode = 'holding';
-            gestureState.sourceType = sourceType;
-            gestureState.taskId = taskId;
-            gestureState.startX = e.clientX;
-            gestureState.startY = e.clientY;
-
-            const cardEl = e.currentTarget;
-            cardEl.classList.add('holding-feedback');
-
-            gestureState.holdTimer = setTimeout(() => {
-                cardEl.classList.remove('holding-feedback');
-                activateLiftDrag(e, taskId, sourceType);
-            }, 350);
-
-            attachGlobalPointerListeners();
-        }
-
-        function activateLiftDrag(e, taskId, sourceType) {
-            gestureState.mode = 'dragging';
-            if (navigator.vibrate) navigator.vibrate(25);
-
-            lockAllContainersForDrag();
-
-            let title = '';
-            let durationMin = 30;
-            let barColor = '#1D4ED8';
-
-            if (sourceType === 'timeline') {
-                const t = (state.tasksByDate[state.activeDate] || []).find(item => item.id === taskId);
-                if (!t) return;
-                title = t.title;
-                durationMin = t.durationMin;
-                gestureState.origStartMin = t.startMin;
-                gestureState.origDurationMin = t.durationMin;
-                gestureState.newStartMin = t.startMin;
-                gestureState.newDurationMin = t.durationMin;
-                barColor = (state.categories[t.category] || { barColor: '#1D4ED8' }).barColor;
-                const origEl = document.querySelector(`[data-task-id="${taskId}"]`);
-                if (origEl) origEl.style.opacity = '0.3';
-                document.getElementById('later-drop-hint').classList.remove('hidden');
-            } else {
-                const lt = state.laterTasks.find(item => item.id === taskId);
-                if (!lt) return;
-                title = lt.title;
-                durationMin = lt.durationMin;
-                barColor = (state.categories[lt.category] || { barColor: '#1D4ED8' }).barColor;
-            }
-
-            const ghost = document.createElement('div');
-            ghost.className = 'fixed z-[80] pointer-events-none rounded-xl bg-white px-3.5 py-2.5 card-lifting flex items-center gap-2.5 max-w-[230px]';
-            ghost.style.borderLeft = `4px solid ${barColor}`;
-            ghost.innerHTML = `
-                <div class="min-w-0">
-                    <p class="text-xs font-extrabold text-[#0D1B2A] truncate">${escapeHTML(title)}</p>
-                    <p id="ghost-time-badge" class="text-[11px] font-mono font-bold text-[#C5A059] mt-0.5">${durationMin}分</p>
-                </div>
-            `;
-            ghost.style.left = `${Math.max(12, e.clientX - 95)}px`;
-            ghost.style.top = `${Math.max(12, e.clientY - 26)}px`;
-            document.body.appendChild(ghost);
-            gestureState.ghostEl = ghost;
-        }
-
-        function attachGlobalPointerListeners() {
-            window.addEventListener('pointermove', onGlobalPointerMove, { passive: false });
-            window.addEventListener('pointerup', onGlobalPointerUp);
-            window.addEventListener('pointercancel', onGlobalPointerUp);
-        }
-
-        function detachGlobalPointerListeners() {
-            window.removeEventListener('pointermove', onGlobalPointerMove);
-            window.removeEventListener('pointerup', onGlobalPointerUp);
-            window.removeEventListener('pointercancel', onGlobalPointerUp);
-        }
-
-        function onGlobalPointerMove(e) {
-            if (!gestureState.mode) return;
-
-            if (gestureState.mode === 'holding') {
-                const dist = Math.hypot(e.clientX - gestureState.startX, e.clientY - gestureState.startY);
-                if (dist > 8) {
-                    clearTimeout(gestureState.holdTimer);
-                    document.querySelectorAll('.holding-feedback').forEach(el => el.classList.remove('holding-feedback'));
-                    gestureState.mode = null;
-                    detachGlobalPointerListeners();
-                }
-                return;
-            }
-
-            if (e.cancelable) e.preventDefault();
-
-            if (gestureState.mode === 'resizing') {
-                const deltaY = e.clientY - gestureState.startY;
-                const deltaMin = Math.round((deltaY / PX_PER_MIN) / 15) * 15;
-                const newDur = Math.max(15, Math.min(24 * 60 - gestureState.origStartMin, gestureState.origDurationMin + deltaMin));
-                gestureState.newDurationMin = newDur;
-
-                const cardEl = document.querySelector(`[data-task-id="${gestureState.taskId}"]`);
-                if (cardEl) {
-                    cardEl.style.height = `${Math.max(25, newDur * PX_PER_MIN - 2)}px`;
-                }
-            } else if (gestureState.mode === 'dragging') {
-                if (gestureState.ghostEl) {
-                    gestureState.ghostEl.style.left = `${Math.max(12, e.clientX - 95)}px`;
-                    gestureState.ghostEl.style.top = `${Math.max(12, e.clientY - 26)}px`;
-                }
-                const scrollBox = document.getElementById('timeline-scroll-container');
-                const rect = scrollBox.getBoundingClientRect();
-                const badge = document.getElementById('ghost-time-badge');
-
-                if (e.clientY >= rect.top && e.clientY <= rect.bottom && badge) {
-                    const { startMin, endMin } = getRangeBounds();
-                    const relY = (e.clientY - rect.top) + scrollBox.scrollTop - TOP_BUFFER_PX;
-                    const rawMin = startMin + relY / PX_PER_MIN;
-                    const snapped = Math.max(startMin, Math.min(endMin - 15, Math.round(rawMin / 15) * 15));
-                    badge.textContent = `${formatMinutesToHHMM(snapped)} に配置`;
-                }
-            }
-        }
-
-        function onGlobalPointerUp(e) {
-            clearTimeout(gestureState.holdTimer);
-            document.querySelectorAll('.holding-feedback').forEach(el => el.classList.remove('holding-feedback'));
-            detachGlobalPointerListeners();
-            unlockAllContainersAfterDrag();
-
-            const prevMode = gestureState.mode;
-            gestureState.mode = null;
-
-            if (prevMode === 'resizing') {
-                gestureState.justDraggedOrResized = true;
-                setTimeout(() => { gestureState.justDraggedOrResized = false; }, 140);
-
-                const tasks = state.tasksByDate[state.activeDate] || [];
-                const task = tasks.find(t => t.id === gestureState.taskId);
-                if (task) {
-                    promptOrCommitTaskTimeChange(task, gestureState.origStartMin, gestureState.newDurationMin);
-                }
-            } else if (prevMode === 'dragging') {
-                gestureState.justDraggedOrResized = true;
-                setTimeout(() => { gestureState.justDraggedOrResized = false; }, 140);
-
-                if (gestureState.ghostEl) {
-                    gestureState.ghostEl.remove();
-                    gestureState.ghostEl = null;
-                }
-                document.getElementById('later-drop-hint').classList.add('hidden');
-
-                const dockRect = document.getElementById('later-dock').getBoundingClientRect();
-                const scrollBox = document.getElementById('timeline-scroll-container');
-                const tlRect = scrollBox.getBoundingClientRect();
-
-                if (gestureState.sourceType === 'timeline') {
-                    const tasks = state.tasksByDate[state.activeDate] || [];
-                    const idx = tasks.findIndex(t => t.id === gestureState.taskId);
-                    if (idx !== -1) {
-                        const task = tasks[idx];
-                        if (e.clientY >= dockRect.top) {
-                            tasks.splice(idx, 1);
-                            state.laterTasks.unshift({
-                                id: 'lat-' + Date.now(),
-                                title: task.title,
-                                icon: task.icon || '',
-                                durationMin: task.durationMin,
-                                category: task.category,
-                                alarm: task.alarm !== false,
-                                memo: task.memo || '',
-                                subtasks: task.subtasks || []
-                            });
-                            state.selectedTaskId = null;
-                            saveState();
-                            renderTimelineAll();
-                            showToast('「あとでやる」リストへ移動しました');
-                        } else if (e.clientY >= tlRect.top && e.clientY <= tlRect.bottom) {
-                            const { startMin, endMin } = getRangeBounds();
-                            const relY = (e.clientY - tlRect.top) + scrollBox.scrollTop - TOP_BUFFER_PX;
-                            const rawMin = startMin + relY / PX_PER_MIN;
-                            const snapped = Math.max(startMin, Math.min(endMin - task.durationMin, Math.round(rawMin / 15) * 15));
-                            promptOrCommitTaskTimeChange(task, snapped, task.durationMin);
-                        } else {
-                            renderTimelineCanvas();
-                        }
-                    }
-                } else if (gestureState.sourceType === 'later') {
-                    if (e.clientY >= tlRect.top && e.clientY < dockRect.top) {
-                        const { startMin, endMin } = getRangeBounds();
-                        const relY = (e.clientY - tlRect.top) + scrollBox.scrollTop - TOP_BUFFER_PX;
-                        const rawMin = startMin + relY / PX_PER_MIN;
-                        const snapped = Math.max(startMin, Math.min(endMin - 15, Math.round(rawMin / 15) * 15));
-                        insertLaterTaskIntoGap(gestureState.taskId, snapped);
-                    }
-                }
-            }
-        }
-
         function handleTimelineCardClick(e, taskId) {
-            if (gestureState.justDraggedOrResized) return;
             if (e.target.closest('button')) return;
-
+            if (suppressNextCardClick) {
+                suppressNextCardClick = false;
+                return;
+            }
             if (state.selectedTaskId === taskId) {
                 openEditTaskModal(taskId);
             } else {
@@ -3710,8 +3426,394 @@ self.addEventListener('fetch', (event) => {
             }
         }
 
+        function startExclusiveResize(e, taskId) {
+            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const list = state.tasksByDate[state.activeDate] || [];
+            const task = list.find(t => t.id === taskId);
+            if (!task) return;
+
+            dragState = {
+                mode: 'resizing',
+                holdTimer: null,
+                taskId,
+                source: 'timeline',
+                startX: e.clientX,
+                startY: e.clientY,
+                origStartMin: task.startMin,
+                origDurationMin: task.durationMin,
+                origCardTint: task.cardTint || '',
+                origIcon: task.icon || '',
+                hasMoved: false,
+                ghostEl: null
+            };
+        }
+
+        function handleCardPointerDown(e, taskId, source) {
+            if (e.target.closest('button')) return;
+            if (e.button !== undefined && e.button !== 0) return;
+
+            let origStart = 0;
+            let origDur = 30;
+            let origTint = '';
+            let origIcon = '';
+            if (source === 'timeline') {
+                const t = (state.tasksByDate[state.activeDate] || []).find(x => x.id === taskId);
+                if (!t) return;
+                origStart = t.startMin;
+                origDur = t.durationMin;
+                origTint = t.cardTint || '';
+                origIcon = t.icon || '';
+            } else {
+                const lt = state.laterTasks.find(x => x.id === taskId);
+                if (!lt) return;
+                origDur = lt.durationMin || 30;
+                origIcon = lt.icon || '';
+            }
+
+            dragState = {
+                mode: 'pending',
+                holdTimer: null,
+                taskId,
+                source,
+                startX: e.clientX,
+                startY: e.clientY,
+                origStartMin: origStart,
+                origDurationMin: origDur,
+                origCardTint: origTint,
+                origIcon,
+                hasMoved: false,
+                ghostEl: null
+            };
+
+            const targetEl = e.currentTarget;
+            targetEl.classList.add('holding-feedback');
+
+            dragState.holdTimer = setTimeout(() => {
+                if (dragState.mode !== 'pending') return;
+                dragState.mode = 'dragging';
+                dragState.hasMoved = true;
+                suppressNextCardClick = true;
+
+                if (navigator.vibrate) {
+                    try { navigator.vibrate(25); } catch (_) {}
+                }
+
+                const scrollBox = document.getElementById('timeline-scroll-container');
+                const laterList = document.getElementById('later-cards-list');
+                if (scrollBox) scrollBox.style.overflowY = 'hidden';
+                if (laterList) laterList.style.overflowX = 'hidden';
+
+                createDragGhost(targetEl, e.clientX, e.clientY);
+                if (source === 'timeline') {
+                    document.getElementById('later-drop-hint').classList.remove('hidden');
+                }
+            }, 350);
+        }
+
+        function createDragGhost(sourceEl, clientX, clientY) {
+            const rect = sourceEl.getBoundingClientRect();
+            const ghost = sourceEl.cloneNode(true);
+            ghost.style.position = 'fixed';
+            ghost.style.left = `${rect.left}px`;
+            ghost.style.top = `${rect.top}px`;
+            ghost.style.width = `${Math.max(rect.width, 160)}px`;
+            ghost.style.height = `${Math.max(rect.height, 44)}px`;
+            ghost.style.margin = '0';
+            ghost.style.pointerEvents = 'none';
+            ghost.classList.remove('holding-feedback');
+            ghost.classList.add('card-lifting');
+            document.body.appendChild(ghost);
+            dragState.ghostEl = ghost;
+            dragState.offsetX = clientX - rect.left;
+            dragState.offsetY = clientY - rect.top;
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (!dragState.mode) return;
+
+            const dx = e.clientX - dragState.startX;
+            const dy = e.clientY - dragState.startY;
+
+            if (dragState.mode === 'pending') {
+                if (Math.hypot(dx, dy) > 8) {
+                    clearTimeout(dragState.holdTimer);
+                    document.querySelectorAll('.holding-feedback').forEach(el => el.classList.remove('holding-feedback'));
+                    dragState.mode = null;
+                }
+                return;
+            }
+
+            if (dragState.mode === 'resizing') {
+                e.preventDefault();
+                dragState.hasMoved = true;
+                suppressNextCardClick = true;
+                const deltaMins = Math.round((dy / PX_PER_MIN) / 15) * 15;
+                const newDur = Math.max(15, Math.min(24 * 60 - dragState.origStartMin, dragState.origDurationMin + deltaMins));
+                const list = state.tasksByDate[state.activeDate] || [];
+                const t = list.find(x => x.id === dragState.taskId);
+                if (t && t.durationMin !== newDur) {
+                    t.durationMin = newDur;
+                    renderTimelineCanvas();
+                }
+                return;
+            }
+
+            if (dragState.mode === 'dragging') {
+                e.preventDefault();
+                if (dragState.ghostEl) {
+                    dragState.ghostEl.style.left = `${e.clientX - dragState.offsetX}px`;
+                    dragState.ghostEl.style.top = `${e.clientY - dragState.offsetY}px`;
+                }
+
+                const scrollBox = document.getElementById('timeline-scroll-container');
+                const rect = scrollBox.getBoundingClientRect();
+                if (e.clientY < rect.top + 48) scrollBox.scrollTop -= 12;
+                else if (e.clientY > rect.bottom - 65) scrollBox.scrollTop += 12;
+
+                if (dragState.source === 'timeline') {
+                    const { startMin } = getRangeBounds();
+                    const relY = e.clientY - rect.top + scrollBox.scrollTop - TOP_BUFFER_PX;
+                    const rawMin = startMin + relY / PX_PER_MIN;
+                    const snappedMin = Math.max(0, Math.min(24 * 60 - dragState.origDurationMin, Math.round(rawMin / 15) * 15));
+                    const list = state.tasksByDate[state.activeDate] || [];
+                    const t = list.find(x => x.id === dragState.taskId);
+                    if (t && t.startMin !== snappedMin) {
+                        t.startMin = snappedMin;
+                        renderTimelineCanvas();
+                    }
+                }
+            }
+        }, { passive: false });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!dragState.mode) return;
+            clearTimeout(dragState.holdTimer);
+            document.querySelectorAll('.holding-feedback').forEach(el => el.classList.remove('holding-feedback'));
+
+            const scrollBox = document.getElementById('timeline-scroll-container');
+            const laterList = document.getElementById('later-cards-list');
+            if (scrollBox) scrollBox.style.overflowY = 'auto';
+            if (laterList) laterList.style.overflowX = 'auto';
+            document.getElementById('later-drop-hint').classList.add('hidden');
+
+            const finishedMode = dragState.mode;
+            const taskId = dragState.taskId;
+            const source = dragState.source;
+            const origStartMin = dragState.origStartMin;
+            const origDurationMin = dragState.origDurationMin;
+            const origCardTint = dragState.origCardTint;
+            const origIcon = dragState.origIcon;
+
+            if (dragState.ghostEl) {
+                dragState.ghostEl.remove();
+                dragState.ghostEl = null;
+            }
+
+            if (finishedMode === 'dragging') {
+                const dockRect = document.getElementById('later-dock').getBoundingClientRect();
+                const tlRect = scrollBox.getBoundingClientRect();
+
+                if (source === 'timeline' && e.clientY >= dockRect.top) {
+                    const list = state.tasksByDate[state.activeDate] || [];
+                    const idx = list.findIndex(x => x.id === taskId);
+                    if (idx !== -1) {
+                        const moved = list.splice(idx, 1)[0];
+                        if (moved.recurringRuleId) {
+                            const r = state.recurringRules.find(x => x.id === moved.recurringRuleId);
+                            if (r) {
+                                r.exceptions = r.exceptions || [];
+                                if (!r.exceptions.includes(state.activeDate)) r.exceptions.push(state.activeDate);
+                            }
+                        }
+                        state.laterTasks.unshift({
+                            id: 'lat-' + Date.now(),
+                            title: moved.title,
+                            icon: moved.icon || '',
+                            durationMin: moved.durationMin,
+                            category: moved.category,
+                            alarm: moved.alarm !== false,
+                            memo: moved.memo || '',
+                            subtasks: moved.subtasks || []
+                        });
+                        state.selectedTaskId = null;
+                        showToast(`「${moved.title}」をあとでやるへ戻しました`);
+                    }
+                } else if (source === 'later' && e.clientY >= tlRect.top && e.clientY < dockRect.top) {
+                    const idx = state.laterTasks.findIndex(x => x.id === taskId);
+                    if (idx !== -1) {
+                        const item = state.laterTasks.splice(idx, 1)[0];
+                        const { startMin } = getRangeBounds();
+                        const relY = e.clientY - tlRect.top + scrollBox.scrollTop - TOP_BUFFER_PX;
+                        const snappedMin = Math.max(0, Math.min(24 * 60 - item.durationMin, Math.round((startMin + relY / PX_PER_MIN) / 15) * 15));
+                        const newId = 'task-' + Date.now();
+                        state.tasksByDate[state.activeDate].push({
+                            id: newId,
+                            title: item.title,
+                            icon: item.icon || '',
+                            startMin: snappedMin,
+                            durationMin: item.durationMin || 30,
+                            category: state.categories[item.category] ? item.category : getFirstCategoryKey(),
+                            completed: false,
+                            alarm: item.alarm !== false,
+                            memo: item.memo || '',
+                            subtasks: item.subtasks || []
+                        });
+                        state.selectedTaskId = newId;
+                        showToast(`「${item.title}」を ${formatMinutesToHHMM(snappedMin)} に配置しました`);
+                    }
+                } else if (source === 'timeline') {
+                    const list = state.tasksByDate[state.activeDate] || [];
+                    const t = list.find(x => x.id === taskId);
+                    if (t && t.recurringRuleId && (t.startMin !== origStartMin || t.durationMin !== origDurationMin)) {
+                        promptRecurringTimeChange({
+                            taskId: t.id,
+                            ruleId: t.recurringRuleId,
+                            dateStr: state.activeDate,
+                            origStartMin,
+                            origDurationMin,
+                            origCardTint,
+                            origIcon,
+                            newStartMin: t.startMin,
+                            newDurationMin: t.durationMin,
+                            newTitle: t.title,
+                            newCategory: t.category,
+                            newAlarm: t.alarm,
+                            newMemo: t.memo,
+                            newSubtasks: t.subtasks,
+                            newIcon: t.icon
+                        });
+                    }
+                }
+                saveState();
+                renderTimelineAll();
+            } else if (finishedMode === 'resizing') {
+                const list = state.tasksByDate[state.activeDate] || [];
+                const t = list.find(x => x.id === taskId);
+                if (t && t.recurringRuleId && (t.startMin !== origStartMin || t.durationMin !== origDurationMin)) {
+                    promptRecurringTimeChange({
+                        taskId: t.id,
+                        ruleId: t.recurringRuleId,
+                        dateStr: state.activeDate,
+                        origStartMin,
+                        origDurationMin,
+                        origCardTint,
+                        origIcon,
+                        newStartMin: t.startMin,
+                        newDurationMin: t.durationMin,
+                        newTitle: t.title,
+                        newCategory: t.category,
+                        newAlarm: t.alarm,
+                        newMemo: t.memo,
+                        newSubtasks: t.subtasks,
+                        newIcon: t.icon
+                    });
+                } else {
+                    saveState();
+                    renderTimelineCanvas();
+                }
+            }
+
+            dragState.mode = null;
+        });
+
         // =========================================================
-        // 12. 下部「あとでやる」ドック＆完了トグル
+        // 11.5 繰り返しタスク時間変更確認アクションシート
+        // =========================================================
+        function promptRecurringTimeChange(payload) {
+            pendingRecurringChange = payload;
+            const sub = document.getElementById('rec-action-sheet-subtitle');
+            if (sub) {
+                sub.textContent = `${formatMinutesToHHMM(payload.newStartMin)}〜${formatMinutesToHHMM(payload.newStartMin + payload.newDurationMin)} への変更を適用します`;
+            }
+            document.getElementById('recurring-action-sheet').classList.remove('hidden');
+        }
+
+        function applyRecurringTimeAction(scope) {
+            const p = pendingRecurringChange;
+            document.getElementById('recurring-action-sheet').classList.add('hidden');
+            pendingRecurringChange = null;
+            if (!p) return;
+
+            const rule = state.recurringRules.find(r => r.id === p.ruleId);
+            const list = state.tasksByDate[p.dateStr] || [];
+            const task = list.find(t => t.id === p.taskId);
+
+            if (scope === 'single') {
+                if (rule) {
+                    rule.exceptions = rule.exceptions || [];
+                    if (!rule.exceptions.includes(p.dateStr)) {
+                        rule.exceptions.push(p.dateStr);
+                    }
+                }
+                if (task) {
+                    delete task.recurringRuleId;
+                    task.isRecurringOccurrence = true;
+                    task.cardTint = p.origCardTint || (rule ? rule.cardTint : 'champagne');
+                    task.id = 'task-' + Date.now();
+                    task.title = p.newTitle;
+                    task.icon = p.newIcon !== undefined ? p.newIcon : task.icon;
+                    task.startMin = p.newStartMin;
+                    task.durationMin = p.newDurationMin;
+                    task.category = p.newCategory;
+                    task.alarm = p.newAlarm;
+                    task.memo = p.newMemo;
+                    task.subtasks = p.newSubtasks;
+                }
+                showToast('この予定のみ時間を変更しました');
+            } else if (scope === 'future') {
+                if (rule) {
+                    rule.title = p.newTitle;
+                    if (p.newIcon !== undefined) rule.icon = p.newIcon;
+                    rule.startMin = p.newStartMin;
+                    rule.durationMin = p.newDurationMin;
+                    rule.category = p.newCategory;
+                    rule.alarm = p.newAlarm;
+                }
+                Object.keys(state.tasksByDate).forEach(dStr => {
+                    if (dStr >= p.dateStr) {
+                        (state.tasksByDate[dStr] || []).forEach(inst => {
+                            if (inst.recurringRuleId === p.ruleId && !inst.completed) {
+                                inst.title = p.newTitle;
+                                if (p.newIcon !== undefined) inst.icon = p.newIcon;
+                                inst.startMin = p.newStartMin;
+                                inst.durationMin = p.newDurationMin;
+                                inst.category = p.newCategory;
+                                inst.alarm = p.newAlarm;
+                            }
+                        });
+                    }
+                });
+                if (task) {
+                    task.memo = p.newMemo;
+                    task.subtasks = p.newSubtasks;
+                }
+                showToast('この日以降の繰り返し予定をすべて更新しました');
+            }
+
+            saveState();
+            renderTimelineAll();
+        }
+
+        function cancelRecurringTimeAction() {
+            const p = pendingRecurringChange;
+            document.getElementById('recurring-action-sheet').classList.add('hidden');
+            pendingRecurringChange = null;
+            if (!p) return;
+
+            const list = state.tasksByDate[p.dateStr] || [];
+            const task = list.find(t => t.id === p.taskId);
+            if (task) {
+                task.startMin = p.origStartMin;
+                task.durationMin = p.origDurationMin;
+            }
+            renderTimelineAll();
+        }
+
+        // =========================================================
+        // 12. 下部「あとでやる」ドック＆完了切替
         // =========================================================
         function toggleLaterDockExpand() {
             state.laterExpanded = !state.laterExpanded;
@@ -3721,11 +3823,9 @@ self.addEventListener('fetch', (event) => {
         }
 
         function renderLaterDock() {
+            document.getElementById('later-count-badge').textContent = String(state.laterTasks.length);
             const body = document.getElementById('later-dock-body');
             const chevron = document.getElementById('later-chevron-icon');
-            const badge = document.getElementById('later-count-badge');
-            badge.textContent = String(state.laterTasks.length);
-
             if (state.laterExpanded) {
                 body.classList.remove('hidden');
                 chevron.style.transform = 'rotate(0deg)';
@@ -3736,26 +3836,25 @@ self.addEventListener('fetch', (event) => {
 
             const listEl = document.getElementById('later-cards-list');
             if (state.laterTasks.length === 0) {
-                listEl.innerHTML = `<p class="text-[11px] text-[#415A77] py-2">未配置タスクはありません</p>`;
+                listEl.innerHTML = `<p class="text-[11px] text-[#415A77] py-2">タスクはありません（上の入力欄から追加できます）</p>`;
                 return;
             }
             listEl.innerHTML = state.laterTasks.map(lt => {
                 const cat = state.categories[lt.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8' };
-                const iconPart = (lt.icon && ICON_MAP[lt.icon])
+                const iconBadge = (lt.icon && ICON_MAP[lt.icon])
                     ? `<span class="text-[#0D1B2A] shrink-0">${renderCustomIconSvg(lt.icon, 'w-3.5 h-3.5')}</span>`
                     : '';
                 return `
                     <div onpointerdown="handleCardPointerDown(event, '${lt.id}', 'later')"
-                         onclick="if(!gestureState.justDraggedOrResized) openEditLaterTaskModal('${lt.id}')"
-                         style="border-left: 3.5px solid ${cat.barColor};"
-                         class="shrink-0 w-44 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#C5A059] px-2.5 py-1.5 cursor-pointer select-none">
-                        <div class="flex items-center gap-1 min-w-0">
-                            ${iconPart}
-                            <p class="text-xs font-bold text-[#0D1B2A] truncate">${escapeHTML(lt.title)}</p>
-                        </div>
-                        <div class="flex items-center justify-between mt-0.5 text-[10px] font-bold text-[#415A77]">
-                            <span>${lt.durationMin}分</span>
-                            <span class="text-[#C5A059]">長押しで配置</span>
+                         onclick="openEditLaterTaskModal('${lt.id}')"
+                         class="shrink-0 w-44 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#C5A059] px-3 py-2 cursor-pointer flex items-center justify-between gap-2 select-none"
+                         style="border-left: 3.5px solid ${cat.barColor};">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1 min-w-0">
+                                ${iconBadge}
+                                <p class="text-xs font-bold text-[#0D1B2A] truncate">${escapeHTML(lt.title)}</p>
+                            </div>
+                            <p class="text-[10px] font-mono font-bold text-[#415A77] mt-0.5">${lt.durationMin}分 · 長押しで配置</p>
                         </div>
                     </div>
                 `;
@@ -3767,8 +3866,7 @@ self.addEventListener('fetch', (event) => {
             const input = document.getElementById('quick-later-input');
             const title = input.value.trim();
             if (!title) return;
-            const dur = parseInt(document.getElementById('quick-later-duration').value, 10) || 30;
-
+            const dur = Math.max(5, parseInt(document.getElementById('quick-later-duration').value, 10) || 30);
             state.laterTasks.unshift({
                 id: 'lat-' + Date.now(),
                 title,
@@ -3782,113 +3880,23 @@ self.addEventListener('fetch', (event) => {
             input.value = '';
             saveState();
             renderLaterDock();
-            renderTimelineCanvas();
-            showToast('「あとでやる」に追加しました');
-        }
-
-        function insertLaterTaskIntoGap(laterId, startMin) {
-            const idx = state.laterTasks.findIndex(t => t.id === laterId);
-            if (idx === -1) return;
-            const lt = state.laterTasks[idx];
-            state.laterTasks.splice(idx, 1);
-
-            ensureDayInitialized(state.activeDate);
-            state.tasksByDate[state.activeDate].push({
-                id: 'task-' + Date.now(),
-                title: lt.title,
-                icon: lt.icon || '',
-                startMin,
-                durationMin: lt.durationMin,
-                category: state.categories[lt.category] ? lt.category : getFirstCategoryKey(),
-                completed: false,
-                alarm: lt.alarm !== false,
-                memo: lt.memo || '',
-                subtasks: lt.subtasks || []
-            });
-            saveState();
-            renderTimelineAll();
-            if (state.activeTab === 'home') renderHomeSummary();
-            showToast(`${formatMinutesToHHMM(startMin)} にスケジュール配置しました`);
+            showToast(`「${title}」を追加しました`);
         }
 
         function toggleTaskComplete(taskId) {
-            const tasks = state.tasksByDate[state.activeDate] || [];
-            const task = tasks.find(t => t.id === taskId);
-            if (!task) return;
-            task.completed = !task.completed;
+            const list = state.tasksByDate[state.activeDate] || [];
+            const t = list.find(x => x.id === taskId);
+            if (!t) return;
+            t.completed = !t.completed;
             saveState();
             renderTimelineAll();
-            if (state.activeTab === 'home') renderHomeSummary();
-            if (task.completed) showToast('タスクを完了にしました');
+            if (t.completed) showToast(`「${t.title}」を完了しました`);
         }
 
         // =========================================================
-        // 13. 共通統一フォーム＆アイコン選択ピッカーロジック
+        // 13. 共通時間設定ブロック（予定 / 繰り返し / テンプレート統一ロジック）
         // =========================================================
-        let modalSubtasksBuffer = [];
-        let tplItemsBuffer = [];
         const formEndModes = { task: 'duration', rec: 'duration', tpl: 'duration' };
-        let activeIconPickerTarget = 'task';
-
-        function openIconPicker(target) {
-            activeIconPickerTarget = target;
-            const hiddenId = target === 'task' ? 'edit-task-icon' : (target === 'rec' ? 'edit-rec-icon' : 'tpl-item-icon');
-            const currentKey = document.getElementById(hiddenId).value || '';
-
-            const container = document.getElementById('icon-picker-groups');
-            container.innerHTML = ICON_GROUPS.map(group => `
-                <div>
-                    <p class="text-xs font-extrabold text-[#0D1B2A] mb-2.5">${escapeHTML(group.title)}</p>
-                    <div class="grid grid-cols-5 gap-2.5">
-                        ${group.icons.map(ic => {
-                            const selected = currentKey === ic.key;
-                            return `
-                                <button type="button" onclick="selectIconFromPicker('${ic.key}')"
-                                        class="aspect-square rounded-2xl border ${selected ? 'bg-[#0D1B2A] text-[#E8C872] border-[#C5A059] shadow-sm' : 'bg-[#F8F9FB] text-[#0D1B2A] border-[#E2E6ED] hover:border-[#C5A059]'} flex flex-col items-center justify-center gap-1 transition-all active:scale-95">
-                                    ${renderCustomIconSvg(ic.key, 'w-5 h-5')}
-                                    <span class="text-[9px] font-bold opacity-80">${escapeHTML(ic.label)}</span>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-            `).join('');
-
-            document.getElementById('icon-picker-sheet').classList.remove('hidden');
-        }
-
-        function selectIconFromPicker(iconKey) {
-            setFormIconPreview(activeIconPickerTarget, iconKey);
-            closeIconPicker();
-        }
-
-        function clearSelectedIcon() {
-            setFormIconPreview(activeIconPickerTarget, '');
-            closeIconPicker();
-        }
-
-        function closeIconPicker() {
-            document.getElementById('icon-picker-sheet').classList.add('hidden');
-        }
-
-        function setFormIconPreview(target, iconKey) {
-            const hiddenId = target === 'task' ? 'edit-task-icon' : (target === 'rec' ? 'edit-rec-icon' : 'tpl-item-icon');
-            const previewId = target === 'task' ? 'task-icon-preview' : (target === 'rec' ? 'rec-icon-preview' : 'tpl-icon-preview');
-            document.getElementById(hiddenId).value = iconKey || '';
-            const prevEl = document.getElementById(previewId);
-            if (prevEl) {
-                prevEl.innerHTML = renderCustomIconSvg(iconKey, target === 'tpl' ? 'w-4 h-4' : 'w-5 h-5');
-            }
-        }
-
-        function populateCategorySelectOptions(selectId, selectedVal) {
-            const sel = document.getElementById(selectId);
-            if (!sel) return;
-            sel.innerHTML = Object.keys(state.categories).map(k =>
-                `<option value="${k}">${escapeHTML(state.categories[k].label)}</option>`
-            ).join('');
-            if (selectedVal && state.categories[selectedVal]) sel.value = selectedVal;
-        }
 
         function setFormEndMode(prefix, mode) {
             formEndModes[prefix] = mode;
@@ -3903,15 +3911,15 @@ self.addEventListener('fetch', (event) => {
                 btnDur.className = 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white whitespace-nowrap';
                 btnEnd.className = 'px-2.5 py-1 rounded-md text-[#415A77] whitespace-nowrap';
                 previewBox.classList.remove('hidden');
-                chipsPanel.classList.remove('hidden');
                 manualBox.classList.add('hidden');
+                chipsPanel.classList.remove('hidden');
                 manualSummary.classList.add('hidden');
             } else {
                 btnEnd.className = 'px-2.5 py-1 rounded-md bg-[#0D1B2A] text-white whitespace-nowrap';
                 btnDur.className = 'px-2.5 py-1 rounded-md text-[#415A77] whitespace-nowrap';
                 previewBox.classList.add('hidden');
-                chipsPanel.classList.add('hidden');
                 manualBox.classList.remove('hidden');
+                chipsPanel.classList.add('hidden');
                 manualSummary.classList.remove('hidden');
             }
             syncFormTime(prefix);
@@ -3925,10 +3933,12 @@ self.addEventListener('fetch', (event) => {
         function syncFormTime(prefix) {
             const startStr = document.getElementById(`edit-${prefix}-start`).value || '09:00';
             const startMin = parseHHMMToMinutes(startStr);
+            const mode = formEndModes[prefix];
+
             const startDisp = document.getElementById(`${prefix}-start-display`);
             if (startDisp) startDisp.textContent = startStr;
 
-            if (formEndModes[prefix] === 'duration') {
+            if (mode === 'duration') {
                 const dur = Math.max(5, Math.min(720, parseInt(document.getElementById(`edit-${prefix}-dur`).value, 10) || 30));
                 const endMin = Math.min(24 * 60, startMin + dur);
                 const endStr = formatMinutesToHHMM(endMin);
@@ -3938,8 +3948,6 @@ self.addEventListener('fetch', (event) => {
 
                 const durDisp = document.getElementById(`${prefix}-dur-display`);
                 if (durDisp) durDisp.textContent = `${dur}分`;
-                const endDisp = document.getElementById(`${prefix}-end-display`);
-                if (endDisp) endDisp.textContent = endStr;
 
                 document.querySelectorAll(`.${prefix}-chip-btn`).forEach(btn => {
                     const m = Number(btn.getAttribute('data-min'));
@@ -3954,81 +3962,151 @@ self.addEventListener('fetch', (event) => {
 
                 let endMin = parseHHMMToMinutes(endStr);
                 if (endMin <= startMin) endMin = Math.min(24 * 60, startMin + 15);
-                const dur = Math.max(15, endMin - startMin);
+                const dur = Math.max(5, endMin - startMin);
                 document.getElementById(`edit-${prefix}-dur`).value = String(dur);
                 document.getElementById(`${prefix}-manual-dur-label`).textContent = `${dur}分`;
             }
         }
 
-        function openTaskModalAtDefaultTime() {
-            const now = new Date();
-            const nextHour = Math.min(23, now.getHours() + 1);
-            openTaskModalAtTime(nextHour * 60, 60);
+        // =========================================================
+        // 14. アイコンピッカー＆予定追加・編集モーダル
+        // =========================================================
+        let iconPickerTarget = 'task';
+
+        function setFormIconValue(target, iconKey) {
+            const validKey = (iconKey && ICON_MAP[iconKey]) ? iconKey : '';
+            if (target === 'task') {
+                document.getElementById('edit-task-icon').value = validKey;
+                document.getElementById('task-icon-preview').innerHTML = renderCustomIconSvg(validKey, 'w-5 h-5');
+            } else if (target === 'rec') {
+                document.getElementById('edit-rec-icon').value = validKey;
+                document.getElementById('rec-icon-preview').innerHTML = renderCustomIconSvg(validKey, 'w-5 h-5');
+            } else if (target === 'tpl') {
+                document.getElementById('tpl-item-icon').value = validKey;
+                document.getElementById('tpl-icon-preview').innerHTML = renderCustomIconSvg(validKey, 'w-4 h-4');
+            }
         }
 
-        function openTaskModalAtTime(startMin, durationMin = 60) {
+        function openIconPicker(target) {
+            iconPickerTarget = target;
+            const currentKey = target === 'task'
+                ? document.getElementById('edit-task-icon').value
+                : (target === 'rec' ? document.getElementById('edit-rec-icon').value : document.getElementById('tpl-item-icon').value);
+
+            const container = document.getElementById('icon-picker-groups');
+            container.innerHTML = ICON_GROUPS.map(group => `
+                <div class="space-y-2.5">
+                    <p class="text-xs font-extrabold text-[#415A77]">${escapeHTML(group.title)}</p>
+                    <div class="grid grid-cols-5 gap-2.5">
+                        ${group.icons.map(ic => {
+                            const selected = ic.key === currentKey;
+                            return `
+                                <button type="button" onclick="selectIconFromPicker('${ic.key}')"
+                                        class="aspect-square rounded-2xl border ${selected ? 'bg-[#0D1B2A] text-[#E8C872] border-[#C5A059] shadow-sm' : 'bg-[#F8F9FB] text-[#0D1B2A] border-[#E2E6ED] hover:border-[#C5A059]'} flex flex-col items-center justify-center gap-1 transition-colors"
+                                        title="${escapeHTML(ic.label)}">
+                                    ${renderCustomIconSvg(ic.key, 'w-5 h-5')}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('icon-picker-sheet').classList.remove('hidden');
+        }
+
+        function selectIconFromPicker(iconKey) {
+            setFormIconValue(iconPickerTarget, iconKey);
+            closeIconPicker();
+        }
+
+        function clearSelectedIcon() {
+            setFormIconValue(iconPickerTarget, '');
+            closeIconPicker();
+        }
+
+        function closeIconPicker() {
+            document.getElementById('icon-picker-sheet').classList.add('hidden');
+        }
+
+        let modalSubtasksBuffer = [];
+
+        function populateCategorySelect(selectId, selectedKey) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const keys = Object.keys(state.categories);
+            sel.innerHTML = keys.map(k => `<option value="${k}">${escapeHTML(state.categories[k].label)}</option>`).join('');
+            sel.value = state.categories[selectedKey] ? selectedKey : getFirstCategoryKey();
+        }
+
+        function openTaskModalAtDefaultTime() {
+            const now = new Date();
+            const defaultMin = state.activeDate === getTodayStr()
+                ? Math.min(23 * 60, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15)
+                : 9 * 60;
+            openTaskModalAtMinute(defaultMin);
+        }
+
+        function openTaskModalAtMinute(startMin) {
             document.getElementById('task-modal-heading').textContent = '新しい予定を追加';
             document.getElementById('edit-task-id').value = '';
             document.getElementById('edit-task-is-later').value = 'false';
             document.getElementById('edit-task-title').value = '';
-            setFormIconPreview('task', '');
+            setFormIconValue('task', '');
             document.getElementById('edit-task-start').value = formatMinutesToHHMM(startMin);
-            document.getElementById('edit-task-dur').value = String(durationMin);
-            populateCategorySelectOptions('edit-task-category', getFirstCategoryKey());
+            document.getElementById('edit-task-dur').value = '60';
+            setFormEndMode('task', 'duration');
+            populateCategorySelect('edit-task-category', getFirstCategoryKey());
             document.getElementById('edit-task-alarm').checked = true;
             document.getElementById('edit-task-memo').value = '';
-
             modalSubtasksBuffer = [];
             renderModalSubtasks();
 
             document.getElementById('task-time-block').classList.remove('hidden');
             document.getElementById('task-later-dur-block').classList.add('hidden');
             document.getElementById('btn-delete-task').classList.add('hidden');
-            setFormEndMode('task', 'duration');
             document.getElementById('task-modal').classList.remove('hidden');
         }
 
         function openEditTaskModal(taskId) {
-            const tasks = state.tasksByDate[state.activeDate] || [];
-            const task = tasks.find(t => t.id === taskId);
-            if (!task) return;
-
+            const list = state.tasksByDate[state.activeDate] || [];
+            const t = list.find(x => x.id === taskId);
+            if (!t) return;
             document.getElementById('task-modal-heading').textContent = '予定を編集';
-            document.getElementById('edit-task-id').value = task.id;
+            document.getElementById('edit-task-id').value = t.id;
             document.getElementById('edit-task-is-later').value = 'false';
-            document.getElementById('edit-task-title').value = task.title;
-            setFormIconPreview('task', task.icon || '');
-            document.getElementById('edit-task-start').value = formatMinutesToHHMM(task.startMin);
-            document.getElementById('edit-task-dur').value = String(task.durationMin);
-            populateCategorySelectOptions('edit-task-category', task.category);
-            document.getElementById('edit-task-alarm').checked = task.alarm !== false;
-            document.getElementById('edit-task-memo').value = task.memo || '';
-
-            modalSubtasksBuffer = JSON.parse(JSON.stringify(task.subtasks || []));
+            document.getElementById('edit-task-title').value = t.title;
+            setFormIconValue('task', t.icon || '');
+            document.getElementById('edit-task-start').value = formatMinutesToHHMM(t.startMin);
+            document.getElementById('edit-task-end').value = formatMinutesToHHMM(t.startMin + t.durationMin);
+            document.getElementById('edit-task-dur').value = String(t.durationMin);
+            setFormEndMode('task', 'duration');
+            populateCategorySelect('edit-task-category', t.category);
+            document.getElementById('edit-task-alarm').checked = t.alarm !== false;
+            document.getElementById('edit-task-memo').value = t.memo || '';
+            modalSubtasksBuffer = JSON.parse(JSON.stringify(t.subtasks || []));
             renderModalSubtasks();
 
             document.getElementById('task-time-block').classList.remove('hidden');
             document.getElementById('task-later-dur-block').classList.add('hidden');
             document.getElementById('btn-delete-task').classList.remove('hidden');
-            setFormEndMode('task', 'duration');
             document.getElementById('task-modal').classList.remove('hidden');
         }
 
         function openEditLaterTaskModal(laterId) {
-            const lt = state.laterTasks.find(t => t.id === laterId);
+            const lt = state.laterTasks.find(x => x.id === laterId);
             if (!lt) return;
-
-            document.getElementById('task-modal-heading').textContent = 'あとでやるタスクを編集';
+            document.getElementById('task-modal-heading').textContent = 'あとでやるタスク編集';
             document.getElementById('edit-task-id').value = lt.id;
             document.getElementById('edit-task-is-later').value = 'true';
             document.getElementById('edit-task-title').value = lt.title;
-            setFormIconPreview('task', lt.icon || '');
-            document.getElementById('edit-later-dur').value = String(lt.durationMin);
-            document.getElementById('edit-later-dur-display').textContent = `${lt.durationMin}分`;
-            populateCategorySelectOptions('edit-task-category', lt.category);
+            setFormIconValue('task', lt.icon || '');
+            const durVal = lt.durationMin || 30;
+            document.getElementById('edit-later-dur').value = String(durVal);
+            document.getElementById('edit-later-dur-display').textContent = `${durVal}分`;
+            populateCategorySelect('edit-task-category', lt.category);
             document.getElementById('edit-task-alarm').checked = lt.alarm !== false;
             document.getElementById('edit-task-memo').value = lt.memo || '';
-
             modalSubtasksBuffer = JSON.parse(JSON.stringify(lt.subtasks || []));
             renderModalSubtasks();
 
@@ -4043,28 +4121,28 @@ self.addEventListener('fetch', (event) => {
         }
 
         function renderModalSubtasks() {
-            const el = document.getElementById('modal-subtasks-list');
+            const container = document.getElementById('modal-subtasks-list');
             if (modalSubtasksBuffer.length === 0) {
-                el.innerHTML = `<p class="text-[11px] text-[#415A77]">サブタスクはまだありません</p>`;
+                container.innerHTML = `<p class="text-[11px] text-[#415A77]">サブタスクはまだありません</p>`;
                 return;
             }
-            el.innerHTML = modalSubtasksBuffer.map((s, idx) => `
-                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED] text-xs">
-                    <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                        <input type="checkbox" ${s.done ? 'checked' : ''} onchange="modalSubtasksBuffer[${idx}].done = this.checked" class="accent-[#0D1B2A]">
-                        <span class="truncate ${s.done ? 'line-through text-[#415A77]' : 'text-[#0D1B2A] font-medium'}">${escapeHTML(s.text)}</span>
+            container.innerHTML = modalSubtasksBuffer.map((st, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED]">
+                    <label class="flex items-center gap-2 text-xs font-semibold text-[#0D1B2A] min-w-0 flex-1 cursor-pointer">
+                        <input type="checkbox" ${st.done ? 'checked' : ''} onchange="modalSubtasksBuffer[${idx}].done = this.checked" class="w-3.5 h-3.5 accent-[#0D1B2A] shrink-0">
+                        <span class="truncate ${st.done ? 'line-through text-[#415A77]' : ''}">${escapeHTML(st.text)}</span>
                     </label>
-                    <button type="button" onclick="modalSubtasksBuffer.splice(${idx}, 1); renderModalSubtasks();" class="text-[#DC2626] font-bold px-1">×</button>
+                    <button type="button" onclick="modalSubtasksBuffer.splice(${idx},1); renderModalSubtasks();" class="text-xs text-[#DC2626] font-bold px-1 shrink-0">×</button>
                 </div>
             `).join('');
         }
 
         function addSubtaskBuffer() {
-            const inp = document.getElementById('new-subtask-input');
-            const text = inp.value.trim();
+            const input = document.getElementById('new-subtask-input');
+            const text = input.value.trim();
             if (!text) return;
             modalSubtasksBuffer.push({ id: 'sub-' + Date.now(), text, done: false });
-            inp.value = '';
+            input.value = '';
             renderModalSubtasks();
         }
 
@@ -4074,50 +4152,88 @@ self.addEventListener('fetch', (event) => {
             const isLater = document.getElementById('edit-task-is-later').value === 'true';
             const title = document.getElementById('edit-task-title').value.trim();
             if (!title) return;
-
             const icon = document.getElementById('edit-task-icon').value || '';
             const category = document.getElementById('edit-task-category').value;
             const alarm = document.getElementById('edit-task-alarm').checked;
             const memo = document.getElementById('edit-task-memo').value.trim();
 
             if (isLater) {
-                const dur = parseInt(document.getElementById('edit-later-dur').value, 10) || 30;
-                const idx = state.laterTasks.findIndex(t => t.id === id);
-                if (idx !== -1) {
-                    state.laterTasks[idx] = { ...state.laterTasks[idx], title, icon, durationMin: dur, category, alarm, memo, subtasks: modalSubtasksBuffer };
+                const dur = Math.max(5, parseInt(document.getElementById('edit-later-dur').value, 10) || 30);
+                const lt = state.laterTasks.find(x => x.id === id);
+                if (lt) {
+                    lt.title = title;
+                    lt.icon = icon;
+                    lt.durationMin = dur;
+                    lt.category = category;
+                    lt.alarm = alarm;
+                    lt.memo = memo;
+                    lt.subtasks = modalSubtasksBuffer;
                 }
                 closeTaskModal();
                 saveState();
-                renderTimelineAll();
-                showToast('タスクを更新しました');
+                renderLaterDock();
+                showToast('あとでやるタスクを更新しました');
                 return;
             }
 
+            syncFormTime('task');
             const startMin = parseHHMMToMinutes(document.getElementById('edit-task-start').value);
-            const dur = Math.max(5, Math.min(720, parseInt(document.getElementById('edit-task-dur').value, 10) || 30));
+            const dur = Math.max(5, parseInt(document.getElementById('edit-task-dur').value, 10) || 30);
 
             ensureDayInitialized(state.activeDate);
             const list = state.tasksByDate[state.activeDate];
 
             if (id) {
-                const idx = list.findIndex(t => t.id === id);
-                if (idx !== -1) {
-                    const existing = list[idx];
-                    const timeChanged = existing.startMin !== startMin || existing.durationMin !== dur;
-                    list[idx] = { ...existing, title, icon, category, alarm, memo, subtasks: modalSubtasksBuffer };
-                    closeTaskModal();
-
-                    if (existing.recurringRuleId && timeChanged) {
-                        promptOrCommitTaskTimeChange(list[idx], startMin, dur);
+                const t = list.find(x => x.id === id);
+                if (t) {
+                    if (t.recurringRuleId && (t.startMin !== startMin || t.durationMin !== dur)) {
+                        const origStartMin = t.startMin;
+                        const origDurationMin = t.durationMin;
+                        const origCardTint = t.cardTint || '';
+                        const origIcon = t.icon || '';
+                        t.title = title;
+                        t.icon = icon;
+                        t.startMin = startMin;
+                        t.durationMin = dur;
+                        t.category = category;
+                        t.alarm = alarm;
+                        t.memo = memo;
+                        t.subtasks = modalSubtasksBuffer;
+                        closeTaskModal();
+                        renderTimelineAll();
+                        promptRecurringTimeChange({
+                            taskId: t.id,
+                            ruleId: t.recurringRuleId,
+                            dateStr: state.activeDate,
+                            origStartMin,
+                            origDurationMin,
+                            origCardTint,
+                            origIcon,
+                            newStartMin: startMin,
+                            newDurationMin: dur,
+                            newTitle: title,
+                            newCategory: category,
+                            newAlarm: alarm,
+                            newMemo: memo,
+                            newSubtasks: modalSubtasksBuffer,
+                            newIcon: icon
+                        });
                         return;
-                    } else {
-                        list[idx].startMin = startMin;
-                        list[idx].durationMin = dur;
                     }
+                    t.title = title;
+                    t.icon = icon;
+                    t.startMin = startMin;
+                    t.durationMin = dur;
+                    t.category = category;
+                    t.alarm = alarm;
+                    t.memo = memo;
+                    t.subtasks = modalSubtasksBuffer;
                 }
+                showToast('予定を更新しました');
             } else {
+                const newId = 'task-' + Date.now();
                 list.push({
-                    id: 'task-' + Date.now(),
+                    id: newId,
                     title,
                     icon,
                     startMin,
@@ -4128,13 +4244,12 @@ self.addEventListener('fetch', (event) => {
                     memo,
                     subtasks: modalSubtasksBuffer
                 });
+                state.selectedTaskId = newId;
+                showToast('新しい予定を追加しました');
             }
-
             closeTaskModal();
             saveState();
             renderTimelineAll();
-            if (state.activeTab === 'home') renderHomeSummary();
-            showToast('予定を保存しました');
         }
 
         function deleteCurrentModalTask() {
@@ -4143,29 +4258,28 @@ self.addEventListener('fetch', (event) => {
             if (!id) return;
 
             if (isLater) {
-                state.laterTasks = state.laterTasks.filter(t => t.id !== id);
+                state.laterTasks = state.laterTasks.filter(x => x.id !== id);
             } else {
                 const list = state.tasksByDate[state.activeDate] || [];
-                const target = list.find(t => t.id === id);
+                const target = list.find(x => x.id === id);
                 if (target && target.recurringRuleId) {
-                    const rule = state.recurringRules.find(r => r.id === target.recurringRuleId);
-                    if (rule) {
-                        if (!Array.isArray(rule.exceptions)) rule.exceptions = [];
-                        if (!rule.exceptions.includes(state.activeDate)) rule.exceptions.push(state.activeDate);
+                    const r = state.recurringRules.find(x => x.id === target.recurringRuleId);
+                    if (r) {
+                        r.exceptions = r.exceptions || [];
+                        if (!r.exceptions.includes(state.activeDate)) r.exceptions.push(state.activeDate);
                     }
                 }
-                state.tasksByDate[state.activeDate] = list.filter(t => t.id !== id);
+                state.tasksByDate[state.activeDate] = list.filter(x => x.id !== id);
+                if (state.selectedTaskId === id) state.selectedTaskId = null;
             }
-            if (state.selectedTaskId === id) state.selectedTaskId = null;
             closeTaskModal();
             saveState();
             renderTimelineAll();
-            if (state.activeTab === 'home') renderHomeSummary();
             showToast('予定を削除しました');
         }
 
         // =========================================================
-        // 14. 記録・分析タブ描画
+        // 15. 記録（RECORD / ANALYTICS）描画
         // =========================================================
         function setRecordChartPeriod(period) {
             state.recordPeriod = period;
@@ -4179,17 +4293,17 @@ self.addEventListener('fetch', (event) => {
             const tTotal = todayTasks.length;
             const tDone = todayTasks.filter(t => t.completed).length;
             const tRate = tTotal > 0 ? Math.round((tDone / tTotal) * 100) : 0;
-            const totalMins = todayTasks.reduce((acc, t) => acc + (t.durationMin || 0), 0);
+            const tMins = todayTasks.reduce((sum, t) => sum + (t.durationMin || 0), 0);
 
-            let allDone = 0;
+            let totalDoneAll = 0;
             Object.values(state.tasksByDate).forEach(arr => {
-                allDone += arr.filter(t => t.completed).length;
+                totalDoneAll += arr.filter(t => t.completed).length;
             });
 
             document.getElementById('rec-stat-today-rate').textContent = `${tRate}%`;
             document.getElementById('rec-stat-today-count').textContent = `${tDone} / ${tTotal}`;
-            document.getElementById('rec-stat-total-done').textContent = `${allDone}件`;
-            document.getElementById('rec-stat-today-hours').textContent = `${(totalMins / 60).toFixed(1)}h`;
+            document.getElementById('rec-stat-total-done').textContent = `${totalDoneAll}件`;
+            document.getElementById('rec-stat-today-hours').textContent = `${(tMins / 60).toFixed(1)}h`;
 
             ['day', 'week', 'month'].forEach(p => {
                 const btn = document.getElementById(`chart-period-${p}`);
@@ -4200,63 +4314,71 @@ self.addEventListener('fetch', (event) => {
 
             const chartEl = document.getElementById('record-bar-chart');
             const bars = [];
-            const now = new Date();
+            const baseDate = parseDateStr(today);
 
             if (state.recordPeriod === 'day') {
                 for (let i = 6; i >= 0; i--) {
-                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-                    const dStr = formatDateStr(d);
-                    const list = state.tasksByDate[dStr] || [];
-                    const cnt = list.filter(t => t.completed).length;
-                    bars.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, count: cnt });
+                    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - i);
+                    const ds = formatDateStr(d);
+                    const arr = state.tasksByDate[ds] || [];
+                    const done = arr.filter(t => t.completed).length;
+                    bars.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, val: done });
                 }
             } else if (state.recordPeriod === 'week') {
                 for (let w = 3; w >= 0; w--) {
                     let sum = 0;
-                    for (let i = 0; i < 7; i++) {
-                        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (w * 7 + i));
-                        const list = state.tasksByDate[formatDateStr(d)] || [];
-                        sum += list.filter(t => t.completed).length;
+                    for (let dOff = 0; dOff < 7; dOff++) {
+                        const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - (w * 7 + dOff));
+                        const arr = state.tasksByDate[formatDateStr(d)] || [];
+                        sum += arr.filter(t => t.completed).length;
                     }
-                    bars.push({ label: w === 0 ? '今週' : `${w}週前`, count: sum });
+                    bars.push({ label: w === 0 ? '今週' : `${w}週前`, val: sum });
                 }
             } else {
-                for (let m = 5; m >= 0; m--) {
-                    const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
-                    const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                for (let mOff = 5; mOff >= 0; mOff--) {
+                    const y = baseDate.getFullYear();
+                    const m = baseDate.getMonth() - mOff;
+                    const target = new Date(y, m, 1);
+                    const prefix = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
                     let sum = 0;
                     Object.keys(state.tasksByDate).forEach(k => {
-                        if (k.startsWith(prefix)) sum += state.tasksByDate[k].filter(t => t.completed).length;
+                        if (k.startsWith(prefix)) {
+                            sum += state.tasksByDate[k].filter(t => t.completed).length;
+                        }
                     });
-                    bars.push({ label: `${d.getMonth() + 1}月`, count: sum });
+                    bars.push({ label: `${target.getMonth() + 1}月`, val: sum });
                 }
             }
 
-            const maxVal = Math.max(4, ...bars.map(b => b.count));
+            const maxVal = Math.max(4, ...bars.map(b => b.val));
             chartEl.innerHTML = bars.map(b => {
-                const hPct = Math.round((b.count / maxVal) * 100);
+                const hPct = Math.round((b.val / maxVal) * 100);
                 return `
-                    <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                        <span class="text-[11px] font-mono font-bold text-[#0D1B2A]">${b.count}</span>
-                        <div class="w-full max-w-[30px] bg-[#0D1B2A] border-t-2 border-[#C5A059] rounded-t-md transition-all duration-500" style="height:${Math.max(4, hPct)}%"></div>
+                    <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                        <span class="text-[11px] font-mono font-bold text-[#0D1B2A]">${b.val}</span>
+                        <div class="w-full max-w-[30px] bg-[#0D1B2A] border-t-2 border-[#C5A059] rounded-t-md transition-all duration-300" style="height:${Math.max(4, hPct)}%;"></div>
                         <span class="text-[10px] font-bold text-[#415A77]">${b.label}</span>
                     </div>
                 `;
             }).join('');
 
             const catBox = document.getElementById('record-category-breakdown');
+            const totalMinsSafe = Math.max(1, tMins);
             catBox.innerHTML = Object.keys(state.categories).map(k => {
                 const cat = state.categories[k];
-                const mins = todayTasks.filter(t => t.category === k).reduce((acc, t) => acc + t.durationMin, 0);
-                const pct = totalMins > 0 ? Math.round((mins / totalMins) * 100) : 0;
+                const mins = todayTasks.filter(t => t.category === k).reduce((s, t) => s + (t.durationMin || 0), 0);
+                const pct = tMins > 0 ? Math.round((mins / totalMinsSafe) * 100) : 0;
                 return `
                     <div class="space-y-1">
                         <div class="flex items-center justify-between text-xs font-bold">
-                            <span class="flex items-center gap-2 text-[#0D1B2A]"><span class="w-2.5 h-2.5" style="background-color:${cat.barColor}"></span>${escapeHTML(cat.label)}</span>
+                            <span class="flex items-center gap-2 text-[#0D1B2A]">
+                                <span class="w-2.5 h-2.5 rounded-full" style="background-color:${cat.barColor}"></span>
+                                ${escapeHTML(cat.label)}
+                            </span>
                             <span class="font-mono text-[#415A77]">${(mins / 60).toFixed(1)}h (${pct}%)</span>
                         </div>
                         <div class="w-full h-2 bg-[#F8F9FB] border border-[#E2E6ED] rounded-full overflow-hidden">
-                            <div class="h-full transition-all duration-500" style="width:${pct}%; background-color:${cat.barColor}"></div>
+                            <div class="h-full rounded-full" style="width:${pct}%; background-color:${cat.barColor};"></div>
                         </div>
                     </div>
                 `;
@@ -4264,11 +4386,11 @@ self.addEventListener('fetch', (event) => {
         }
 
         // =========================================================
-        // 15. 設定タブ・階層ドリルダウンナビゲーション
+        // 16. 設定（iOS風2階層ドリルダウン）＆各種サブページ処理
         // =========================================================
         const SETTINGS_TITLES = {
             root: '設定',
-            pwa: 'PWA・ホーム画面追加',
+            pwa: 'PWA・ホーム画面追加ガイド',
             categories: 'カテゴリ名のカスタム設定',
             recurring: '繰り返しタスク管理',
             templates: 'テンプレート管理',
@@ -4278,29 +4400,29 @@ self.addEventListener('fetch', (event) => {
             guide: '操作ガイド'
         };
 
-        function openSettingsSubpage(pageKey) {
+        function openSettingsSubpage(subKey) {
             document.getElementById('settings-page-root').classList.add('hidden');
             ['pwa', 'categories', 'recurring', 'templates', 'calendar', 'alarms', 'backup', 'guide'].forEach(k => {
                 const el = document.getElementById(`settings-page-${k}`);
                 if (el) el.classList.add('hidden');
             });
 
-            const target = document.getElementById(`settings-page-${pageKey}`);
+            const target = document.getElementById(`settings-page-${subKey}`);
             if (target) target.classList.remove('hidden');
 
-            document.getElementById('settings-header-title').textContent = SETTINGS_TITLES[pageKey] || '設定';
-            const backBtn = document.getElementById('btn-settings-back');
-            backBtn.classList.remove('hidden');
-            backBtn.classList.add('flex');
+            document.getElementById('btn-settings-back').classList.remove('hidden');
+            document.getElementById('btn-settings-back').classList.add('inline-flex');
+            document.getElementById('settings-header-title').textContent = SETTINGS_TITLES[subKey] || '設定';
+            document.getElementById('settings-content-area').scrollTop = 0;
 
-            if (pageKey === 'pwa') {
-                const previewCanvas = document.getElementById('pwa-icon-preview-canvas');
-                if (previewCanvas) drawArtDecoAppIconToCanvas(previewCanvas, 96);
+            if (subKey === 'pwa') {
+                const prevCanvas = document.getElementById('pwa-icon-preview-canvas');
+                if (prevCanvas) drawArtDecoAppIconToCanvas(prevCanvas, 96);
             }
-            if (pageKey === 'categories') renderSettingsCategoriesForm();
-            if (pageKey === 'recurring') renderSettingsRecurringList();
-            if (pageKey === 'templates') renderSettingsTemplatesList();
-            if (pageKey === 'alarms') {
+            if (subKey === 'categories') renderCategoriesSettingsForm();
+            if (subKey === 'recurring') renderRecurringSettingsList();
+            if (subKey === 'templates') renderTemplatesSettingsList();
+            if (subKey === 'alarms') {
                 document.getElementById('setting-alarm-enabled').checked = state.alarmEnabled;
                 document.getElementById('setting-alarm-tone').value = state.alarmTone || 'chime';
             }
@@ -4312,35 +4434,32 @@ self.addEventListener('fetch', (event) => {
                 if (el) el.classList.add('hidden');
             });
             document.getElementById('settings-page-root').classList.remove('hidden');
+            document.getElementById('btn-settings-back').classList.add('hidden');
+            document.getElementById('btn-settings-back').classList.remove('inline-flex');
             document.getElementById('settings-header-title').textContent = '設定';
-            const backBtn = document.getElementById('btn-settings-back');
-            backBtn.classList.add('hidden');
-            backBtn.classList.remove('flex');
         }
 
-        // 15A. カテゴリ追加・削除・カラー編集
-        function renderSettingsCategoriesForm() {
-            const container = document.getElementById('settings-categories-form');
+        // --- カテゴリ設定（追加・削除・リッチパレット変更） ---
+        function renderCategoriesSettingsForm() {
+            const box = document.getElementById('settings-categories-form');
             const keys = Object.keys(state.categories);
-            container.innerHTML = keys.map(k => {
+            box.innerHTML = keys.map(k => {
                 const cat = state.categories[k];
-                const swatchesHtml = JEWEL_PALETTE.map(p => {
-                    const selected = cat.barColor.toLowerCase() === p.hex.toLowerCase();
-                    return `<button type="button" onclick="selectCategoryJewelColor('${k}', '${p.hex}')" title="${p.name}"
-                        class="w-6 h-6 rounded-full border-2 transition-transform ${selected ? 'border-[#0D1B2A] scale-110 ring-2 ring-[#C5A059]/60' : 'border-white shadow-2xs'}"
-                        style="background-color:${p.hex};"></button>`;
+                const swatchHtml = JEWEL_PALETTE.map(p => {
+                    const active = cat.barColor.toLowerCase() === p.hex.toLowerCase();
+                    return `<button type="button" onclick="selectCategoryJewelColor('${k}', '${p.hex}')" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'border-[#0D1B2A] scale-110' : 'border-transparent opacity-80 hover:opacity-100'}" style="background-color:${p.hex}" title="${p.name}"></button>`;
                 }).join('');
 
                 return `
-                    <div class="deco-surface rounded-xl p-3 space-y-2.5">
+                    <div class="deco-surface rounded-xl p-3.5 space-y-2.5">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-7 shrink-0 rounded-xs" style="background-color:${cat.barColor}"></span>
-                            <input type="text" id="cat-label-input-${k}" value="${escapeHTML(cat.label)}" placeholder="カテゴリ名" class="flex-1 min-w-0 rounded-lg border border-[#E2E6ED] px-3 py-1.5 text-sm font-bold text-[#0D1B2A]">
-                            ${keys.length > 1 ? `<button type="button" onclick="deleteCustomCategory('${k}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-[#DC2626] text-xs font-bold shrink-0">削除</button>` : ''}
+                            <span id="cat-preview-dot-${k}" class="w-4 h-4 rounded-full shrink-0" style="background-color:${cat.barColor}"></span>
+                            <input type="text" id="cat-label-input-${k}" value="${escapeHTML(cat.label)}" class="flex-1 min-w-0 rounded-lg border border-[#E2E6ED] px-3 py-1.5 text-sm font-bold text-[#0D1B2A]">
+                            ${keys.length > 1 ? `<button type="button" onclick="deleteCustomCategory('${k}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-bold text-[#DC2626] shrink-0">削除</button>` : ''}
                         </div>
-                        <div class="flex items-center justify-between gap-1.5 pt-0.5">
-                            <span class="text-[11px] font-bold text-[#415A77]">カラー:</span>
-                            <div class="flex items-center gap-1.5 flex-wrap">${swatchesHtml}</div>
+                        <div class="flex items-center justify-between gap-1 pt-1 border-t border-[#E2E6ED]/70">
+                            <span class="text-[10px] font-bold text-[#415A77]">ジュエルカラー:</span>
+                            <div class="flex items-center gap-1.5 flex-wrap">${swatchHtml}</div>
                         </div>
                     </div>
                 `;
@@ -4349,207 +4468,182 @@ self.addEventListener('fetch', (event) => {
 
         function selectCategoryJewelColor(catKey, hex) {
             if (!state.categories[catKey]) return;
-            const inp = document.getElementById(`cat-label-input-${catKey}`);
-            if (inp && inp.value.trim()) state.categories[catKey].label = inp.value.trim();
             state.categories[catKey].barColor = hex;
-            renderSettingsCategoriesForm();
+            renderCategoriesSettingsForm();
         }
 
         function addNewCustomCategory() {
+            const keys = Object.keys(state.categories);
+            const nextPalette = JEWEL_PALETTE[keys.length % JEWEL_PALETTE.length];
             const newKey = 'cat_' + Date.now();
-            const colorIdx = Object.keys(state.categories).length % JEWEL_PALETTE.length;
             state.categories[newKey] = {
-                label: '新規カテゴリ',
-                barColor: JEWEL_PALETTE[colorIdx].hex
+                label: `新規カテゴリ ${keys.length + 1}`,
+                barColor: nextPalette.hex
             };
             saveState();
-            renderSettingsCategoriesForm();
+            renderCategoriesSettingsForm();
             showToast('新しいカテゴリを追加しました');
         }
 
         function deleteCustomCategory(catKey) {
             const keys = Object.keys(state.categories);
             if (keys.length <= 1) {
-                showToast('最低1つのカテゴリが必要です', 'error');
+                showToast('カテゴリは最低1つ必要です', 'error');
                 return;
             }
-            const fallbackKey = keys.find(k => k !== catKey);
+            const fallbackKey = keys.find(k => k !== catKey) || getFirstCategoryKey();
             delete state.categories[catKey];
 
-            Object.values(state.tasksByDate).forEach(list => {
-                list.forEach(t => { if (t.category === catKey) t.category = fallbackKey; });
+            Object.values(state.tasksByDate).forEach(arr => {
+                arr.forEach(t => { if (t.category === catKey) t.category = fallbackKey; });
             });
-            state.laterTasks.forEach(t => { if (t.category === catKey) t.category = fallbackKey; });
+            state.laterTasks.forEach(lt => { if (lt.category === catKey) lt.category = fallbackKey; });
             state.recurringRules.forEach(r => { if (r.category === catKey) r.category = fallbackKey; });
+            state.customTemplates.forEach(tpl => {
+                (tpl.items || []).forEach(it => { if (it.category === catKey) it.category = fallbackKey; });
+            });
 
             if (state.categoryFilter === catKey) state.categoryFilter = 'all';
             saveState();
-            renderSettingsCategoriesForm();
+            renderCategoriesSettingsForm();
             showToast('カテゴリを削除しました');
         }
 
         function saveCategoryCustomizations() {
             Object.keys(state.categories).forEach(k => {
-                const inp = document.getElementById(`cat-label-input-${k}`);
-                if (inp && inp.value.trim()) state.categories[k].label = inp.value.trim();
+                const val = document.getElementById(`cat-label-input-${k}`)?.value.trim();
+                if (val) state.categories[k].label = val;
             });
             saveState();
             showToast('カテゴリ設定を保存しました');
         }
 
-        // 15B. 繰り返しタスク管理（フォルダ折りたたみ＆カード色味設定）
-        const RECURRING_FOLDER_GROUPS = [
+        // --- 繰り返しタスク管理（フォルダ折りたたみ＆カード色味対応） ---
+        const RECURRING_FOLDER_META = [
             { key: 'daily', label: '毎日ルーティン' },
-            { key: 'weekday', label: '平日（月〜金）ルーティン' },
-            { key: 'weekend', label: '週末（土日）ルーティン' },
-            { key: 'custom', label: '曜日指定ルーティン' }
+            { key: 'weekday', label: '平日（月〜金）' },
+            { key: 'weekend', label: '週末（土日）' },
+            { key: 'custom', label: '曜日指定' }
         ];
 
-        function toggleRecurringFolder(folderKey) {
-            state.expandedRecurringFolders[folderKey] = !state.expandedRecurringFolders[folderKey];
+        function toggleRecurringFolder(patternKey) {
+            state.expandedRecurringFolders[patternKey] = !state.expandedRecurringFolders[patternKey];
             saveState();
-            renderSettingsRecurringList();
+            renderRecurringSettingsList();
         }
 
         function renderRecurringTintSwatches(selectedTint) {
-            const box = document.getElementById('rec-tint-swatches');
+            const container = document.getElementById('rec-tint-swatches');
             const labelEl = document.getElementById('rec-tint-name-label');
-            if (!box) return;
-            const current = RECURRING_TINTS[selectedTint] ? selectedTint : 'champagne';
-            if (labelEl) labelEl.textContent = RECURRING_TINTS[current].name;
+            const activeTint = RECURRING_TINTS[selectedTint] ? selectedTint : 'champagne';
+            document.getElementById('edit-rec-tint').value = activeTint;
+            if (labelEl) labelEl.textContent = RECURRING_TINTS[activeTint].name;
 
-            box.innerHTML = Object.keys(RECURRING_TINTS).map(key => {
-                const t = RECURRING_TINTS[key];
-                const isSel = key === current;
+            container.innerHTML = Object.keys(RECURRING_TINTS).map(tKey => {
+                const t = RECURRING_TINTS[tKey];
+                const isSel = tKey === activeTint;
                 return `
-                    <button type="button" onclick="selectRecurringCardTint('${key}')" title="${t.name}"
+                    <button type="button" onclick="renderRecurringTintSwatches('${tKey}')"
+                            class="h-8 rounded-lg border-2 flex items-center justify-center transition-transform ${isSel ? 'border-[#0D1B2A] scale-105 shadow-xs' : 'border-transparent opacity-85 hover:opacity-100'}"
                             style="background-color:${t.swatch}; border-color:${isSel ? '#0D1B2A' : t.border};"
-                            class="h-8 rounded-lg border-2 flex items-center justify-center transition-transform ${isSel ? 'scale-105 ring-2 ring-[#C5A059]/60' : ''}">
-                        ${isSel ? '<svg class="w-4 h-4 text-[#0D1B2A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                            title="${t.name}">
+                        ${isSel ? '<span class="w-2 h-2 rotate-45 bg-[#0D1B2A]"></span>' : ''}
                     </button>
                 `;
             }).join('');
         }
 
-        function selectRecurringCardTint(tintKey) {
-            document.getElementById('edit-rec-tint').value = tintKey;
-            renderRecurringTintSwatches(tintKey);
-        }
-
-        function renderSettingsRecurringList() {
-            const container = document.getElementById('settings-recurring-list');
+        function renderRecurringSettingsList() {
+            const box = document.getElementById('settings-recurring-list');
             if (state.recurringRules.length === 0) {
-                container.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">繰り返しタスクはまだ登録されていません</div>`;
+                box.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">繰り返しタスクはまだ登録されていません</div>`;
                 return;
             }
             const wdNames = ['日', '月', '火', '水', '木', '金', '土'];
 
-            container.innerHTML = RECURRING_FOLDER_GROUPS.map(grp => {
-                const rules = state.recurringRules.filter(r => r.pattern === grp.key);
-                if (rules.length === 0) return '';
-                const isExpanded = state.expandedRecurringFolders[grp.key] !== false;
+            box.innerHTML = RECURRING_FOLDER_META.map(folder => {
+                const rulesInFolder = state.recurringRules.filter(r => r.pattern === folder.key);
+                const isOpen = Boolean(state.expandedRecurringFolders[folder.key]);
 
-                const itemsHtml = isExpanded ? `
-                    <div class="px-3.5 pb-3.5 pt-2 border-t border-[#E2E6ED] bg-[#F8F9FB]/65 space-y-2">
-                        ${rules.map(r => {
-                            const cat = state.categories[r.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8' };
-                            const tint = RECURRING_TINTS[r.cardTint || 'champagne'] || RECURRING_TINTS.champagne;
-                            const endMin = r.startMin + r.durationMin;
-                            const subInfo = r.pattern === 'custom'
-                                ? `(${(r.weekdays || []).map(d => wdNames[d]).join('・')})`
-                                : '';
-                            const iconPart = (r.icon && ICON_MAP[r.icon])
-                                ? `<span class="w-6 h-6 rounded-md bg-white border border-[#E2E6ED] text-[#0D1B2A] flex items-center justify-center shrink-0">${renderCustomIconSvg(r.icon, 'w-3.5 h-3.5')}</span>`
-                                : '';
+                const itemsHtml = rulesInFolder.length === 0
+                    ? `<p class="text-[11px] text-[#415A77] py-2 px-1">このフォルダに予定はありません</p>`
+                    : rulesInFolder.map(r => {
+                        const cat = state.categories[r.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8', label: '' };
+                        const tint = RECURRING_TINTS[r.cardTint || 'champagne'] || RECURRING_TINTS.champagne;
+                        const endMin = r.startMin + r.durationMin;
+                        const subLabel = r.pattern === 'custom'
+                            ? `毎週 ${(r.weekdays || []).map(w => wdNames[w]).join('・')}`
+                            : folder.label;
+                        const iconHtml = (r.icon && ICON_MAP[r.icon])
+                            ? `<span class="w-6 h-6 rounded-lg bg-white border border-[#E2E6ED] text-[#0D1B2A] flex items-center justify-center shrink-0">${renderCustomIconSvg(r.icon, 'w-3.5 h-3.5')}</span>`
+                            : '';
 
-                            return `
-                                <div style="border-left: 4px solid ${cat.barColor}; background-color:${tint.bg};" class="rounded-xl p-3 border border-[#E2E6ED] flex items-center justify-between gap-2">
-                                    <div onclick="openRecurringModal('${r.id}')" class="min-w-0 flex-1 cursor-pointer flex items-center gap-2.5">
-                                        ${iconPart}
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-extrabold text-[#0D1B2A] truncate">${escapeHTML(r.title)}</p>
-                                            <p class="text-[11px] font-mono font-bold text-[#415A77] mt-0.5">
-                                                ${formatMinutesToHHMM(r.startMin)}〜${formatMinutesToHHMM(endMin)}（${r.durationMin}分） ${subInfo}
-                                            </p>
-                                        </div>
+                        return `
+                            <div class="rounded-xl p-3 border flex items-center justify-between gap-2.5" style="background-color:${tint.bg}; border-color:${tint.border}; border-left:4px solid ${cat.barColor};">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        ${iconHtml}
+                                        <p class="text-xs font-extrabold text-[#0D1B2A] truncate">${escapeHTML(r.title)}</p>
                                     </div>
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleRecurringRuleActive('${r.id}', this.checked)" class="w-4 h-4 accent-[#0D1B2A]" title="有効/無効">
-                                        <button type="button" onclick="openRecurringModal('${r.id}')" class="px-2 py-1 rounded-lg bg-white border border-[#E2E6ED] text-[11px] font-bold text-[#0D1B2A]">編集</button>
-                                    </div>
+                                    <p class="text-[11px] font-mono font-bold text-[#415A77] mt-1">
+                                        ${formatMinutesToHHMM(r.startMin)}〜${formatMinutesToHHMM(endMin)}（${r.durationMin}分） · ${escapeHTML(subLabel)}
+                                    </p>
                                 </div>
-                            `;
-                        }).join('')}
-                    </div>
-                ` : '';
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="openRecurringModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E6ED] hover:border-[#0D1B2A] text-[11px] font-bold text-[#0D1B2A] whitespace-nowrap">編集</button>
+                                    <input type="checkbox" ${r.active ? 'checked' : ''} onchange="toggleRecurringRule('${r.id}', this.checked)" class="w-4 h-4 accent-[#0D1B2A]">
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
 
                 return `
                     <div class="deco-surface rounded-2xl overflow-hidden">
-                        <div onclick="toggleRecurringFolder('${grp.key}')" class="p-3.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[#F8F9FB]">
+                        <div onclick="toggleRecurringFolder('${folder.key}')" class="px-4 py-3 bg-white flex items-center justify-between cursor-pointer select-none hover:bg-[#F8F9FB]">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 text-[#C5A059] transition-transform shrink-0 ${isExpanded ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
-                                <span class="text-sm font-extrabold text-[#0D1B2A] truncate">${grp.label}</span>
-                                <span class="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E2E6ED] text-[11px] font-mono font-bold text-[#415A77] shrink-0">${rules.length}件</span>
+                                <svg class="w-4 h-4 text-[#C5A059] transition-transform shrink-0 ${isOpen ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                                <span class="text-sm font-extrabold text-[#0D1B2A] truncate">${escapeHTML(folder.label)}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#F8F9FB] border border-[#E2E6ED] text-[11px] font-mono font-bold text-[#415A77]">${rulesInFolder.length}件</span>
                             </div>
                         </div>
-                        ${itemsHtml}
+                        ${isOpen ? `<div class="px-3.5 pb-3.5 pt-2 bg-[#F8F9FB] border-t border-[#E2E6ED] space-y-2">${itemsHtml}</div>` : ''}
                     </div>
                 `;
             }).join('');
         }
 
-        function toggleRecurringRuleActive(ruleId, isActive) {
-            const rule = state.recurringRules.find(r => r.id === ruleId);
-            if (!rule) return;
-            rule.active = isActive;
-            if (!isActive) {
-                Object.keys(state.tasksByDate).forEach(dStr => {
-                    state.tasksByDate[dStr] = state.tasksByDate[dStr].filter(t => t.recurringRuleId !== ruleId);
-                });
-            } else {
-                applyRecurringRulesToDate(state.activeDate);
-            }
+        function toggleRecurringRule(ruleId, active) {
+            const r = state.recurringRules.find(x => x.id === ruleId);
+            if (r) r.active = active;
+            applyRecurringRulesToDate(state.activeDate);
             saveState();
-            showToast(isActive ? '繰り返しを有効にしました' : '繰り返しを停止しました');
+            showToast(active ? '繰り返しを有効にしました' : '繰り返しを停止しました');
         }
 
         function openRecurringModal(ruleId = '') {
-            populateCategorySelectOptions('edit-rec-category', getFirstCategoryKey());
-            document.querySelectorAll('.rec-wd-input').forEach(cb => cb.checked = false);
-
-            if (ruleId) {
-                const r = state.recurringRules.find(item => item.id === ruleId);
-                if (!r) return;
-                document.getElementById('rec-modal-heading').textContent = '繰り返しタスク編集';
-                document.getElementById('edit-rec-id').value = r.id;
-                document.getElementById('edit-rec-title').value = r.title;
-                setFormIconPreview('rec', r.icon || '');
-                document.getElementById('edit-rec-tint').value = r.cardTint || 'champagne';
-                renderRecurringTintSwatches(r.cardTint || 'champagne');
-                document.getElementById('edit-rec-start').value = formatMinutesToHHMM(r.startMin);
-                document.getElementById('edit-rec-dur').value = String(r.durationMin);
-                document.getElementById('edit-rec-category').value = r.category;
-                document.getElementById('edit-rec-pattern').value = r.pattern;
-                if (Array.isArray(r.weekdays)) {
-                    document.querySelectorAll('.rec-wd-input').forEach(cb => {
-                        cb.checked = r.weekdays.includes(Number(cb.value));
-                    });
-                }
-                document.getElementById('btn-delete-rec').classList.remove('hidden');
-            } else {
-                document.getElementById('rec-modal-heading').textContent = '繰り返しタスク作成';
-                document.getElementById('edit-rec-id').value = '';
-                document.getElementById('edit-rec-title').value = '';
-                setFormIconPreview('rec', '');
-                document.getElementById('edit-rec-tint').value = 'champagne';
-                renderRecurringTintSwatches('champagne');
-                document.getElementById('edit-rec-start').value = '08:00';
-                document.getElementById('edit-rec-dur').value = '30';
-                document.getElementById('edit-rec-pattern').value = 'daily';
-                document.getElementById('btn-delete-rec').classList.add('hidden');
-            }
-            toggleRecWeekdaysBox();
+            const existing = ruleId ? state.recurringRules.find(r => r.id === ruleId) : null;
+            document.getElementById('rec-modal-heading').textContent = existing ? '繰り返しタスク編集' : '繰り返しタスク作成';
+            document.getElementById('edit-rec-id').value = existing ? existing.id : '';
+            document.getElementById('edit-rec-title').value = existing ? existing.title : '';
+            setFormIconValue('rec', existing ? (existing.icon || '') : '');
+            renderRecurringTintSwatches(existing ? (existing.cardTint || 'champagne') : 'champagne');
+            document.getElementById('edit-rec-start').value = existing ? formatMinutesToHHMM(existing.startMin) : '08:00';
+            document.getElementById('edit-rec-end').value = existing ? formatMinutesToHHMM(existing.startMin + existing.durationMin) : '08:30';
+            document.getElementById('edit-rec-dur').value = existing ? String(existing.durationMin) : '30';
             setFormEndMode('rec', 'duration');
+            populateCategorySelect('edit-rec-category', existing ? existing.category : getFirstCategoryKey());
+            document.getElementById('edit-rec-pattern').value = existing ? existing.pattern : 'daily';
+
+            document.querySelectorAll('.rec-wd-input').forEach(cb => {
+                const w = Number(cb.value);
+                cb.checked = existing && Array.isArray(existing.weekdays) ? existing.weekdays.includes(w) : false;
+            });
+            toggleRecWeekdaysBox();
+
+            const delBtn = document.getElementById('btn-delete-rec');
+            if (existing) delBtn.classList.remove('hidden');
+            else delBtn.classList.add('hidden');
+
             document.getElementById('recurring-modal').classList.remove('hidden');
         }
 
@@ -4569,28 +4663,41 @@ self.addEventListener('fetch', (event) => {
             const id = document.getElementById('edit-rec-id').value;
             const title = document.getElementById('edit-rec-title').value.trim();
             if (!title) return;
-
             const icon = document.getElementById('edit-rec-icon').value || '';
             const cardTint = document.getElementById('edit-rec-tint').value || 'champagne';
+            syncFormTime('rec');
             const startMin = parseHHMMToMinutes(document.getElementById('edit-rec-start').value);
-            const durationMin = Math.max(5, Math.min(720, parseInt(document.getElementById('edit-rec-dur').value, 10) || 30));
+            const dur = Math.max(5, parseInt(document.getElementById('edit-rec-dur').value, 10) || 30);
             const category = document.getElementById('edit-rec-category').value;
             const pattern = document.getElementById('edit-rec-pattern').value;
             const weekdays = Array.from(document.querySelectorAll('.rec-wd-input:checked')).map(cb => Number(cb.value));
 
-            if (pattern === 'custom' && weekdays.length === 0) {
-                showToast('曜日を1つ以上選択してください', 'error');
-                return;
-            }
-
             if (id) {
-                const idx = state.recurringRules.findIndex(r => r.id === id);
-                if (idx !== -1) {
-                    state.recurringRules[idx] = { ...state.recurringRules[idx], title, icon, cardTint, startMin, durationMin, category, pattern, weekdays };
+                const r = state.recurringRules.find(x => x.id === id);
+                if (r) {
+                    r.title = title;
+                    r.icon = icon;
+                    r.cardTint = cardTint;
+                    r.startMin = startMin;
+                    r.durationMin = dur;
+                    r.category = category;
+                    r.pattern = pattern;
+                    r.weekdays = weekdays;
                 }
-                Object.keys(state.tasksByDate).forEach(dStr => {
-                    state.tasksByDate[dStr] = state.tasksByDate[dStr].filter(t => t.recurringRuleId !== id);
+                Object.values(state.tasksByDate).forEach(arr => {
+                    arr.forEach(inst => {
+                        if (inst.recurringRuleId === id && !inst.completed) {
+                            inst.title = title;
+                            inst.icon = icon;
+                            inst.cardTint = cardTint;
+                            inst.startMin = startMin;
+                            inst.durationMin = dur;
+                            inst.category = category;
+                        }
+                    });
                 });
+                state.expandedRecurringFolders[pattern] = true;
+                showToast('繰り返しタスクを更新しました');
             } else {
                 state.recurringRules.push({
                     id: 'rec-' + Date.now(),
@@ -4598,7 +4705,7 @@ self.addEventListener('fetch', (event) => {
                     icon,
                     cardTint,
                     startMin,
-                    durationMin,
+                    durationMin: dur,
                     category,
                     pattern,
                     weekdays,
@@ -4606,106 +4713,100 @@ self.addEventListener('fetch', (event) => {
                     alarm: true,
                     exceptions: []
                 });
+                state.expandedRecurringFolders[pattern] = true;
+                showToast('繰り返しタスクを作成しました');
             }
 
-            state.expandedRecurringFolders[pattern] = true;
             applyRecurringRulesToDate(state.activeDate);
             closeRecurringModal();
             saveState();
-            renderSettingsRecurringList();
-            showToast('繰り返しタスクを保存しました');
+            renderRecurringSettingsList();
         }
 
         function deleteCurrentRecurringModal() {
             const id = document.getElementById('edit-rec-id').value;
             if (!id) return;
-            state.recurringRules = state.recurringRules.filter(r => r.id !== id);
-            Object.keys(state.tasksByDate).forEach(dStr => {
-                state.tasksByDate[dStr] = state.tasksByDate[dStr].filter(t => t.recurringRuleId !== id);
-            });
+            state.recurringRules = state.recurringRules.filter(x => x.id !== id);
             closeRecurringModal();
             saveState();
-            renderSettingsRecurringList();
+            renderRecurringSettingsList();
             showToast('繰り返しタスクを削除しました');
         }
 
-        // 15C. テンプレート管理
+        // --- テンプレート管理（フォルダ折りたたみ＆一括/個別登録対応） ---
+        let tplBufferItems = [];
+
         function toggleTemplateFolder(tplId) {
             state.expandedTemplateFolders[tplId] = !state.expandedTemplateFolders[tplId];
             saveState();
-            renderSettingsTemplatesList();
+            renderTemplatesSettingsList();
         }
 
-        function renderSettingsTemplatesList() {
-            const container = document.getElementById('settings-templates-list');
+        function renderTemplatesSettingsList() {
+            const box = document.getElementById('settings-templates-list');
             if (state.customTemplates.length === 0) {
-                container.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">テンプレートフォルダはまだありません</div>`;
+                box.innerHTML = `<div class="deco-surface rounded-2xl p-6 text-center text-xs text-[#415A77]">テンプレートはまだありません</div>`;
                 return;
             }
-            container.innerHTML = state.customTemplates.map(tpl => {
-                const isExpanded = Boolean(state.expandedTemplateFolders[tpl.id]);
-                const sortedItems = [...tpl.items].sort((a, b) => a.startMin - b.startMin);
+            box.innerHTML = state.customTemplates.map(tpl => {
+                const isOpen = Boolean(state.expandedTemplateFolders[tpl.id]);
+                const items = tpl.items || [];
 
-                const itemsListHtml = isExpanded ? `
-                    <div class="px-4 pb-3.5 pt-2.5 border-t border-[#E2E6ED] bg-[#F8F9FB]/60 space-y-2">
-                        ${sortedItems.map((it, idx) => {
-                            const cat = state.categories[it.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8', label: '' };
-                            const endMin = it.startMin + it.durationMin;
-                            const iconPart = (it.icon && ICON_MAP[it.icon])
-                                ? `<span class="text-[#0D1B2A] shrink-0">${renderCustomIconSvg(it.icon, 'w-3.5 h-3.5')}</span>`
-                                : '';
-                            return `
-                                <div style="border-left: 3.5px solid ${cat.barColor};" class="bg-white rounded-xl px-3 py-2 border border-[#E2E6ED] flex items-center justify-between gap-2">
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-1.5 min-w-0">
-                                            ${iconPart}
-                                            <p class="text-xs font-bold text-[#0D1B2A] truncate">${escapeHTML(it.title)}</p>
-                                        </div>
-                                        <p class="text-[11px] font-mono font-bold text-[#415A77] mt-0.5">
-                                            ${formatMinutesToHHMM(it.startMin)} 〜 ${formatMinutesToHHMM(endMin)}（${it.durationMin}分）
-                                        </p>
+                const itemsRowsHtml = items.length === 0
+                    ? `<p class="text-[11px] text-[#415A77] py-2">このフォルダには予定がありません</p>`
+                    : items.map((it, idx) => {
+                        const cat = state.categories[it.category] || Object.values(state.categories)[0] || { barColor: '#1D4ED8', label: '' };
+                        const endMin = it.startMin + it.durationMin;
+                        const iconHtml = (it.icon && ICON_MAP[it.icon])
+                            ? `<span class="text-[#0D1B2A] shrink-0">${renderCustomIconSvg(it.icon, 'w-3.5 h-3.5')}</span>`
+                            : '';
+                        return `
+                            <div class="bg-white rounded-xl p-2.5 border border-[#E2E6ED] flex items-center justify-between gap-2" style="border-left: 3.5px solid ${cat.barColor};">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        ${iconHtml}
+                                        <p class="text-xs font-bold text-[#0D1B2A] truncate">${escapeHTML(it.title)}</p>
                                     </div>
-                                    <button type="button" onclick="applySingleTemplateItemToActiveDay('${tpl.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#0D1B2A] text-white border border-[#C5A059]/60 text-[11px] font-bold shrink-0 active:opacity-80 whitespace-nowrap">
-                                        個別登録
-                                    </button>
+                                    <p class="text-[11px] font-mono font-bold text-[#415A77] mt-0.5">
+                                        ${formatMinutesToHHMM(it.startMin)}〜${formatMinutesToHHMM(endMin)}（${it.durationMin}分）
+                                    </p>
                                 </div>
-                            `;
-                        }).join('')}
-                    </div>
-                ` : '';
+                                <button type="button" onclick="applySingleTemplateItemToTimeline('${tpl.id}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-[11px] font-extrabold shrink-0 whitespace-nowrap">
+                                    ＋ 個別登録
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
 
                 return `
                     <div class="deco-surface rounded-2xl overflow-hidden">
-                        <div onclick="toggleTemplateFolder('${tpl.id}')" class="p-4 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[#F8F9FB]">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 text-[#C5A059] transition-transform shrink-0 ${isExpanded ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        <div onclick="toggleTemplateFolder('${tpl.id}')" class="p-3.5 bg-white flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[#F8F9FB]">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <svg class="w-4 h-4 text-[#C5A059] transition-transform shrink-0 ${isOpen ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                                 <div class="min-w-0">
-                                    <h4 class="text-sm font-extrabold text-[#0D1B2A] truncate">${escapeHTML(tpl.name)}</h4>
-                                    <p class="text-[11px] text-[#415A77] mt-0.5">${tpl.items.length}件の予定セット</p>
+                                    <p class="text-sm font-extrabold text-[#0D1B2A] truncate">${escapeHTML(tpl.name)}</p>
+                                    <p class="text-[11px] font-bold text-[#415A77]">${items.length}件の予定セット</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                                <button type="button" onclick="applyTemplateToActiveDay('${tpl.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-[11px] font-bold whitespace-nowrap">一括反映</button>
-                                <button type="button" onclick="openTemplateModal('${tpl.id}')" class="px-2 py-1.5 rounded-lg bg-[#F8F9FB] border border-[#E2E6ED] text-[11px] font-bold text-[#0D1B2A] whitespace-nowrap">編集</button>
-                                <button type="button" onclick="deleteTemplate('${tpl.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 text-[#DC2626] text-[11px] font-bold whitespace-nowrap">削除</button>
+                                <button type="button" onclick="applyCustomTemplateToTimeline('${tpl.id}')" class="px-3 py-1.5 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-[11px] font-bold whitespace-nowrap">一括登録</button>
+                                <button type="button" onclick="openTemplateModal('${tpl.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] text-[11px] font-bold text-[#0D1B2A] whitespace-nowrap">編集</button>
+                                <button type="button" onclick="deleteCustomTemplate('${tpl.id}')" class="text-xs font-bold text-[#DC2626] px-1.5">削除</button>
                             </div>
                         </div>
-                        ${itemsListHtml}
+                        ${isOpen ? `<div class="px-3.5 pb-3.5 pt-2.5 bg-[#F8F9FB] border-t border-[#E2E6ED] space-y-2">${itemsRowsHtml}</div>` : ''}
                     </div>
                 `;
             }).join('');
         }
 
-        function applySingleTemplateItemToActiveDay(tplId, sortedIdx) {
+        function applySingleTemplateItemToTimeline(tplId, itemIdx) {
             const tpl = state.customTemplates.find(t => t.id === tplId);
-            if (!tpl) return;
-            const sortedItems = [...tpl.items].sort((a, b) => a.startMin - b.startMin);
-            const it = sortedItems[sortedIdx];
-            if (!it) return;
-
+            if (!tpl || !tpl.items || !tpl.items[itemIdx]) return;
+            const it = tpl.items[itemIdx];
             ensureDayInitialized(state.activeDate);
             state.tasksByDate[state.activeDate].push({
-                id: 'tpl-single-' + Date.now(),
+                id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 title: it.title,
                 icon: it.icon || '',
                 startMin: it.startMin,
@@ -4713,20 +4814,106 @@ self.addEventListener('fetch', (event) => {
                 category: state.categories[it.category] ? it.category : getFirstCategoryKey(),
                 completed: false,
                 alarm: true,
-                memo: `テンプレート「${tpl.name}」より`,
+                memo: `テンプレート: ${tpl.name}`,
                 subtasks: []
             });
             saveState();
             showToast(`「${it.title}」(${formatMinutesToHHMM(it.startMin)}〜${formatMinutesToHHMM(it.startMin + it.durationMin)}) を登録しました`);
         }
 
-        function applyTemplateToActiveDay(tplId) {
+        function openTemplateModal(tplId = '') {
+            const existing = tplId ? state.customTemplates.find(t => t.id === tplId) : null;
+            document.getElementById('tpl-modal-heading').textContent = existing ? 'テンプレート編集' : 'テンプレート作成';
+            document.getElementById('edit-tpl-id').value = existing ? existing.id : '';
+            document.getElementById('edit-tpl-name').value = existing ? existing.name : '';
+            tplBufferItems = existing ? JSON.parse(JSON.stringify(existing.items || [])) : [];
+
+            document.getElementById('tpl-item-title').value = '';
+            setFormIconValue('tpl', '');
+            document.getElementById('edit-tpl-start').value = '09:00';
+            document.getElementById('edit-tpl-dur').value = '30';
+            setFormEndMode('tpl', 'duration');
+            populateCategorySelect('tpl-item-category', getFirstCategoryKey());
+            renderTplBufferList();
+            document.getElementById('template-modal').classList.remove('hidden');
+        }
+
+        function closeTemplateModal() {
+            document.getElementById('template-modal').classList.add('hidden');
+        }
+
+        function addTemplateBufferItem() {
+            const title = document.getElementById('tpl-item-title').value.trim();
+            if (!title) return;
+            const icon = document.getElementById('tpl-item-icon').value || '';
+            syncFormTime('tpl');
+            const startMin = parseHHMMToMinutes(document.getElementById('edit-tpl-start').value);
+            const durationMin = Math.max(5, parseInt(document.getElementById('edit-tpl-dur').value, 10) || 30);
+            const category = document.getElementById('tpl-item-category').value;
+
+            tplBufferItems.push({ title, icon, startMin, durationMin, category });
+            document.getElementById('tpl-item-title').value = '';
+            setFormIconValue('tpl', '');
+            document.getElementById('edit-tpl-start').value = formatMinutesToHHMM(Math.min(23 * 60 + 30, startMin + durationMin));
+            syncFormTime('tpl');
+            renderTplBufferList();
+        }
+
+        function renderTplBufferList() {
+            const box = document.getElementById('tpl-buffer-list');
+            if (tplBufferItems.length === 0) {
+                box.innerHTML = `<p class="text-[11px] text-[#415A77]">上のフォームから予定を追加してください</p>`;
+                return;
+            }
+            box.innerHTML = tplBufferItems.map((it, idx) => {
+                const iconHtml = (it.icon && ICON_MAP[it.icon])
+                    ? `<span class="text-[#0D1B2A] shrink-0">${renderCustomIconSvg(it.icon, 'w-3.5 h-3.5')}</span>`
+                    : '';
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED] text-xs">
+                        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                            ${iconHtml}
+                            <span class="font-bold text-[#0D1B2A] truncate">${formatMinutesToHHMM(it.startMin)}〜${formatMinutesToHHMM(it.startMin + it.durationMin)} ${escapeHTML(it.title)}</span>
+                        </div>
+                        <button type="button" onclick="tplBufferItems.splice(${idx},1); renderTplBufferList();" class="text-[#DC2626] font-bold shrink-0">×</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveTemplateModal(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-tpl-id').value;
+            const name = document.getElementById('edit-tpl-name').value.trim();
+            if (!name || tplBufferItems.length === 0) {
+                showToast('フォルダ名と1件以上の予定を入力してください', 'error');
+                return;
+            }
+            if (id) {
+                const tpl = state.customTemplates.find(t => t.id === id);
+                if (tpl) {
+                    tpl.name = name;
+                    tpl.items = tplBufferItems;
+                }
+                state.expandedTemplateFolders[id] = true;
+            } else {
+                const newId = 'tpl-' + Date.now();
+                state.customTemplates.push({ id: newId, name, items: tplBufferItems });
+                state.expandedTemplateFolders[newId] = true;
+            }
+            closeTemplateModal();
+            saveState();
+            renderTemplatesSettingsList();
+            showToast('テンプレートを保存しました');
+        }
+
+        function applyCustomTemplateToTimeline(tplId) {
             const tpl = state.customTemplates.find(t => t.id === tplId);
             if (!tpl) return;
             ensureDayInitialized(state.activeDate);
-            tpl.items.forEach((it, i) => {
+            tpl.items.forEach(it => {
                 state.tasksByDate[state.activeDate].push({
-                    id: 'tpl-inst-' + Date.now() + '-' + i,
+                    id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                     title: it.title,
                     icon: it.icon || '',
                     startMin: it.startMin,
@@ -4740,221 +4927,132 @@ self.addEventListener('fetch', (event) => {
             });
             saveState();
             switchTab('timeline');
-            showToast(`「${tpl.name}」(${tpl.items.length}件) を一括反映しました`);
+            showToast(`「${tpl.name}」の${tpl.items.length}件を一括登録しました`);
         }
 
-        function openTemplateModal(tplId = '') {
-            populateCategorySelectOptions('tpl-item-category', getFirstCategoryKey());
-            document.getElementById('tpl-item-title').value = '';
-            setFormIconPreview('tpl', '');
-            document.getElementById('edit-tpl-start').value = '09:00';
-            document.getElementById('edit-tpl-dur').value = '30';
-
-            if (tplId) {
-                const tpl = state.customTemplates.find(t => t.id === tplId);
-                if (!tpl) return;
-                document.getElementById('tpl-modal-heading').textContent = 'テンプレート編集';
-                document.getElementById('edit-tpl-id').value = tpl.id;
-                document.getElementById('edit-tpl-name').value = tpl.name;
-                tplItemsBuffer = JSON.parse(JSON.stringify(tpl.items));
-            } else {
-                document.getElementById('tpl-modal-heading').textContent = 'テンプレート作成';
-                document.getElementById('edit-tpl-id').value = '';
-                document.getElementById('edit-tpl-name').value = '';
-                tplItemsBuffer = [];
-            }
-            setFormEndMode('tpl', 'duration');
-            renderTemplateBufferList();
-            document.getElementById('template-modal').classList.remove('hidden');
-        }
-
-        function closeTemplateModal() {
-            document.getElementById('template-modal').classList.add('hidden');
-        }
-
-        function addTemplateBufferItem() {
-            const title = document.getElementById('tpl-item-title').value.trim();
-            if (!title) {
-                showToast('予定名を入力してください', 'error');
-                return;
-            }
-            const icon = document.getElementById('tpl-item-icon').value || '';
-            const startMin = parseHHMMToMinutes(document.getElementById('edit-tpl-start').value);
-            const durationMin = Math.max(5, Math.min(720, parseInt(document.getElementById('edit-tpl-dur').value, 10) || 30));
-            const category = document.getElementById('tpl-item-category').value;
-
-            tplItemsBuffer.push({ title, icon, startMin, durationMin, category });
-            document.getElementById('tpl-item-title').value = '';
-            setFormIconPreview('tpl', '');
-            document.getElementById('edit-tpl-start').value = formatMinutesToHHMM(Math.min(23 * 60 + 45, startMin + durationMin));
-            syncFormTime('tpl');
-            renderTemplateBufferList();
-        }
-
-        function renderTemplateBufferList() {
-            const el = document.getElementById('tpl-buffer-list');
-            if (tplItemsBuffer.length === 0) {
-                el.innerHTML = `<p class="text-[11px] text-[#415A77]">リストに予定を追加してください</p>`;
-                return;
-            }
-            el.innerHTML = tplItemsBuffer.map((it, idx) => {
-                const iconPart = (it.icon && ICON_MAP[it.icon]) ? renderCustomIconSvg(it.icon, 'w-3.5 h-3.5 shrink-0') : '';
-                return `
-                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E6ED] text-xs">
-                        <span class="font-mono font-bold text-[#0D1B2A] shrink-0">${formatMinutesToHHMM(it.startMin)}〜${formatMinutesToHHMM(it.startMin + it.durationMin)}</span>
-                        <div class="flex items-center gap-1 min-w-0 flex-1">
-                            ${iconPart}
-                            <span class="truncate text-[#0D1B2A] font-medium">${escapeHTML(it.title)}</span>
-                        </div>
-                        <button type="button" onclick="tplItemsBuffer.splice(${idx}, 1); renderTemplateBufferList();" class="text-[#DC2626] font-bold px-1">×</button>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function saveTemplateModal(e) {
-            e.preventDefault();
-            const id = document.getElementById('edit-tpl-id').value;
-            const name = document.getElementById('edit-tpl-name').value.trim();
-            if (!name || tplItemsBuffer.length === 0) {
-                showToast('フォルダ名と1件以上の予定を入力してください', 'error');
-                return;
-            }
-            if (id) {
-                const idx = state.customTemplates.findIndex(t => t.id === id);
-                if (idx !== -1) state.customTemplates[idx] = { id, name, items: tplItemsBuffer };
-                state.expandedTemplateFolders[id] = true;
-            } else {
-                const newId = 'tpl-' + Date.now();
-                state.customTemplates.push({ id: newId, name, items: tplItemsBuffer });
-                state.expandedTemplateFolders[newId] = true;
-            }
-            closeTemplateModal();
-            saveState();
-            renderSettingsTemplatesList();
-            showToast('テンプレートを保存しました');
-        }
-
-        function deleteTemplate(tplId) {
+        function deleteCustomTemplate(tplId) {
             state.customTemplates = state.customTemplates.filter(t => t.id !== tplId);
-            delete state.expandedTemplateFolders[tplId];
             saveState();
-            renderSettingsTemplatesList();
+            renderTemplatesSettingsList();
             showToast('テンプレートを削除しました');
         }
 
-        // 15D. iCloud / OSカレンダー選択同期
+        // --- iCloud / OSカレンダー選択同期 (.ics) ---
         let parsedIcsGroups = {};
 
-        function parseIcsTextToEvents(icsText, fallbackCalName) {
+        function parseIcsContent(icsText, fallbackCalName) {
             const unfolded = icsText.replace(/\r?\n[ \t]/g, '');
-            const lines = unfolded.split(/\r?\n/);
-            let calName = fallbackCalName || 'マイカレンダー';
+            const calNameMatch = unfolded.match(/X-WR-CALNAME:(.*)/);
+            const calName = calNameMatch ? calNameMatch[1].trim() : fallbackCalName;
+
             const events = [];
-            let cur = null;
+            const blocks = unfolded.split('BEGIN:VEVENT');
+            for (let i = 1; i < blocks.length; i++) {
+                const blk = blocks[i].split('END:VEVENT')[0];
+                const summary = (blk.match(/SUMMARY(?:;[^:]*)?:(.*)/) || [])[1]?.trim() || 'カレンダー予定';
+                const dtStartRaw = (blk.match(/DTSTART(?:;[^:]*)?:(.*)/) || [])[1]?.trim();
+                const dtEndRaw = (blk.match(/DTEND(?:;[^:]*)?:(.*)/) || [])[1]?.trim();
+                if (!dtStartRaw) continue;
 
-            lines.forEach(line => {
-                if (line.startsWith('X-WR-CALNAME:')) {
-                    calName = line.substring('X-WR-CALNAME:'.length).trim() || calName;
-                } else if (line === 'BEGIN:VEVENT') {
-                    cur = {};
-                } else if (line === 'END:VEVENT' && cur) {
-                    if (cur.summary && cur.dateStr) events.push(cur);
-                    cur = null;
-                } else if (cur) {
-                    if (line.startsWith('SUMMARY:')) cur.summary = line.substring(8).trim();
-                    else if (line.startsWith('DESCRIPTION:')) cur.desc = line.substring(12).replace(/\\n/g, ' ').trim();
-                    else if (line.startsWith('DTSTART')) {
-                        const val = line.split(':').pop().trim();
-                        const m = val.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
-                        if (m) {
-                            cur.dateStr = `${m[1]}-${m[2]}-${m[3]}`;
-                            cur.startMin = m[4] ? (Number(m[4]) * 60 + Number(m[5])) : 9 * 60;
-                        }
-                    } else if (line.startsWith('DTEND')) {
-                        const val = line.split(':').pop().trim();
-                        const m = val.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);
-                        if (m && m[4]) cur.endMin = Number(m[4]) * 60 + Number(m[5]);
-                    }
-                }
-            });
+                const parseIcsDt = (str) => {
+                    const clean = str.replace(/[^0-9T]/g, '');
+                    const y = Number(clean.slice(0, 4));
+                    const m = Number(clean.slice(4, 6));
+                    const d = Number(clean.slice(6, 8));
+                    const hh = clean.includes('T') ? Number(clean.slice(9, 11)) : 9;
+                    const mm = clean.includes('T') ? Number(clean.slice(11, 13)) : 0;
+                    return { dateStr: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, mins: hh * 60 + mm };
+                };
 
-            events.forEach(ev => {
-                ev.durationMin = (ev.endMin && ev.endMin > ev.startMin) ? (ev.endMin - ev.startMin) : 60;
-            });
-            return { calName, events };
+                const st = parseIcsDt(dtStartRaw);
+                const en = dtEndRaw ? parseIcsDt(dtEndRaw) : { dateStr: st.dateStr, mins: st.mins + 60 };
+                const dur = Math.max(15, en.mins - st.mins);
+                events.push({ title: summary, dateStr: st.dateStr, startMin: st.mins, durationMin: dur });
+            }
+            if (!parsedIcsGroups[calName]) parsedIcsGroups[calName] = [];
+            parsedIcsGroups[calName].push(...events);
         }
 
         function handleIcsFileUpload(e) {
             const files = Array.from(e.target.files || []);
             if (files.length === 0) return;
             parsedIcsGroups = {};
+            let loadedCount = 0;
 
-            Promise.all(files.map(file => file.text().then(txt => {
-                const { calName, events } = parseIcsTextToEvents(txt, file.name.replace(/\.ics$/i, ''));
-                if (!parsedIcsGroups[calName]) parsedIcsGroups[calName] = [];
-                parsedIcsGroups[calName].push(...events);
-            }))).then(() => {
-                renderIcsSelectorCheckboxes();
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    parseIcsContent(ev.target.result, file.name.replace(/\.ics$/i, ''));
+                    loadedCount++;
+                    if (loadedCount === files.length) renderIcsCalendarCheckboxes();
+                };
+                reader.readAsText(file);
             });
         }
 
         function loadSampleIcloudCalendars() {
-            const dStr = state.activeDate;
+            const today = state.activeDate;
             parsedIcsGroups = {
                 '仕事 (iCloud)': [
-                    { summary: 'クライアント定例ミーティング', dateStr: dStr, startMin: 11 * 60, durationMin: 60, desc: 'iCloud同期予定' },
-                    { summary: '週次進捗レビュー', dateStr: dStr, startMin: 16 * 60, durationMin: 45, desc: 'iCloud同期予定' }
+                    { title: 'クライアント定例ミーティング', dateStr: today, startMin: 11 * 60, durationMin: 60 },
+                    { title: '週次進捗レビュー', dateStr: today, startMin: 16 * 60, durationMin: 45 }
                 ],
                 'プライベート (iCloud)': [
-                    { summary: 'ジム・トレーニング', dateStr: dStr, startMin: 18 * 60 + 30, durationMin: 60, desc: 'iCloud同期予定' }
+                    { title: 'パーソナルジム・トレーニング', dateStr: today, startMin: 18 * 60 + 30, durationMin: 60 }
                 ],
-                '家族共有カレンダー': [
-                    { summary: '家族でディナー', dateStr: dStr, startMin: 20 * 60, durationMin: 90, desc: '共有予定' }
+                '祝日・記念日 (OS標準)': [
+                    { title: '家族の記念日ディナー', dateStr: today, startMin: 19 * 60 + 30, durationMin: 90 }
                 ]
             };
-            renderIcsSelectorCheckboxes();
+            renderIcsCalendarCheckboxes();
             showToast('サンプルiCloudカレンダーを読み込みました');
         }
 
-        function renderIcsSelectorCheckboxes() {
+        function renderIcsCalendarCheckboxes() {
             const area = document.getElementById('ics-calendar-selector-area');
             const box = document.getElementById('ics-calendar-checkboxes');
             const names = Object.keys(parsedIcsGroups);
             if (names.length === 0) return;
-
             area.classList.remove('hidden');
             box.innerHTML = names.map(name => `
                 <label class="flex items-center justify-between bg-[#F8F9FB] px-3 py-2 rounded-xl border border-[#E2E6ED] text-xs font-bold text-[#0D1B2A] cursor-pointer">
-                    <span class="flex items-center gap-2"><input type="checkbox" checked value="${escapeHTML(name)}" class="ics-cal-cb w-4 h-4 accent-[#0D1B2A]">${escapeHTML(name)}</span>
+                    <span class="flex items-center gap-2">
+                        <input type="checkbox" value="${escapeHTML(name)}" checked class="ics-cal-check w-4 h-4 accent-[#0D1B2A]">
+                        <span>${escapeHTML(name)}</span>
+                    </span>
                     <span class="font-mono text-[#415A77]">${parsedIcsGroups[name].length}件</span>
                 </label>
             `).join('');
         }
 
         function importSelectedIcsCalendars() {
-            const selectedNames = Array.from(document.querySelectorAll('.ics-cal-cb:checked')).map(cb => cb.value);
-            let added = 0;
-            selectedNames.forEach(name => {
-                (parsedIcsGroups[name] || []).forEach((ev, idx) => {
+            const checked = Array.from(document.querySelectorAll('.ics-cal-check:checked')).map(cb => cb.value);
+            if (checked.length === 0) {
+                showToast('同期するカレンダーを1つ以上選択してください', 'error');
+                return;
+            }
+            let imported = 0;
+            checked.forEach(calName => {
+                (parsedIcsGroups[calName] || []).forEach(ev => {
                     ensureDayInitialized(ev.dateStr);
                     state.tasksByDate[ev.dateStr].push({
-                        id: 'ics-' + Date.now() + '-' + added + '-' + idx,
-                        title: ev.summary,
+                        id: 'ics-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        title: ev.title,
                         icon: '',
                         startMin: ev.startMin,
                         durationMin: ev.durationMin,
-                        category: name.includes('仕事') ? 'work' : 'important',
+                        category: getFirstCategoryKey(),
                         completed: false,
                         alarm: true,
-                        memo: `[${name}] ${ev.desc || ''}`,
+                        memo: `同期元: ${calName}`,
                         subtasks: []
                     });
-                    added++;
+                    imported++;
                 });
             });
             saveState();
-            showToast(`選択したカレンダーから ${added}件 の予定を同期しました`);
+            switchTab('timeline');
+            showToast(`${imported}件のカレンダー予定を取り込みました`);
         }
 
         function exportActiveDayToIcs() {
@@ -4962,21 +5060,20 @@ self.addEventListener('fetch', (event) => {
             const ymd = state.activeDate.replace(/-/g, '');
             let ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//DayFlow Pro//JP\r\nX-WR-CALNAME:DayFlow Pro\r\n';
             tasks.forEach(t => {
-                const sH = String(Math.floor(t.startMin / 60)).padStart(2, '0');
-                const sM = String(t.startMin % 60).padStart(2, '0');
-                const eMin = t.startMin + t.durationMin;
-                const eH = String(Math.floor(eMin / 60)).padStart(2, '0');
-                const eM = String(eMin % 60).padStart(2, '0');
-                ics += `BEGIN:VEVENT\r\nUID:${t.id}@dayflow\r\nDTSTART:${ymd}T${sH}${sM}00\r\nDTEND:${ymd}T${eH}${eM}00\r\nSUMMARY:${t.title}\r\nDESCRIPTION:${t.memo || ''}\r\nEND:VEVENT\r\n`;
+                const stH = String(Math.floor(t.startMin / 60)).padStart(2, '0');
+                const stM = String(t.startMin % 60).padStart(2, '0');
+                const endTotal = t.startMin + t.durationMin;
+                const enH = String(Math.floor(endTotal / 60)).padStart(2, '0');
+                const enM = String(endTotal % 60).padStart(2, '0');
+                ics += `BEGIN:VEVENT\r\nUID:${t.id}@dayflow.pro\r\nDTSTART:${ymd}T${stH}${stM}00\r\nDTEND:${ymd}T${enH}${enM}00\r\nSUMMARY:${t.title}\r\nEND:VEVENT\r\n`;
             });
-            ics += 'END:VCALENDAR';
+            ics += 'END:VCALENDAR\r\n';
 
             const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
             triggerBlobDownload(blob, `DayFlow_${state.activeDate}.ics`);
             showToast('.icsファイルを書き出しました');
         }
 
-        // 15E. アラーム音・バックアップ
         function updateAlarmSettings() {
             state.alarmEnabled = document.getElementById('setting-alarm-enabled').checked;
             state.alarmTone = document.getElementById('setting-alarm-tone').value;
@@ -4991,41 +5088,46 @@ self.addEventListener('fetch', (event) => {
         }
 
         function importAllDataJson(e) {
-            const file = (e.target.files || [])[0];
+            const file = e.target.files?.[0];
             if (!file) return;
-            file.text().then(txt => {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
                 try {
-                    const parsed = JSON.parse(txt);
-                    if (parsed && parsed.tasksByDate) {
-                        state = { ...state, ...parsed, selectedTaskId: null };
-                        saveState();
-                        switchTab('home');
-                        showToast('バックアップから復元しました');
-                    }
-                } catch (err) {
-                    showToast('JSONの形式が正しくありません', 'error');
+                    const parsed = JSON.parse(ev.target.result);
+                    state = { ...state, ...parsed, selectedTaskId: null };
+                    saveState();
+                    switchTab('home');
+                    showToast('バックアップから復元しました');
+                } catch (_) {
+                    showToast('JSONファイルの形式が正しくありません', 'error');
                 }
-            });
+            };
+            reader.readAsText(file);
         }
 
         function resetAllAppData() {
             localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem('dayflow_pro_artdeco_v4');
+            localStorage.removeItem('dayflow_pro_artdeco_v3');
             location.reload();
         }
 
         // =========================================================
-        // 16. アプリ起動初期化
+        // 17. アプリ起動初期化
         // =========================================================
         window.addEventListener('DOMContentLoaded', () => {
             initPwaSupport();
             loadState();
             initAnalogClockTicks();
-            timerRuntime.remainSec = state.timerConfig.mode === 'pomodoro'
-                ? (state.timerConfig.pomodoro.workMin || 25) * 60
-                : (state.timerConfig.singleMin || 25) * 60;
-            renderFocusPomodoroUI();
             updateClockAndHomeStatus(new Date());
-            renderHomeSummary();
+
+            if (state.timerConfig.mode === 'pomodoro') {
+                timerRuntime.remainSec = (state.timerConfig.pomodoro.workMin || 25) * 60;
+            } else {
+                timerRuntime.remainSec = (state.timerConfig.singleMin || 25) * 60;
+            }
+            renderFocusPomodoroUI();
+
             switchTab(state.activeTab || 'home');
             requestAnimationFrame(animateClockFrame);
         });
