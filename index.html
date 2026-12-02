@@ -188,16 +188,18 @@
             max-width: 100%;
             min-width: 0;
         }
-
-        /* iOS風ドラムロールピッカー（キーボード非起動・完全スクロールスナップ） */
+        /* iOS風ドラムロールピッカー（キーボード非起動・完全縦スクロール固定） */
         .wheel-scroll-col {
             height: 220px;
-            overflow-y: scroll;
+            overflow-y: auto;
+            overflow-x: hidden;
+            touch-action: pan-y;
             scroll-snap-type: y mandatory;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             -ms-overflow-style: none;
             overscroll-behavior-y: contain;
+            position: relative;
         }
         .wheel-scroll-col::-webkit-scrollbar {
             display: none;
@@ -205,12 +207,14 @@
         .wheel-item {
             height: 44px;
             scroll-snap-align: center;
+            scroll-snap-stop: normal;
             display: flex;
             align-items: center;
             justify-content: center;
             font-variant-numeric: tabular-nums;
-            transition: transform 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+            transition: transform 0.1s ease, color 0.1s ease, opacity 0.1s ease;
             user-select: none;
+            -webkit-user-select: none;
             cursor: pointer;
         }
     </style>
@@ -275,8 +279,8 @@
                             <g transform="translate(79, 126)">
                                 <rect x="0" y="0" width="42" height="16" rx="2.5" fill="#FFFFFF" stroke="#E8C872" stroke-width="1.3"/>
                                 <line x1="22.5" y1="1" x2="22.5" y2="15" stroke="#CBD5E1" stroke-width="1"/>
-                                <text id="clock-dial-weekday" x="11.2" y="11" text-anchor="middle" fill="#0D1B2A" font-size="8.2" font-weight="800">火</text>
-                                <text id="clock-dial-day" x="32.2" y="11" text-anchor="middle" fill="#0D1B2A" font-size="8.8" font-weight="800">1</text>
+                                <text id="clock-dial-weekday" x="11.2" y="11" text-anchor="middle" fill="#0D1B2A" font-size="8.2" font-weight="800">木</text>
+                                <text id="clock-dial-day" x="32.2" y="11" text-anchor="middle" fill="#0D1B2A" font-size="8.8" font-weight="800">3</text>
                             </g>
                             <g id="clock-hour-hand" style="transform-origin: 100px 100px;">
                                 <polygon points="100,54 104,100 100,109 96,100" fill="#F3D98B" stroke="#09131F" stroke-width="0.6"/>
@@ -297,7 +301,7 @@
                     <div class="flex-1 w-full text-center sm:text-left space-y-3 min-w-0">
                         <div>
                             <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                                <span id="home-date-text" class="text-xs font-extrabold tracking-wide text-[#0D1B2A]">2026年12月1日 (火)</span>
+                                <span id="home-date-text" class="text-xs font-extrabold tracking-wide text-[#0D1B2A]">2026年12月3日 (木)</span>
                                 <span id="home-holiday-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-[#DC2626] border border-rose-200"></span>
                             </div>
                             <div class="flex items-baseline justify-center sm:justify-start gap-1 mt-1">
@@ -511,11 +515,11 @@
             <div class="px-4 pt-2 pb-1.5 bg-white border-b border-[#E2E6ED] shrink-0 space-y-1.5 z-20">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-baseline gap-2.5 min-w-0">
-                        <span id="tl-header-day" class="text-3xl font-extrabold tracking-tight text-[#0D1B2A] leading-none">1</span>
+                        <span id="tl-header-day" class="text-3xl font-extrabold tracking-tight text-[#0D1B2A] leading-none">3</span>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
                                 <span id="tl-header-month-year" class="text-xs font-extrabold text-[#0D1B2A]">12月 2026</span>
-                                <span id="tl-header-weekday" class="text-xs font-bold text-[#415A77]">(火)</span>
+                                <span id="tl-header-weekday" class="text-xs font-bold text-[#415A77]">(木)</span>
                             </div>
                             <span id="tl-header-holiday" class="hidden block text-[10px] font-bold text-[#DC2626] truncate"></span>
                         </div>
@@ -578,7 +582,7 @@
                 <div id="month-calendar-grid" class="grid grid-cols-7 auto-rows-fr border-b border-[#E2E6ED] flex-1 min-h-[240px] overflow-y-auto"></div>
                 <div class="h-44 shrink-0 bg-[#F8F9FB] flex flex-col overflow-hidden">
                     <div class="px-4 py-2 border-b border-[#E2E6ED] flex items-center justify-between bg-white">
-                        <span id="month-selected-date-label" class="text-xs font-extrabold text-[#0D1B2A]">2026年12月1日 (火)</span>
+                        <span id="month-selected-date-label" class="text-xs font-extrabold text-[#0D1B2A]">2026年12月3日 (木)</span>
                         <button type="button" onclick="toggleTimelineViewMode()" class="px-3 py-1 rounded-lg bg-[#0D1B2A] text-white border border-[#C5A059]/60 text-[11px] font-bold whitespace-nowrap">
                             タイムラインを開く
                         </button>
@@ -685,7 +689,7 @@
                     <span>設定</span>
                 </button>
                 <h2 id="settings-header-title" class="text-base font-extrabold tracking-wide text-[#0D1B2A]">設定</h2>
-                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.3</span>
+                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.4</span>
             </div>
 
             <div id="settings-content-area" class="flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-4">
@@ -822,7 +826,7 @@
                         <div class="flex items-center gap-3.5">
                             <canvas id="pwa-icon-preview-canvas" width="96" height="96" class="w-16 h-16 rounded-2xl border border-[#C5A059] shrink-0"></canvas>
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリアイコン (<span class="font-mono">v2.2.3</span>)</h3>
+                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリアイコン (<span class="font-mono">v2.2.4</span>)</h3>
                                 <p class="text-xs text-[#415A77] mt-0.5 leading-relaxed">iPhoneのホーム画面に追加した際に表示される専用アイコンとPWA構成ファイルをワンタップで保存できます。</p>
                             </div>
                         </div>
@@ -846,7 +850,7 @@
                     <div class="deco-surface rounded-2xl p-4 space-y-2.5">
                         <h4 class="text-sm font-extrabold text-[#0D1B2A]">GitHub更新＆iPhoneホーム画面への追加手順</h4>
                         <ol class="text-xs text-[#415A77] space-y-2 leading-relaxed list-decimal pl-4">
-                            <li><strong>バージョン更新時のアップロード対象：</strong> <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code> と上のボタンから書き出した新しい <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>（キャッシュ名 <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">dayflow-pro-v2.2.3</code>）の2ファイルをGitHubへアップロード（上書き）してください。</li>
+                            <li><strong>バージョン更新時のアップロード対象：</strong> <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code> と上のボタンから書き出した新しい <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code>（キャッシュ名 <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">dayflow-pro-v2.2.4</code>）の2ファイルをGitHubへアップロード（上書き）してください。</li>
                             <li>初回セットアップ時のみ、<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">manifest.json</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-192.png</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-512.png</code> も同じフォルダへ配置します。</li>
                             <li>SafariでURLを開き、共有ボタン → <strong>「ホーム画面に追加」</strong> を選ぶと全画面アプリとして起動します。</li>
                         </ol>
@@ -1397,8 +1401,8 @@
     <!-- =========================================================
          ボトムシート 0：汎用ドラムロールピッカー（時刻・分数・セット数）
          ========================================================= -->
-    <div id="wheel-picker-sheet" onclick="closeWheelPicker()" class="fixed inset-0 bg-[#0D1B2A]/50 backdrop-blur-xs z-[70] hidden flex items-end justify-center">
-        <div onclick="event.stopPropagation()" class="bg-white rounded-t-3xl w-full max-w-md sm:max-w-lg border-t border-x border-[#E2E6ED] shadow-2xl overflow-hidden" style="padding-bottom: var(--safe-bottom);">
+    <div id="wheel-picker-sheet" onclick="closeWheelPicker()" class="fixed inset-0 bg-[#0D1B2A]/50 backdrop-blur-xs z-[70] hidden flex items-end justify-center overflow-hidden">
+        <div onclick="event.stopPropagation()" style="padding-bottom: var(--safe-bottom);" class="bg-white rounded-t-3xl w-full max-w-md sm:max-w-lg border-t border-x border-[#E2E6ED] shadow-2xl overflow-hidden">
             <div class="pt-2.5 pb-1 flex justify-center">
                 <span class="w-10 h-1 rounded-full bg-[#CBD5E1]"></span>
             </div>
@@ -1407,11 +1411,11 @@
                 <h4 id="wheel-picker-title" class="text-sm font-extrabold text-[#0D1B2A] truncate">時間を選択</h4>
                 <button type="button" onclick="confirmWheelPicker()" class="text-xs font-extrabold text-[#0D1B2A] bg-[#F7F1E3] border border-[#C5A059] px-3.5 py-1.5 rounded-xl active:opacity-80 whitespace-nowrap">決定</button>
             </div>
-            <div class="relative px-6 py-3 bg-white select-none">
+            <div class="relative px-6 py-3 bg-white select-none overflow-hidden">
                 <div class="pointer-events-none absolute left-5 right-5 top-1/2 -translate-y-1/2 h-[44px] rounded-xl bg-[#F7F1E3]/75 border-y-[1.5px] border-[#C5A059] z-0"></div>
                 <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white via-white/80 to-transparent z-20"></div>
                 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/80 to-transparent z-20"></div>
-                <div id="wheel-picker-columns" class="relative z-10 flex items-center justify-center gap-3"></div>
+                <div id="wheel-picker-columns" class="relative z-10 flex items-center justify-center gap-3 overflow-hidden"></div>
             </div>
         </div>
     </div>
@@ -1419,8 +1423,8 @@
     <!-- =========================================================
          ボトムシート 1：アイコン選択ピッカー
          ========================================================= -->
-    <div id="icon-picker-sheet" onclick="closeIconPicker()" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-[60] hidden flex items-end justify-center">
-        <div onclick="event.stopPropagation()" class="bg-white rounded-t-3xl w-full max-w-md sm:max-w-lg border-t border-x border-[#E2E6ED] shadow-2xl max-h-[78vh] flex flex-col overflow-hidden" style="padding-bottom: var(--safe-bottom);">
+    <div id="icon-picker-sheet" onclick="closeIconPicker()" class="fixed inset-0 bg-[#0D1B2A]/45 backdrop-blur-xs z-[60] hidden flex items-end justify-center overflow-hidden">
+        <div onclick="event.stopPropagation()" style="padding-bottom: var(--safe-bottom);" class="bg-white rounded-t-3xl w-full max-w-md sm:max-w-lg border-t border-x border-[#E2E6ED] shadow-2xl max-h-[78vh] flex flex-col overflow-hidden">
             <div class="pt-2.5 pb-1 flex justify-center shrink-0">
                 <span class="w-10 h-1 rounded-full bg-[#CBD5E1]"></span>
             </div>
@@ -1431,7 +1435,7 @@
                     <span>クリア</span>
                 </button>
             </div>
-            <div id="icon-picker-groups" class="flex-1 overflow-y-auto p-5 space-y-5 clean-scroll"></div>
+            <div id="icon-picker-groups" class="flex-1 overflow-y-auto overflow-x-hidden p-5 space-y-5 clean-scroll" style="touch-action: pan-y;"></div>
         </div>
     </div>
 
@@ -1463,99 +1467,12 @@
 
     <script>
         // =========================================================
-        // 0. アプリバージョン＆PWA初期化（iOS Icon / Service Worker / Storage永続化）
+        // 0. アプリ基本定数・PWAサポート＆アプリアイコン生成エンジン
         // =========================================================
-        const APP_VERSION = 'v2.2.3';
+        const APP_VERSION = 'v2.2.4';
         const STORAGE_KEY = 'dayflow_pro_artdeco_v5';
-        const PX_PER_MIN = 1.38;
-        const TOP_BUFFER_PX = 24;
-
-        function drawArtDecoAppIconToCanvas(canvas, size) {
-            const ctx = canvas.getContext('2d');
-            canvas.width = size;
-            canvas.height = size;
-            const cx = size / 2;
-            const cy = size / 2;
-
-            ctx.fillStyle = '#0D1B2A';
-            ctx.fillRect(0, 0, size, size);
-
-            const pad = size * 0.08;
-            ctx.strokeStyle = '#C5A059';
-            ctx.lineWidth = Math.max(2, size * 0.016);
-            ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
-
-            const cornerLen = size * 0.07;
-            const cPad = size * 0.125;
-            ctx.strokeStyle = '#E8C872';
-            ctx.lineWidth = Math.max(2, size * 0.014);
-            [
-                [cPad, cPad, 1, 1],
-                [size - cPad, cPad, -1, 1],
-                [cPad, size - cPad, 1, -1],
-                [size - cPad, size - cPad, -1, -1]
-            ].forEach(([x, y, dx, dy]) => {
-                ctx.beginPath();
-                ctx.moveTo(x + dx * cornerLen, y);
-                ctx.lineTo(x, y);
-                ctx.lineTo(x, y + dy * cornerLen);
-                ctx.stroke();
-            });
-
-            const rDiamond = size * 0.30;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - rDiamond);
-            ctx.lineTo(cx + rDiamond, cy);
-            ctx.lineTo(cx, cy + rDiamond);
-            ctx.lineTo(cx - rDiamond, cy);
-            ctx.closePath();
-            ctx.strokeStyle = '#E8C872';
-            ctx.lineWidth = Math.max(2, size * 0.018);
-            ctx.stroke();
-
-            const rClock = size * 0.185;
-            ctx.beginPath();
-            ctx.arc(cx, cy, rClock, 0, Math.PI * 2);
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = Math.max(2, size * 0.016);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#E8C872';
-            ctx.lineCap = 'round';
-            ctx.lineWidth = Math.max(2.5, size * 0.02);
-            ctx.beginPath();
-            ctx.moveTo(cx - rClock * 0.42, cy - rClock * 0.28);
-            ctx.lineTo(cx, cy);
-            ctx.lineTo(cx + rClock * 0.56, cy - rClock * 0.36);
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(cx, cy, Math.max(3, size * 0.022), 0, Math.PI * 2);
-            ctx.fillStyle = '#F3D98B';
-            ctx.fill();
-        }
-
-        function initPwaSupport() {
-            try {
-                const tempCanvas = document.createElement('canvas');
-                drawArtDecoAppIconToCanvas(tempCanvas, 180);
-                const dataUrl = tempCanvas.toDataURL('image/png');
-                const appleLink = document.getElementById('dynamic-apple-icon');
-                if (appleLink) appleLink.href = dataUrl;
-            } catch (e) {
-                console.warn('Apple touch icon generation skipped:', e);
-            }
-
-            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-                navigator.serviceWorker.register('./sw.js').catch(err => {
-                    console.info('ServiceWorker registration info:', err.message);
-                });
-            }
-
-            if (navigator.storage && navigator.storage.persist) {
-                navigator.storage.persist().catch(() => {});
-            }
-        }
+        const PX_PER_MIN = 1.25;
+        const TOP_BUFFER_PX = 22;
 
         function triggerBlobDownload(blob, filename) {
             const url = URL.createObjectURL(blob);
@@ -1564,96 +1481,215 @@
             a.download = filename;
             document.body.appendChild(a);
             a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        function drawArtDecoAppIconToCanvas(canvas, size) {
+            if (!canvas) return;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const cx = size / 2;
+            const cy = size / 2;
+
+            // ミッドナイトネイビー背景グラデーション
+            const bgGrad = ctx.createRadialGradient(cx, cy * 0.85, size * 0.05, cx, cy, size * 0.72);
+            bgGrad.addColorStop(0, '#1B2E47');
+            bgGrad.addColorStop(1, '#09131F');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // 外周ゴールドフレーム
+            const pad = size * 0.065;
+            ctx.strokeStyle = '#C5A059';
+            ctx.lineWidth = Math.max(1.5, size * 0.016);
+            ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+            // アールデコ・ダイヤモンド枠
+            const rDiamond = size * 0.37;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - rDiamond);
+            ctx.lineTo(cx + rDiamond, cy);
+            ctx.lineTo(cx, cy + rDiamond);
+            ctx.lineTo(cx - rDiamond, cy);
+            ctx.closePath();
+            ctx.strokeStyle = '#E8C872';
+            ctx.lineWidth = Math.max(1.5, size * 0.018);
+            ctx.stroke();
+
+            // 文字盤ダブルリング
+            const rOuter = size * 0.275;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+            ctx.fillStyle = '#0D1B2A';
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = Math.max(1.5, size * 0.018);
+            ctx.stroke();
+
+            // 12・3・6・9 インデックスドット
+            for (let i = 0; i < 4; i++) {
+                const ang = (i * Math.PI) / 2;
+                const ix = cx + Math.cos(ang) * (rOuter * 0.76);
+                const iy = cy + Math.sin(ang) * (rOuter * 0.76);
+                ctx.beginPath();
+                ctx.arc(ix, iy, Math.max(1.2, size * 0.012), 0, Math.PI * 2);
+                ctx.fillStyle = '#E8C872';
+                ctx.fill();
+            }
+
+            // クロノメーター針（10時10分）
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // 時針
+            ctx.save();
+            ctx.rotate((-55 * Math.PI) / 180);
+            ctx.beginPath();
+            ctx.moveTo(0, size * 0.025);
+            ctx.lineTo(0, -rOuter * 0.56);
+            ctx.strokeStyle = '#E8C872';
+            ctx.lineWidth = Math.max(2, size * 0.026);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+
+            // 分針
+            ctx.save();
+            ctx.rotate((58 * Math.PI) / 180);
+            ctx.beginPath();
+            ctx.moveTo(0, size * 0.03);
+            ctx.lineTo(0, -rOuter * 0.75);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = Math.max(1.6, size * 0.02);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+
+            // センターピボット
+            ctx.beginPath();
+            ctx.arc(0, 0, Math.max(2, size * 0.024), 0, Math.PI * 2);
+            ctx.fillStyle = '#E8C872';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function initPwaSupport() {
+            try {
+                const iconCanvas = document.createElement('canvas');
+                drawArtDecoAppIconToCanvas(iconCanvas, 180);
+                const dataUrl = iconCanvas.toDataURL('image/png');
+                const appleIconEl = document.getElementById('dynamic-apple-icon');
+                if (appleIconEl && dataUrl) {
+                    appleIconEl.href = dataUrl;
+                }
+            } catch (e) {
+                console.warn('Apple touch icon generation skipped:', e);
+            }
+
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         }
 
         function downloadPwaIconPng(size) {
-            const c = document.createElement('canvas');
-            drawArtDecoAppIconToCanvas(c, size);
-            c.toBlob(blob => {
-                if (blob) {
-                    triggerBlobDownload(blob, `icon-${size}.png`);
-                    showToast(`icon-${size}.png を保存しました`);
-                }
+            const canvas = document.createElement('canvas');
+            drawArtDecoAppIconToCanvas(canvas, size);
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                triggerBlobDownload(blob, `icon-${size}.png`);
+                showToast(`icon-${size}.png を保存しました`);
             }, 'image/png');
         }
 
         function downloadPwaManifestJson() {
             const manifestObj = {
-                name: 'DayFlow Pro',
-                short_name: 'DayFlow',
-                description: 'アールデコ調モダンデザインの1日スケジュール＆フォーカスタイマー管理アプリ',
+                name: 'DayFlow Pro — Art Deco Daily Planner',
+                short_name: 'DayFlow Pro',
+                description: '洗練されたアールデコ調デザインのデイリータイムライン＆フォーカスプランナー',
                 start_url: './index.html',
-                scope: './',
                 display: 'standalone',
-                orientation: 'portrait',
                 background_color: '#FFFFFF',
-                theme_color: '#FFFFFF',
-                lang: 'ja',
+                theme_color: '#0D1B2A',
+                orientation: 'portrait',
                 icons: [
                     { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
                     { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                 ]
             };
-            const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
+            const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json;charset=utf-8' });
             triggerBlobDownload(blob, 'manifest.json');
             showToast('manifest.json を保存しました');
         }
 
         function downloadPwaServiceWorkerJs() {
             const swCode = `const CACHE_NAME = 'dayflow-pro-${APP_VERSION}';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json'
-];
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
-  );
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {}))
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
     fetch(event.request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const cloned = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
-        }
-        return networkResponse;
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request))
   );
 });
 `;
-            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const blob = new Blob([swCode], { type: 'application/javascript;charset=utf-8' });
             triggerBlobDownload(blob, 'sw.js');
             showToast(`sw.js (${APP_VERSION}) を保存しました`);
         }
 
         // =========================================================
-        // 0.5 汎用ドラムロールピッカーエンジン（キーボード起動ゼロ）
+        // 0.5 汎用ドラムロールピッカーエンジン（縦スクロール完全固定・iOSネイティブ慣性対応）
         // =========================================================
         const WHEEL_ITEM_H = 44;
         let wheelPickerContext = null;
+
+        function bindVerticalAxisLock(colEl) {
+            if (!colEl || colEl.dataset.axisLocked === '1') return;
+            colEl.dataset.axisLocked = '1';
+
+            colEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                e.stopPropagation();
+            }, { passive: true });
+
+            colEl.addEventListener('touchmove', (e) => {
+                if (e.touches.length !== 1) return;
+                e.stopPropagation();
+                if (colEl.scrollLeft !== 0) colEl.scrollLeft = 0;
+            }, { passive: true });
+
+            colEl.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const delta = e.deltaY > 0 ? WHEEL_ITEM_H : -WHEEL_ITEM_H;
+                colEl.scrollTop += delta;
+            }, { passive: false });
+        }
 
         function openWheelPicker({ title, columns, onConfirm }) {
             wheelPickerContext = { columns, onConfirm };
@@ -1670,15 +1706,15 @@ self.addEventListener('fetch', (event) => {
                 `).join('');
 
                 const suffixHtml = col.suffix
-                    ? `<span class="text-sm font-extrabold text-[#0D1B2A] shrink-0">${escapeHTML(col.suffix)}</span>`
+                    ? `<span class="text-sm font-extrabold text-[#0D1B2A] shrink-0 pointer-events-none">${escapeHTML(col.suffix)}</span>`
                     : '';
 
                 return `
                     <div class="flex items-center gap-1.5">
                         <div id="wheel-col-${cIdx}" class="wheel-scroll-col ${col.widthClass || 'w-24'}" onscroll="onWheelColumnScroll(${cIdx})">
-                            <div style="height: 88px;"></div>
+                            <div style="height: 88px; flex-shrink: 0;"></div>
                             ${optionsHtml}
-                            <div style="height: 88px;"></div>
+                            <div style="height: 88px; flex-shrink: 0;"></div>
                         </div>
                         ${suffixHtml}
                     </div>
@@ -1689,9 +1725,14 @@ self.addEventListener('fetch', (event) => {
 
             requestAnimationFrame(() => {
                 columns.forEach((col, cIdx) => {
+                    const colEl = document.getElementById(`wheel-col-${cIdx}`);
+                    bindVerticalAxisLock(colEl);
                     const foundIdx = col.options.findIndex(o => o.value === col.selectedValue);
                     const targetIdx = foundIdx >= 0 ? foundIdx : 0;
-                    scrollWheelColumnToIndex(cIdx, targetIdx, false);
+                    if (colEl) {
+                        colEl.scrollTop = targetIdx * WHEEL_ITEM_H;
+                        updateWheelColumnHighlight(cIdx, targetIdx);
+                    }
                 });
             });
         }
@@ -1699,16 +1740,21 @@ self.addEventListener('fetch', (event) => {
         function scrollWheelColumnToIndex(cIdx, oIdx, smooth = true) {
             const el = document.getElementById(`wheel-col-${cIdx}`);
             if (!el) return;
-            el.scrollTo({
-                top: oIdx * WHEEL_ITEM_H,
-                behavior: smooth ? 'smooth' : 'auto'
-            });
+            if (smooth) {
+                el.scrollTo({
+                    top: oIdx * WHEEL_ITEM_H,
+                    behavior: 'smooth'
+                });
+            } else {
+                el.scrollTop = oIdx * WHEEL_ITEM_H;
+            }
             updateWheelColumnHighlight(cIdx, oIdx);
         }
 
         function onWheelColumnScroll(cIdx) {
             const el = document.getElementById(`wheel-col-${cIdx}`);
             if (!el || !wheelPickerContext) return;
+            if (el.scrollLeft !== 0) el.scrollLeft = 0;
             const maxIdx = wheelPickerContext.columns[cIdx].options.length - 1;
             const idx = Math.max(0, Math.min(maxIdx, Math.round(el.scrollTop / WHEEL_ITEM_H)));
             updateWheelColumnHighlight(cIdx, idx);
@@ -4307,8 +4353,10 @@ self.addEventListener('fetch', (event) => {
             const todayTasks = state.tasksByDate[today] || [];
             const tTotal = todayTasks.length;
             const tDone = todayTasks.filter(t => t.completed).length;
-            const tRate = tTotal > 0 ? Math.round((tDone / tTotal) * 100) : 0;
+            const tRate = tTotal > 0 ? Math.round((tDone / totalOrOne(tTotal)) * 100) : 0;
             const tMins = todayTasks.reduce((sum, t) => sum + (t.durationMin || 0), 0);
+
+            function totalOrOne(n) { return n > 0 ? n : 1; }
 
             let totalDoneAll = 0;
             Object.values(state.tasksByDate).forEach(arr => {
