@@ -1,11 +1,11 @@
-const CACHE_NAME = 'dayflow-pro-v2.2.6-split';
+const CACHE_NAME = 'dayflow-pro-v2.2.7-split';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
-  './style.css?v=2.2.6',
+  './style.css?v=2.2.7',
   './app.js',
-  './app.js?v=2.2.6',
+  './app.js?v=2.2.7',
   './manifest.json'
 ];
 

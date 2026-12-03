@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./style.css?v=2.2.6">
+    <link rel="stylesheet" href="./style.css?v=2.2.7">
 </head>
 <body class="flex justify-center items-stretch">
 
@@ -97,7 +97,7 @@
                     <div class="flex-1 w-full text-center sm:text-left space-y-3 min-w-0">
                         <div>
                             <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                                <span id="home-date-text" class="text-xs font-extrabold tracking-wide text-[#0D1B2A]">2026年12月3日 (木)</span>
+                                <span id="home-date-text" class="text-xs font-extrabold tracking-wide text-[#0D1B2A]">2026年12月4日 (金)</span>
                                 <span id="home-holiday-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-[#DC2626] border border-rose-200"></span>
                             </div>
                             <div class="flex items-baseline justify-center sm:justify-start gap-1 mt-1">
@@ -303,11 +303,11 @@
             <div class="px-4 pt-2 pb-1.5 bg-white border-b border-[#E2E6ED] shrink-0 space-y-1.5 z-20">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-baseline gap-2.5 min-w-0">
-                        <span id="tl-header-day" class="text-3xl font-extrabold tracking-tight text-[#0D1B2A] leading-none">3</span>
+                        <span id="tl-header-day" class="text-3xl font-extrabold tracking-tight text-[#0D1B2A] leading-none">4</span>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
                                 <span id="tl-header-month-year" class="text-xs font-extrabold text-[#0D1B2A]">12月 2026</span>
-                                <span id="tl-header-weekday" class="text-xs font-bold text-[#415A77]">(木)</span>
+                                <span id="tl-header-weekday" class="text-xs font-bold text-[#415A77]">(金)</span>
                             </div>
                             <span id="tl-header-holiday" class="hidden block text-[10px] font-bold text-[#DC2626] truncate"></span>
                         </div>
@@ -368,7 +368,7 @@
                 <div id="month-calendar-grid" class="grid grid-cols-7 auto-rows-fr border-b border-[#E2E6ED] flex-1 min-h-[240px] overflow-y-auto"></div>
                 <div class="h-44 shrink-0 bg-[#F8F9FB] flex flex-col overflow-hidden">
                     <div class="px-4 py-2 border-b border-[#E2E6ED] flex items-center justify-between bg-white">
-                        <span id="month-selected-date-label" class="text-xs font-extrabold text-[#0D1B2A]">2026年12月3日 (木)</span>
+                        <span id="month-selected-date-label" class="text-xs font-extrabold text-[#0D1B2A]">2026年12月4日 (金)</span>
                         <button type="button" onclick="toggleTimelineViewMode()" class="px-3 py-1 rounded-lg bg-[#0D1B2A] text-white border border-[#C5A059]/60 text-[11px] font-bold whitespace-nowrap">
                             タイムラインを開く
                         </button>
@@ -475,7 +475,7 @@
                     <span>設定</span>
                 </button>
                 <h2 id="settings-header-title" class="text-base font-extrabold tracking-wide text-[#0D1B2A]">設定</h2>
-                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.6</span>
+                <span id="settings-version-badge" class="text-[10px] font-mono font-bold text-[#415A77]">v2.2.7</span>
             </div>
 
             <div id="settings-content-area" class="flex-1 overflow-y-auto overflow-x-hidden clean-scroll safe-scroll-pb px-4 pt-4">
@@ -491,7 +491,7 @@
                                     </span>
                                     <div class="min-w-0">
                                         <p class="text-sm font-bold text-[#0D1B2A]">PWA・ホーム画面追加ガイド</p>
-                                        <p class="text-xs text-[#415A77] truncate">アプリアイコンPNG・PWAファイル出力＆追加手順</p>
+                                        <p class="text-xs text-[#415A77] truncate">全ファイル一括書き出し・アプリアイコンPNG保存</p>
                                     </div>
                                 </div>
                                 <svg class="w-5 h-5 text-[#C5A059] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -612,31 +612,52 @@
                         <div class="flex items-center gap-3.5">
                             <canvas id="pwa-icon-preview-canvas" width="96" height="96" class="w-16 h-16 rounded-2xl border border-[#C5A059] shrink-0"></canvas>
                             <div class="min-w-0">
-                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリアイコン (<span class="font-mono">v2.2.6</span>)</h3>
-                                <p class="text-xs text-[#415A77] mt-0.5 leading-relaxed">iPhoneのホーム画面に追加した際に表示される専用アイコンとPWA構成ファイルをワンタップで保存できます。</p>
+                                <h3 class="text-sm font-extrabold text-[#0D1B2A]">DayFlow Pro アプリファイル書き出し (<span class="font-mono">v2.2.7</span>)</h3>
+                                <p class="text-xs text-[#415A77] mt-0.5 leading-relaxed">GitHubアップロード用の全ソースファイル（HTML / CSS / JS / Manifest / SW）と専用アイコンPNGをここから直接保存できます。</p>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button type="button" onclick="downloadPwaIconPng(192)" class="py-2.5 px-3 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-xs font-bold">
-                                icon-192.png 保存
+                        <div class="pt-1 space-y-2">
+                            <p class="text-[11px] font-extrabold text-[#0D1B2A]">① アプリ本体ファイル（GitHub更新用）</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="downloadPwaSourceFile('index.html')" class="py-2.5 px-2 rounded-xl bg-[#0D1B2A] text-[#E8C872] border border-[#C5A059] text-xs font-bold">
+                                    index.html
+                                </button>
+                                <button type="button" onclick="downloadPwaSourceFile('style.css')" class="py-2.5 px-2 rounded-xl bg-[#0D1B2A] text-[#E8C872] border border-[#C5A059] text-xs font-bold">
+                                    style.css
+                                </button>
+                                <button type="button" onclick="downloadPwaSourceFile('app.js')" class="py-2.5 px-2 rounded-xl bg-[#0D1B2A] text-[#E8C872] border border-[#C5A059] text-xs font-bold">
+                                    app.js
+                                </button>
+                            </div>
+                            <button type="button" onclick="downloadAllPwaSourceBundle()" class="w-full py-2.5 px-3 rounded-xl bg-[#F7F1E3] border border-[#C5A059] text-[#0D1B2A] text-xs font-extrabold">
+                                5ファイルまとめて順番に保存（HTML / CSS / JS / Manifest / SW）
                             </button>
-                            <button type="button" onclick="downloadPwaIconPng(512)" class="py-2.5 px-3 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059]/70 text-xs font-bold">
-                                icon-512.png 保存
-                            </button>
-                            <button type="button" onclick="downloadPwaManifestJson()" class="py-2.5 px-3 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-xs font-bold">
-                                manifest.json 保存
-                            </button>
-                            <button type="button" onclick="downloadPwaServiceWorkerJs()" class="py-2.5 px-3 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-xs font-bold">
-                                sw.js 保存
-                            </button>
+                        </div>
+
+                        <div class="pt-2 border-t border-[#E2E6ED] space-y-2">
+                            <p class="text-[11px] font-extrabold text-[#0D1B2A]">② PWA設定ファイル ＆ アイコンPNG</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="downloadPwaManifestJson()" class="py-2.5 px-3 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-xs font-bold">
+                                    manifest.json 保存
+                                </button>
+                                <button type="button" onclick="downloadPwaServiceWorkerJs()" class="py-2.5 px-3 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-xs font-bold">
+                                    sw.js 保存
+                                </button>
+                                <button type="button" onclick="downloadPwaIconPng(192)" class="py-2.5 px-3 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-xs font-bold">
+                                    icon-192.png 保存
+                                </button>
+                                <button type="button" onclick="downloadPwaIconPng(512)" class="py-2.5 px-3 rounded-xl bg-[#F8F9FB] border border-[#E2E6ED] hover:border-[#0D1B2A] text-[#0D1B2A] text-xs font-bold">
+                                    icon-512.png 保存
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <div class="deco-surface rounded-2xl p-4 space-y-2.5">
                         <h4 class="text-sm font-extrabold text-[#0D1B2A]">GitHub更新＆iPhoneホーム画面への追加手順</h4>
                         <ol class="text-xs text-[#415A77] space-y-2 leading-relaxed list-decimal pl-4">
-                            <li><strong>分割構成のアップロード対象：</strong> <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">style.css</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">app.js</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">manifest.json</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code> を同じフォルダへ配置してください。</li>
+                            <li>上のボタンから保存した <code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">index.html</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">style.css</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">app.js</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">manifest.json</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">sw.js</code> をGitHubの同じフォルダへアップロードします。</li>
                             <li>初回セットアップ時のみ、<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-192.png</code>・<code class="bg-[#F8F9FB] px-1 rounded border border-[#E2E6ED]">icon-512.png</code> も同じフォルダへ配置します。</li>
                             <li>SafariでURLを開き、共有ボタン → <strong>「ホーム画面に追加」</strong> を選ぶと全画面アプリとして起動します。</li>
                         </ol>
@@ -797,7 +818,7 @@
                     </div>
                     <div class="deco-surface rounded-2xl p-4 space-y-1.5">
                         <h4 class="text-sm font-extrabold text-[#0D1B2A]">2. 終了時刻の伸縮リサイズ＆長押し移動</h4>
-                        <p class="text-xs text-[#415A77] leading-relaxed">予定カードを1回タップして選択状態にすると右下に「長さ調整」つまみが現れ、15分単位で伸縮できます。0.35秒長押しすると浮かび上がり、好きな時間帯へドロップ移動できます。</p>
+                        <p class="text-xs text-[#415A77] leading-relaxed">予定カードを1回タップして選択状態にすると右下に「長さ調整」つまみが現れ、15分単位で自由に伸縮できます。0.35秒長押しすると浮かび上がり、好きな時間帯へドロップ移動できます。</p>
                     </div>
                 </div>
             </div>
@@ -1272,6 +1293,6 @@
         <label id="ios-taptic-label" for="ios-taptic-checkbox">taptic</label>
     </div>
 
-    <script src="./app.js?v=2.2.6"></script>
+    <script src="./app.js?v=2.2.7"></script>
 </body>
 </html>

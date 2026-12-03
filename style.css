@@ -152,11 +152,29 @@ body {
     border-radius: 9999px;
 }
 
+.timeline-task-card,
+.later-task-chip,
+.timeline-resize-grip {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.timeline-resize-grip {
+    touch-action: none !important;
+}
+
+.gesture-touch-locked {
+    touch-action: none !important;
+    overflow: hidden !important;
+}
+
 .card-lifting {
     transform: scale(1.028);
     box-shadow: 0 16px 32px -6px rgba(13, 27, 42, 0.24), 0 0 0 2px #C5A059 !important;
     z-index: 70 !important;
     opacity: 0.98;
+    touch-action: none !important;
     transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
 

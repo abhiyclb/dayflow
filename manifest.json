@@ -1,7 +1,7 @@
 {
   "name": "DayFlow Pro — Art Deco Daily Planner",
   "short_name": "DayFlow Pro",
-  "version": "v2.2.6",
+  "version": "v2.2.7",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFFFFF",

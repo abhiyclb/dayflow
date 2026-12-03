@@ -1,7 +1,7 @@
 // =========================================================
 // 0. アプリバージョン＆PWAアイコン・Manifest・ServiceWorker動的生成
 // =========================================================
-const APP_VERSION = 'v2.2.6';
+const APP_VERSION = 'v2.2.7';
 const STORAGE_KEY = 'dayflow_pro_artdeco_v5';
 const LEGACY_STORAGE_KEYS = ['dayflow_pro_artdeco_v4', 'dayflow_pro_artdeco_v3'];
 const PX_PER_MIN = 1.45;
@@ -91,8 +91,8 @@ function downloadPwaIconPng(size) {
     }, 'image/png');
 }
 
-function downloadPwaManifestJson() {
-    const manifestObj = {
+function getPwaManifestContent() {
+    return JSON.stringify({
         name: 'DayFlow Pro — Art Deco Daily Planner',
         short_name: 'DayFlow Pro',
         version: APP_VERSION,
@@ -105,22 +105,19 @@ function downloadPwaManifestJson() {
             { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
             { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
         ]
-    };
-    const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
-    triggerBlobDownload(blob, 'manifest.json');
-    showToast('manifest.json を保存しました');
+    }, null, 2);
 }
 
-function downloadPwaServiceWorkerJs() {
-    const cacheName = `dayflow-pro-${APP_VERSION}`;
-    const swCode = `const CACHE_NAME = '${cacheName}';
+function getPwaServiceWorkerContent() {
+    const cacheName = `dayflow-pro-${APP_VERSION}-split`;
+    return `const CACHE_NAME = '${cacheName}';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
-  './style.css?v=2.2.6',
+  './style.css?v=2.2.7',
   './app.js',
-  './app.js?v=2.2.6',
+  './app.js?v=2.2.7',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -155,9 +152,60 @@ self.addEventListener('fetch', (event) => {
   );
 });
 `;
-    const blob = new Blob([swCode], { type: 'application/javascript' });
+}
+
+function downloadPwaManifestJson() {
+    const blob = new Blob([getPwaManifestContent()], { type: 'application/manifest+json' });
+    triggerBlobDownload(blob, 'manifest.json');
+    showToast('manifest.json を保存しました');
+}
+
+function downloadPwaServiceWorkerJs() {
+    const blob = new Blob([getPwaServiceWorkerContent()], { type: 'application/javascript' });
     triggerBlobDownload(blob, 'sw.js');
-    showToast(`sw.js (${cacheName}) を保存しました`);
+    showToast(`sw.js (dayflow-pro-${APP_VERSION}-split) を保存しました`);
+}
+
+async function downloadPwaSourceFile(filename) {
+    try {
+        if (filename === 'manifest.json') {
+            downloadPwaManifestJson();
+            return;
+        }
+        if (filename === 'sw.js') {
+            downloadPwaServiceWorkerJs();
+            return;
+        }
+        const targetUrl = filename === 'index.html'
+            ? `./index.html?v=${Date.now()}`
+            : `./${filename}?v=${APP_VERSION.replace('v', '')}`;
+        const res = await fetch(targetUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Fetch failed');
+        const text = await res.text();
+        const mime = filename.endsWith('.html')
+            ? 'text/html;charset=utf-8'
+            : (filename.endsWith('.css') ? 'text/css;charset=utf-8' : 'application/javascript;charset=utf-8');
+        const blob = new Blob([text], { type: mime });
+        triggerBlobDownload(blob, filename);
+        showToast(`${filename} を保存しました`);
+    } catch (_) {
+        if (filename === 'index.html') {
+            const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            triggerBlobDownload(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }), 'index.html');
+            showToast('index.html を保存しました');
+        } else {
+            showToast(`${filename} の取得に失敗しました（オンライン環境でお試しください）`, 'error');
+        }
+    }
+}
+
+async function downloadAllPwaSourceBundle() {
+    const files = ['index.html', 'style.css', 'app.js', 'manifest.json', 'sw.js'];
+    for (let i = 0; i < files.length; i++) {
+        await downloadPwaSourceFile(files[i]);
+        await new Promise(r => setTimeout(r, 420));
+    }
+    showToast('全5ファイルの書き出しが完了しました');
 }
 
 function initPwaSupport() {
@@ -169,7 +217,7 @@ function initPwaSupport() {
     } catch (_) {}
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js?v=2.2.6').then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=2.2.7').then((reg) => {
             reg.update().catch(() => {});
         }).catch(() => {});
     }
@@ -1970,8 +2018,8 @@ function renderTimelineCanvas() {
         ` : '';
 
         const resizeGripHtml = isSelected ? `
-            <div data-resize-id="${t.id}" class="timeline-resize-grip absolute left-2 right-2 -bottom-2.5 h-6 flex items-center justify-end pr-2 cursor-ns-resize z-30" title="上下ドラッグで終了時刻を調整">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#0D1B2A] text-[#E8C872] border border-[#C5A059] text-[10px] font-bold shadow flex items-center gap-1">
+            <div data-resize-id="${t.id}" class="timeline-resize-grip absolute left-2 right-2 -bottom-3 h-8 flex items-center justify-end pr-2 cursor-ns-resize z-30" title="上下ドラッグで終了時刻を調整">
+                <span class="px-2.5 py-1 rounded-full bg-[#0D1B2A] text-[#E8C872] border border-[#C5A059] text-[10px] font-bold shadow-md flex items-center gap-1">
                     <span>↕ 長さ調整</span>
                 </span>
             </div>
@@ -2132,7 +2180,7 @@ function cancelRecurringTimeAction() {
 }
 
 // =========================================================
-// 12. タイムライン操作（ワンタップ選択 / ダブルタップ編集 / リサイズ / 0.35秒長押しD&D）
+// 12. タイムライン操作（iOS Safari / PWA 完全対応・連続追従リサイズ＆長押しD&D）
 // =========================================================
 let pointerGesture = {
     mode: 'idle',
@@ -2141,13 +2189,209 @@ let pointerGesture = {
     pointerId: null,
     startX: 0,
     startY: 0,
+    lastClientX: 0,
+    lastClientY: 0,
     origStartMin: 0,
     origDurationMin: 0,
+    lastSnappedValue: null,
     holdTimer: null,
     cardEl: null,
     ghostEl: null
 };
 let lastTapTracker = { taskId: null, time: 0 };
+
+function lockTouchScrollContainers(locked) {
+    const scrollContainer = document.getElementById('timeline-scroll-container');
+    const laterList = document.getElementById('later-cards-list');
+    if (scrollContainer) {
+        if (locked) {
+            scrollContainer.classList.add('gesture-touch-locked');
+            scrollContainer.style.touchAction = 'none';
+        } else {
+            scrollContainer.classList.remove('gesture-touch-locked');
+            scrollContainer.style.touchAction = 'pan-y';
+        }
+    }
+    if (laterList) {
+        if (locked) {
+            laterList.classList.add('gesture-touch-locked');
+            laterList.style.touchAction = 'none';
+        } else {
+            laterList.classList.remove('gesture-touch-locked');
+            laterList.style.touchAction = 'pan-x';
+        }
+    }
+}
+
+function updateActiveDragOrResize(clientX, clientY) {
+    if (pointerGesture.mode === 'idle') return;
+    pointerGesture.lastClientX = clientX;
+    pointerGesture.lastClientY = clientY;
+
+    const dx = clientX - pointerGesture.startX;
+    const dy = clientY - pointerGesture.startY;
+
+    if (pointerGesture.mode === 'pending') {
+        if (Math.hypot(dx, dy) > 10) {
+            cancelPendingHold();
+        }
+        return;
+    }
+
+    if (pointerGesture.mode === 'resizing') {
+        const deltaMin = Math.round((dy / PX_PER_MIN) / 15) * 15;
+        const newDur = Math.max(15, Math.min(24 * 60 - pointerGesture.origStartMin, pointerGesture.origDurationMin + deltaMin));
+        if (pointerGesture.cardEl) {
+            pointerGesture.cardEl.style.height = `${Math.max(25, newDur * PX_PER_MIN - 2)}px`;
+            pointerGesture.cardEl.dataset.previewDur = String(newDur);
+        }
+        if (pointerGesture.lastSnappedValue !== newDur) {
+            pointerGesture.lastSnappedValue = newDur;
+            triggerHapticFeedback('tick');
+        }
+        return;
+    }
+
+    if (pointerGesture.mode === 'dragging') {
+        const { startMin, endMin } = getRangeBounds();
+        const snapMins = 15;
+
+        if (pointerGesture.source === 'timeline') {
+            const deltaMin = Math.round((dy / PX_PER_MIN) / snapMins) * snapMins;
+            const clampedStart = Math.max(startMin, Math.min(endMin - pointerGesture.origDurationMin, pointerGesture.origStartMin + deltaMin));
+            if (pointerGesture.cardEl) {
+                pointerGesture.cardEl.style.top = `${TOP_BUFFER_PX + (clampedStart - startMin) * PX_PER_MIN}px`;
+                pointerGesture.cardEl.dataset.previewStart = String(clampedStart);
+            }
+            if (pointerGesture.lastSnappedValue !== clampedStart) {
+                pointerGesture.lastSnappedValue = clampedStart;
+                triggerHapticFeedback('tick');
+            }
+        } else if (pointerGesture.source === 'later' && pointerGesture.ghostEl) {
+            pointerGesture.ghostEl.style.left = `${clientX - 75}px`;
+            pointerGesture.ghostEl.style.top = `${clientY - 26}px`;
+
+            const scrollContainer = document.getElementById('timeline-scroll-container');
+            if (scrollContainer) {
+                const rect = scrollContainer.getBoundingClientRect();
+                if (clientY >= rect.top && clientY <= rect.bottom) {
+                    const relY = clientY - rect.top + scrollContainer.scrollTop - TOP_BUFFER_PX;
+                    const rawMin = startMin + relY / PX_PER_MIN;
+                    const snappedStart = Math.max(startMin, Math.min(endMin - pointerGesture.origDurationMin, Math.round(rawMin / 15) * 15));
+                    const timeBadge = pointerGesture.ghostEl.querySelector('.ghost-time-preview');
+                    if (timeBadge) {
+                        timeBadge.textContent = `${formatMinutesToHHMM(snappedStart)}〜`;
+                    }
+                    if (pointerGesture.lastSnappedValue !== snappedStart) {
+                        pointerGesture.lastSnappedValue = snappedStart;
+                        triggerHapticFeedback('tick');
+                    }
+                }
+            }
+        }
+    }
+}
+
+function finalizeGestureAt(clientX, clientY) {
+    if (pointerGesture.mode === 'idle') return;
+
+    const finalX = Number.isFinite(clientX) ? clientX : pointerGesture.lastClientX;
+    const finalY = Number.isFinite(clientY) ? clientY : pointerGesture.lastClientY;
+
+    const mode = pointerGesture.mode;
+    const source = pointerGesture.source;
+    const taskId = pointerGesture.taskId;
+    const cardEl = pointerGesture.cardEl;
+
+    cancelPendingHold();
+    lockTouchScrollContainers(false);
+    document.getElementById('later-drop-hint').classList.add('hidden');
+
+    if (mode === 'pending') {
+        const now = Date.now();
+        if (source === 'timeline') {
+            if (lastTapTracker.taskId === taskId && (now - lastTapTracker.time) < 340) {
+                lastTapTracker = { taskId: null, time: 0 };
+                openEditTaskModal(taskId);
+            } else {
+                lastTapTracker = { taskId, time: now };
+                state.selectedTaskId = (state.selectedTaskId === taskId) ? null : taskId;
+                renderTimelineCanvas();
+            }
+        } else if (source === 'later') {
+            openEditLaterTaskModal(taskId);
+        }
+    } else if (mode === 'resizing' && cardEl) {
+        const finalDur = Number(cardEl.dataset.previewDur || pointerGesture.origDurationMin);
+        const tasks = state.tasksByDate[state.activeDate] || [];
+        const task = tasks.find(t => t.id === taskId);
+        if (task && finalDur !== pointerGesture.origDurationMin) {
+            if (task.recurringRuleId) {
+                promptRecurringTimeChange(task, task.startMin, finalDur);
+            } else {
+                task.durationMin = finalDur;
+                saveState();
+                renderHomeSummary();
+                showToast(`終了時刻を ${formatMinutesToHHMM(task.startMin + finalDur)} に変更`);
+            }
+        }
+        renderTimelineCanvas();
+    } else if (mode === 'dragging') {
+        if (source === 'timeline' && cardEl) {
+            cardEl.classList.remove('card-lifting');
+            const dockRect = document.getElementById('later-dock').getBoundingClientRect();
+            if (finalY >= dockRect.top - 10) {
+                moveTimelineTaskToLater(taskId);
+            } else {
+                const finalStart = Number(cardEl.dataset.previewStart ?? pointerGesture.origStartMin);
+                const tasks = state.tasksByDate[state.activeDate] || [];
+                const task = tasks.find(t => t.id === taskId);
+                if (task && finalStart !== pointerGesture.origStartMin) {
+                    if (task.recurringRuleId) {
+                        promptRecurringTimeChange(task, finalStart, task.durationMin);
+                    } else {
+                        task.startMin = finalStart;
+                        saveState();
+                        renderHomeSummary();
+                        showToast(`${formatMinutesToHHMM(finalStart)} に移動しました`);
+                    }
+                }
+                renderTimelineCanvas();
+            }
+        } else if (source === 'later') {
+            removeFloatingDragGhost();
+            const scrollContainer = document.getElementById('timeline-scroll-container');
+            const dockEl = document.getElementById('later-dock');
+            const rect = scrollContainer.getBoundingClientRect();
+            const dockRect = dockEl ? dockEl.getBoundingClientRect() : { top: window.innerHeight };
+
+            if (finalY >= rect.top - 10 && finalY < dockRect.top + 8) {
+                const { startMin, endMin } = getRangeBounds();
+                const relY = finalY - rect.top + scrollContainer.scrollTop - TOP_BUFFER_PX;
+                const rawMin = startMin + relY / PX_PER_MIN;
+                const snappedStart = Math.max(startMin, Math.min(endMin - pointerGesture.origDurationMin, Math.round(rawMin / 15) * 15));
+                scheduleLaterTaskToTimeline(taskId, snappedStart);
+            }
+        }
+    }
+
+    pointerGesture = {
+        mode: 'idle',
+        source: null,
+        taskId: null,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        lastClientX: 0,
+        lastClientY: 0,
+        origStartMin: 0,
+        origDurationMin: 0,
+        lastSnappedValue: null,
+        holdTimer: null,
+        cardEl: null,
+        ghostEl: null
+    };
+}
 
 function initTimelinePointerHandlers() {
     const timelineCardsLayer = document.getElementById('timeline-cards-layer');
@@ -2169,14 +2413,18 @@ function initTimelinePointerHandlers() {
         pointerGesture.source = 'timeline';
         pointerGesture.startX = e.clientX;
         pointerGesture.startY = e.clientY;
+        pointerGesture.lastClientX = e.clientX;
+        pointerGesture.lastClientY = e.clientY;
         pointerGesture.origStartMin = task.startMin;
         pointerGesture.origDurationMin = task.durationMin;
+        pointerGesture.lastSnappedValue = grip ? task.durationMin : task.startMin;
         pointerGesture.cardEl = card;
 
         if (grip) {
             e.preventDefault();
             e.stopPropagation();
             pointerGesture.mode = 'resizing';
+            lockTouchScrollContainers(true);
             triggerHapticFeedback('medium');
             try { grip.setPointerCapture(e.pointerId); } catch (_) {}
             return;
@@ -2187,6 +2435,7 @@ function initTimelinePointerHandlers() {
         pointerGesture.holdTimer = setTimeout(() => {
             if (pointerGesture.mode === 'pending') {
                 pointerGesture.mode = 'dragging';
+                lockTouchScrollContainers(true);
                 card.classList.remove('holding-feedback');
                 card.classList.add('card-lifting');
                 document.getElementById('later-drop-hint').classList.remove('hidden');
@@ -2210,7 +2459,10 @@ function initTimelinePointerHandlers() {
         pointerGesture.source = 'later';
         pointerGesture.startX = e.clientX;
         pointerGesture.startY = e.clientY;
+        pointerGesture.lastClientX = e.clientX;
+        pointerGesture.lastClientY = e.clientY;
         pointerGesture.origDurationMin = task.durationMin || 30;
+        pointerGesture.lastSnappedValue = null;
         pointerGesture.cardEl = chip;
         pointerGesture.mode = 'pending';
 
@@ -2218,151 +2470,64 @@ function initTimelinePointerHandlers() {
         pointerGesture.holdTimer = setTimeout(() => {
             if (pointerGesture.mode === 'pending') {
                 pointerGesture.mode = 'dragging';
+                lockTouchScrollContainers(true);
                 chip.classList.remove('holding-feedback');
                 triggerHapticFeedback('heavy');
-                createFloatingDragGhost(task, e.clientX, e.clientY);
+                createFloatingDragGhost(task, pointerGesture.lastClientX, pointerGesture.lastClientY);
+                try { chip.setPointerCapture(pointerGesture.pointerId); } catch (_) {}
             }
         }, 350);
     });
 
-    window.addEventListener('pointermove', (e) => {
-        if (pointerGesture.mode === 'idle') return;
-        if (pointerGesture.pointerId !== null && e.pointerId !== pointerGesture.pointerId) return;
-
-        const dx = e.clientX - pointerGesture.startX;
-        const dy = e.clientY - pointerGesture.startY;
-
-        if (pointerGesture.mode === 'pending') {
-            if (Math.hypot(dx, dy) > 8) {
-                cancelPendingHold();
+    // iOS Safari / PWA でタッチ移動中にブラウザ側スクロール介入を完全に防ぐ専用タッチリスナー
+    window.addEventListener('touchmove', (e) => {
+        if (pointerGesture.mode === 'resizing' || pointerGesture.mode === 'dragging') {
+            if (e.cancelable) e.preventDefault();
+            if (e.touches && e.touches.length > 0) {
+                updateActiveDragOrResize(e.touches[0].clientX, e.touches[0].clientY);
             }
-            return;
-        }
-
-        if (pointerGesture.mode === 'resizing') {
-            e.preventDefault();
-            const deltaMin = Math.round((dy / PX_PER_MIN) / 15) * 15;
-            const newDur = Math.max(15, Math.min(24 * 60 - pointerGesture.origStartMin, pointerGesture.origDurationMin + deltaMin));
-            if (pointerGesture.cardEl) {
-                pointerGesture.cardEl.style.height = `${Math.max(25, newDur * PX_PER_MIN - 2)}px`;
-                pointerGesture.cardEl.dataset.previewDur = String(newDur);
-            }
-            return;
-        }
-
-        if (pointerGesture.mode === 'dragging') {
-            e.preventDefault();
-            const { startMin, endMin } = getRangeBounds();
-            const snapMins = 15;
-
-            if (pointerGesture.source === 'timeline') {
-                const deltaMin = Math.round((dy / PX_PER_MIN) / snapMins) * snapMins;
-                const clampedStart = Math.max(startMin, Math.min(endMin - pointerGesture.origDurationMin, pointerGesture.origStartMin + deltaMin));
-                if (pointerGesture.cardEl) {
-                    pointerGesture.cardEl.style.top = `${TOP_BUFFER_PX + (clampedStart - startMin) * PX_PER_MIN}px`;
-                    pointerGesture.cardEl.dataset.previewStart = String(clampedStart);
-                }
-            } else if (pointerGesture.source === 'later' && pointerGesture.ghostEl) {
-                pointerGesture.ghostEl.style.left = `${e.clientX - 70}px`;
-                pointerGesture.ghostEl.style.top = `${e.clientY - 22}px`;
-            }
+        } else if (pointerGesture.mode === 'pending' && e.touches && e.touches.length > 0) {
+            updateActiveDragOrResize(e.touches[0].clientX, e.touches[0].clientY);
         }
     }, { passive: false });
 
-    const finishPointerGesture = (e) => {
+    window.addEventListener('touchend', (e) => {
+        if (pointerGesture.mode === 'idle') return;
+        const touch = (e.changedTouches && e.changedTouches[0]) || null;
+        if (touch) {
+            finalizeGestureAt(touch.clientX, touch.clientY);
+        } else {
+            finalizeGestureAt(pointerGesture.lastClientX, pointerGesture.lastClientY);
+        }
+    }, { passive: true });
+
+    window.addEventListener('pointermove', (e) => {
         if (pointerGesture.mode === 'idle') return;
         if (pointerGesture.pointerId !== null && e.pointerId !== pointerGesture.pointerId) return;
-
-        const mode = pointerGesture.mode;
-        const source = pointerGesture.source;
-        const taskId = pointerGesture.taskId;
-        const cardEl = pointerGesture.cardEl;
-
-        cancelPendingHold();
-        document.getElementById('later-drop-hint').classList.add('hidden');
-
-        if (mode === 'pending') {
-            const now = Date.now();
-            if (source === 'timeline') {
-                if (lastTapTracker.taskId === taskId && (now - lastTapTracker.time) < 340) {
-                    lastTapTracker = { taskId: null, time: 0 };
-                    openEditTaskModal(taskId);
-                } else {
-                    lastTapTracker = { taskId, time: now };
-                    state.selectedTaskId = (state.selectedTaskId === taskId) ? null : taskId;
-                    renderTimelineCanvas();
-                }
-            } else if (source === 'later') {
-                openEditLaterTaskModal(taskId);
-            }
-        } else if (mode === 'resizing' && cardEl) {
-            const finalDur = Number(cardEl.dataset.previewDur || pointerGesture.origDurationMin);
-            const tasks = state.tasksByDate[state.activeDate] || [];
-            const task = tasks.find(t => t.id === taskId);
-            if (task && finalDur !== pointerGesture.origDurationMin) {
-                if (task.recurringRuleId) {
-                    promptRecurringTimeChange(task, task.startMin, finalDur);
-                } else {
-                    task.durationMin = finalDur;
-                    saveState();
-                    renderHomeSummary();
-                    showToast(`終了時刻を ${formatMinutesToHHMM(task.startMin + finalDur)} に変更`);
-                }
-            }
-            renderTimelineCanvas();
-        } else if (mode === 'dragging') {
-            if (source === 'timeline' && cardEl) {
-                cardEl.classList.remove('card-lifting');
-                const dockRect = document.getElementById('later-dock').getBoundingClientRect();
-                if (e.clientY >= dockRect.top - 10) {
-                    moveTimelineTaskToLater(taskId);
-                } else {
-                    const finalStart = Number(cardEl.dataset.previewStart ?? pointerGesture.origStartMin);
-                    const tasks = state.tasksByDate[state.activeDate] || [];
-                    const task = tasks.find(t => t.id === taskId);
-                    if (task && finalStart !== pointerGesture.origStartMin) {
-                        if (task.recurringRuleId) {
-                            promptRecurringTimeChange(task, finalStart, task.durationMin);
-                        } else {
-                            task.startMin = finalStart;
-                            saveState();
-                            renderHomeSummary();
-                            showToast(`${formatMinutesToHHMM(finalStart)} に移動しました`);
-                        }
-                    }
-                    renderTimelineCanvas();
-                }
-            } else if (source === 'later') {
-                removeFloatingDragGhost();
-                const scrollContainer = document.getElementById('timeline-scroll-container');
-                const rect = scrollContainer.getBoundingClientRect();
-                if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
-                    const { startMin, endMin } = getRangeBounds();
-                    const relY = e.clientY - rect.top + scrollContainer.scrollTop - TOP_BUFFER_PX;
-                    const rawMin = startMin + relY / PX_PER_MIN;
-                    const snappedStart = Math.max(startMin, Math.min(endMin - pointerGesture.origDurationMin, Math.round(rawMin / 15) * 15));
-                    scheduleLaterTaskToTimeline(taskId, snappedStart);
-                }
-            }
+        if ((pointerGesture.mode === 'resizing' || pointerGesture.mode === 'dragging') && e.cancelable) {
+            e.preventDefault();
         }
+        updateActiveDragOrResize(e.clientX, e.clientY);
+    }, { passive: false });
 
-        pointerGesture = {
-            mode: 'idle',
-            source: null,
-            taskId: null,
-            pointerId: null,
-            startX: 0,
-            startY: 0,
-            origStartMin: 0,
-            origDurationMin: 0,
-            holdTimer: null,
-            cardEl: null,
-            ghostEl: null
-        };
-    };
+    window.addEventListener('pointerup', (e) => {
+        if (pointerGesture.mode === 'idle') return;
+        if (pointerGesture.pointerId !== null && e.pointerId !== pointerGesture.pointerId) return;
+        finalizeGestureAt(e.clientX, e.clientY);
+    });
 
-    window.addEventListener('pointerup', finishPointerGesture);
-    window.addEventListener('pointercancel', finishPointerGesture);
+    window.addEventListener('pointercancel', (e) => {
+        if (pointerGesture.mode === 'idle') return;
+        if (pointerGesture.pointerId !== null && e.pointerId !== pointerGesture.pointerId) return;
+        // iOS Safari が pointercancel を発火した場合でも、ドラッグ/リサイズ成立中なら現在位置で確定する
+        if (pointerGesture.mode === 'dragging' || pointerGesture.mode === 'resizing') {
+            finalizeGestureAt(pointerGesture.lastClientX, pointerGesture.lastClientY);
+        } else {
+            cancelPendingHold();
+            lockTouchScrollContainers(false);
+            pointerGesture.mode = 'idle';
+        }
+    });
 }
 
 function cancelPendingHold() {
@@ -2378,10 +2543,10 @@ function cancelPendingHold() {
 function createFloatingDragGhost(task, x, y) {
     removeFloatingDragGhost();
     const ghost = document.createElement('div');
-    ghost.className = 'fixed z-50 px-3 py-2 rounded-xl bg-[#0D1B2A] text-white border border-[#C5A059] shadow-2xl text-xs font-bold pointer-events-none flex items-center gap-2';
-    ghost.style.left = `${x - 70}px`;
-    ghost.style.top = `${y - 22}px`;
-    ghost.innerHTML = `<span class="w-2 h-2 rotate-45 bg-[#E8C872]"></span><span>${escapeHTML(task.title)} (${task.durationMin}分)</span>`;
+    ghost.className = 'fixed z-[80] px-3.5 py-2 rounded-xl bg-[#0D1B2A] text-white border-[1.5px] border-[#C5A059] shadow-2xl text-xs font-bold pointer-events-none flex items-center gap-2';
+    ghost.style.left = `${x - 75}px`;
+    ghost.style.top = `${y - 26}px`;
+    ghost.innerHTML = `<span class="w-2 h-2 rotate-45 bg-[#E8C872] shrink-0"></span><span class="ghost-time-preview font-mono text-[#E8C872]">配置先</span><span>${escapeHTML(task.title)} (${task.durationMin}分)</span>`;
     document.body.appendChild(ghost);
     pointerGesture.ghostEl = ghost;
 }
