@@ -1,5 +1,13 @@
-const CACHE_NAME = 'dayflow-pro-v2.2.6';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'dayflow-pro-v2.2.6-split';
+const ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './style.css?v=2.2.6',
+  './app.js',
+  './app.js?v=2.2.6',
+  './manifest.json'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

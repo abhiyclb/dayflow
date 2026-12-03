@@ -1,0 +1,243 @@
+:root {
+    --bg-canvas: #F8F9FB;
+    --surface-pure: #FFFFFF;
+    --border-hairline: #E2E6ED;
+    --midnight-900: #0D1B2A;
+    --midnight-800: #1B263B;
+    --midnight-600: #415A77;
+    --gold-500: #C5A059;
+    --gold-400: #E8C872;
+    --gold-300: #F3D98B;
+    --gold-100: #F7F1E3;
+    --crimson-600: #DC2626;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --tab-bar-content-h: 3.15rem;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #FFFFFF;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: calc(100vh + var(--safe-bottom));
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+    background-color: #FFFFFF;
+    color: var(--midnight-900);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+}
+
+@media (min-width: 640px) {
+    body {
+        height: 100vh;
+        min-height: 100vh;
+        background-color: #0D1B2A;
+    }
+}
+
+#app-shell {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    height: auto;
+}
+
+@media (min-width: 640px) {
+    #app-shell {
+        position: relative;
+        height: 100%;
+    }
+}
+
+.safe-top-bar {
+    height: var(--safe-top);
+}
+
+.safe-bottom-nav {
+    height: calc(var(--tab-bar-content-h) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background-color: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.safe-scroll-pb {
+    padding-bottom: calc(var(--tab-bar-content-h) + var(--safe-bottom) + 1rem);
+}
+
+.font-deco {
+    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-serif-num {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.deco-surface {
+    background: var(--surface-pure);
+    border: 1px solid var(--border-hairline);
+}
+
+.deco-double-rule {
+    position: relative;
+}
+
+.deco-double-rule::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1px;
+    background: rgba(197, 160, 89, 0.45);
+}
+
+.deco-corner {
+    position: relative;
+}
+
+.deco-corner::before,
+.deco-corner::after {
+    content: '';
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    border-color: rgba(197, 160, 89, 0.75);
+    border-style: solid;
+}
+
+.deco-corner::before {
+    top: 6px;
+    left: 6px;
+    border-width: 1.5px 0 0 1.5px;
+}
+
+.deco-corner::after {
+    bottom: 6px;
+    right: 6px;
+    border-width: 0 1.5px 1.5px 0;
+}
+
+.clean-scroll::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+}
+
+.clean-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.clean-scroll::-webkit-scrollbar-thumb {
+    background: rgba(65, 90, 119, 0.25);
+    border-radius: 9999px;
+}
+
+.card-lifting {
+    transform: scale(1.028);
+    box-shadow: 0 16px 32px -6px rgba(13, 27, 42, 0.24), 0 0 0 2px #C5A059 !important;
+    z-index: 70 !important;
+    opacity: 0.98;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+@keyframes holdRing {
+    0% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.5); }
+    100% { box-shadow: 0 0 0 9px rgba(197, 160, 89, 0); }
+}
+
+.holding-feedback {
+    animation: holdRing 0.35s ease-out forwards;
+}
+
+.card-selected-state {
+    border-color: #C5A059 !important;
+    box-shadow: 0 6px 18px -4px rgba(13, 27, 42, 0.14), 0 0 0 1.5px #C5A059;
+    z-index: 35 !important;
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(18px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.drill-anim {
+    animation: slideInRight 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-box-safe {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+}
+
+.modal-box-safe input,
+.modal-box-safe select,
+.modal-box-safe textarea,
+.modal-box-safe button {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.wheel-scroll-col {
+    height: 220px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    scroll-snap-type: y mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior-y: contain;
+    position: relative;
+}
+
+.wheel-scroll-col::-webkit-scrollbar {
+    display: none;
+}
+
+.wheel-item {
+    height: 44px;
+    scroll-snap-align: center;
+    scroll-snap-stop: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.1s ease, color 0.1s ease, opacity 0.1s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+}
+
+/* iOS 17.4+ Safari / PWA 実機Taptic Engine連動用インビューポート極小スイッチ */
+.ios-taptic-bridge {
+    position: fixed;
+    bottom: 4px;
+    right: 4px;
+    width: 2px;
+    height: 2px;
+    opacity: 0.01;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}

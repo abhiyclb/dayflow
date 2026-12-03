@@ -1,14 +1,12 @@
 {
-  "name": "DayFlow Pro",
-  "short_name": "DayFlow",
-  "description": "アールデコ調モダンデザインの1日スケジュール＆フォーカスタイマー管理アプリ",
+  "name": "DayFlow Pro — Art Deco Daily Planner",
+  "short_name": "DayFlow Pro",
+  "version": "v2.2.6",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "orientation": "portrait",
-  "background_color": "#0D1B2A",
-  "theme_color": "#0D1B2A",
-  "lang": "ja",
   "icons": [
     {
       "src": "./icon-192.png",
